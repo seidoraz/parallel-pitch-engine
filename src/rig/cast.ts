@@ -150,7 +150,7 @@ export const CAST2: Record<string, Character> = {
 			fade: true,
 			texture: 'curly',
 		},
-		beard: {style: 'goatee', color: HAIR2.dark, thick: 3, top: 20, moustache: 0.35},
+		beard: {style: 'goatee', color: HAIR2.dark, thick: 1.2, top: 20, moustache: 0.35},
 		body: {height: 0.98, build: 0.92, arm: 0.92, leg: 0.95, tattoo: 'both'},
 	}),
 

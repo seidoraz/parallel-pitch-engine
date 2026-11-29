@@ -5,8 +5,9 @@ description: Make a ParallelPitchTV "What if…?" football Short with the in-rep
 
 # ParallelPitchTV animator
 
-Code-only engine in this repo: Remotion + hand-built SVG rig. No AI images. An episode
-is one TypeScript file of **shots**; the engine turns it into a 1080×1920 30fps Short.
+Code-only engine in this repo: Remotion + a hand-built **2.5D SVG rig** (rig 2.0: 3D skeleton and
+head projected to 2D, brush-ink lines, cel shading). No AI images. An episode is one TypeScript
+file of **shots**; the engine turns it into a 1080×1920 30fps Short.
 
 Read `reference.md` (next to this file) before writing shots — it lists every pose,
 expression, set, framing, prop, FX and UI element that exists. Never invent names:
@@ -23,9 +24,15 @@ unknown names throw at render time.
    Lines are short and punchy: ≤ 8 words per shot, ~2.7 words/s. Shot `dur` ≥ words/2.7 + 0.5.
    Show the user the script as a numbered shot list (line · set · who · framing · emotion) and get a yes before writing code — unless they said "just do it".
 
-2. **Cast check.** Every `who` must exist in `src/cast/index.ts` (`CAST`), every kit in `KITS`.
-   Missing player → add a `Look` (hair, beard, skin, jaw, height are the likeness levers).
-   Missing team → add a `Kit` with colours/pattern only. **No real crests, sponsor or competition logos.**
+2. **Cast check.** Players with real likeness live in `src/rig/cast.ts` (`CAST2`, Face DNA).
+   Anyone else falls back to the simple `Look` in `src/cast/index.ts` (auto-converted, generic face).
+   A player who matters to the story gets Face DNA: copy the closest entry in `CAST2` and change the
+   likeness levers in this order: skull (craniumW/cheekW/jawW/chinW/chinLen/faceLen) → nose
+   (noseLen/noseW/noseProj/noseHook) → eyes (eyeW/eyeH/eyeTilt/hooded) → brows → mouth/teeth →
+   hair (hairline, volumes, quiff, texture, fade, bun, locks) → beard → body (height/build).
+   Check with the `ModelSheet` composition at yaw 20 **and** yaw 75 (profile):
+   `npx remotion still src/index.ts ModelSheet out/sheet.png --props='{"yaw":20,"expr":"happy","names":true,"keys":["messi","newguy"]}'`.
+   Kits: `KITS` in `src/cast/index.ts`, colours/patterns only. **No real crests, sponsor or competition logos.**
 
 3. **Write** `src/episodes/<slug>.ts` exporting an `Episode`, add it to `src/episodes/index.ts`.
    Copy patterns from `src/episodes/messi-spain.ts` (the reference episode).
@@ -33,8 +40,12 @@ unknown names throw at render time.
 4. **Check** — always in this order, never skip:
    ```
    npx tsc --noEmit
+   node scripts/qa.mjs <EpisodeId>
    node scripts/contact-sheet.mjs <EpisodeId> --per-shot 2 --scale 0.3
    ```
+   `qa.mjs` is a static check (no rendering, seconds): UI/captions over faces (ERROR, must be fixed),
+   faces cut by the frame, heads overlapping, same framing twice, lines too fast, static camera,
+   no acting. Fix every ERROR and most WARNs before looking at the contact sheet.
    Open `out/<EpisodeId>-sheet.jpg` with Read and inspect every frame for: faces cut by the
    frame edge or by UI, captions over faces, hands covering faces, props not touching hands,
    empty frames (actor off-screen), two shots in a row with the same framing.

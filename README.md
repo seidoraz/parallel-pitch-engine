@@ -6,11 +6,12 @@ No AI images — every frame is code.
 
 ## What's inside
 
-- **Character rig** (`src/engine/character/`): parametric face with 22 expressions (lids, brows,
-  pupils, parametric mouth with teeth/tongue, tears, sweat, anger vein, gloom), 11 hair styles,
-  6 beards, 3/4 head turn, auto-blink, syllable lip-flap. Body with 20 static + 10 looping poses,
-  springy pose blending, kits with patterns/numbers, suits and tracksuits. Cel shadow + rim light
-  that follow each set's lighting.
+- **Rig 2.0** (`src/rig/`): 2.5D characters — a 3D skeleton and a head built from skull
+  cross-sections, projected to SVG, so every character works in front, 3/4, profile and back views.
+  Brush-ink lines (thicker on the shadow side), cel shading with rim light, Face DNA per player
+  (skull, eyes, nose, mouth, brows, ears, wrinkles), hair and beards as meshes on the skull,
+  26 expressions, 36 poses (run/dribble/walk in profile), 8 hand shapes, kits mapped onto the
+  torso surface, animation on twos. 12 players with real likeness in `src/rig/cast.ts`.
 - **Sets** (`src/engine/sets/`): stadium (night/dusk/day, procedural crowd in team colours,
   floodlights, LED boards, camera flashes), bokeh close-up background, tunnel, locker room,
   press conference, spotlight studio. All parallax-layered.
@@ -26,6 +27,7 @@ No AI images — every frame is code.
 ```
 npm install
 npm run studio                                         # live preview
+node scripts/qa.mjs MessiSpain                         # static QA: UI over faces, cut faces, pacing
 node scripts/contact-sheet.mjs MessiSpain              # QC grid → out/MessiSpain-sheet.jpg
 npx remotion render src/index.ts MessiSpain out/MessiSpain.mp4
 ```

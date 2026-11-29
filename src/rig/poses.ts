@@ -56,7 +56,7 @@ export const POSES3 = {
 	thinking: p({r: {swing: 30, raise: 10, bend: 145, inward: 0.55}, rh: 'fist', l: {swing: 15, raise: 10, bend: 100, inward: 1}, lh: 'relaxed', headRoll: -6, headYaw: -8}),
 	heart: p({r: {swing: 30, raise: 8, bend: 120, inward: 1}, rh: 'open', headPitch: 6}),
 	slump: p({l: {raise: 4, bend: 4}, r: {raise: 4, bend: 4}, spinePitch: 14, headPitch: -22, bob: 8}),
-	kick: p({rl: {swing: 70, knee: 20, ankle: -25, spread: 6}, ll: {swing: -12, knee: 12}, lean: -10, l: {raise: 55, swing: -20, bend: 30, inward: 0}, r: {raise: 40, swing: 30, bend: 25, inward: 0}, spineYaw: -12, lh: 'open', rh: 'open'}),
+	kick: p({yaw: 60, rl: {swing: 70, knee: 20, ankle: -25, spread: 6}, ll: {swing: -12, knee: 12}, lean: -10, l: {raise: 55, swing: -20, bend: 30, inward: 0}, r: {raise: 40, swing: 30, bend: 25, inward: 0}, spineYaw: -12, lh: 'open', rh: 'open'}),
 	gk: p({l: {raise: 48, swing: 30, bend: 40, inward: 0}, r: {raise: 48, swing: 30, bend: 40, inward: 0}, lh: 'spread', rh: 'spread', ll: {spread: 18, knee: 30, swing: 14}, rl: {spread: 18, knee: 30, swing: 14}, lean: 14, bob: 0}),
 	lift: p({l: {raise: 150, swing: 15, bend: 40, inward: 0.9}, r: {raise: 150, swing: 15, bend: 40, inward: 0.9}, lh: 'grip', rh: 'grip', headPitch: 18, ll: {spread: 8}, rl: {spread: 8}}),
 	presenting: p({r: {swing: 45, raise: 30, bend: 50, inward: 0}, rh: 'open', l: {raise: 10, bend: 20}}),

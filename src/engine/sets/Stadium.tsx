@@ -67,6 +67,10 @@ const Back: React.FC<SetProps> = ({W, H, t, frame, opts}) => {
 					<stop offset="0.3" stopColor={P.pitch} />
 					<stop offset="1" stopColor={shade(P.pitch, -0.15)} />
 				</linearGradient>
+				<linearGradient id={`${id}tierfog`} x1="0" y1="0" x2="0" y2="1">
+					<stop offset="0" stopColor={P.sky[0]} stopOpacity="0.55" />
+					<stop offset="1" stopColor={P.sky[1]} stopOpacity="0.05" />
+				</linearGradient>
 				<linearGradient id={`${id}haze`} x1="0" y1="0" x2="0" y2="1">
 					<stop offset="0" stopColor={P.haze} stopOpacity="0" />
 					<stop offset="1" stopColor={P.haze} stopOpacity="0.22" />
@@ -97,6 +101,7 @@ const Back: React.FC<SetProps> = ({W, H, t, frame, opts}) => {
 					fill={P.stand}
 				/>
 				<Crowd x0={-M} x1={W + M} y0={yP - 700 * u} y1={yP - 420 * u} colors={crowd.map((c) => shade(c, -0.35))} seed="up" t={t} hype={hype * 0.6} size={8 * u} dim={dimCrowd} />
+				<rect x={-M} y={yP - 700 * u} width={W + 2 * M} height={280 * u} fill={`url(#${id}tierfog)`} />
 				<rect x={-M} y={yP - 420 * u} width={W + 2 * M} height={34 * u} fill={shade(P.stand, -0.3)} />
 				{/* roof edge with light strip */}
 				<path

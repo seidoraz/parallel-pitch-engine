@@ -39,38 +39,54 @@ export type CrowdOpts = {
 	dim?: number;
 };
 
-/** Procedural crowd: heads + shoulders in team colours, grouped by colour. */
+/** Procedural crowd: people silhouettes (shoulders, head, hair, rim light) in team colours. */
 export const Crowd: React.FC<CrowdOpts> = ({x0, x1, y0, y1, colors, seed, t, hype, size = 9, dim = 0}) => {
-	const stepX = size * 1.9;
-	const stepY = size * 2.1;
-	const byColor: Record<string, {x: number; y: number; r: number}[]> = {};
-	const heads: {x: number; y: number; r: number}[] = [];
+	const stepX = size * 2.05;
+	const stepY = size * 2.3;
+	const body: Record<string, string> = {};
+	const heads: Record<string, string> = {};
+	let hair = '';
+	let rim = '';
+	let arms = '';
 	const skin = ['#e8b48f', '#c98d62', '#8d5a3b', '#f1c9a5', '#5e3a26'];
-	const headByColor: Record<string, {x: number; y: number; r: number}[]> = {};
+	const hairC = '#1f1712';
+	const f = (n: number) => n.toFixed(1);
 	let row = 0;
+	const rows = Math.max(1, Math.round((y1 - y0) / stepY));
 	for (let y = y0; y < y1; y += stepY, row++) {
 		const off = (row % 2) * stepX * 0.5;
-		const s = size * (0.85 + (row / ((y1 - y0) / stepY)) * 0.3);
+		const s = size * (0.8 + (row / rows) * 0.4);
 		for (let x = x0 + off; x < x1; x += stepX) {
 			const r = random(`${seed}${x}|${y}`);
-			if (r < 0.06) continue; // empty seat
+			if (r < 0.05) continue;
 			const col = colors[Math.floor(random(`${seed}c${x}|${y}`) * colors.length)];
-			const jump = hype * Math.max(0, Math.sin(t * 9 + r * 40)) * s * 0.9;
+			const jump = hype * Math.max(0, Math.sin(t * 8 + r * 40)) * s * 0.9;
+			const xx = x + (r - 0.5) * 6;
 			const yy = y + (random(`${seed}j${x}`) - 0.5) * 4 - jump;
-			(byColor[col] ??= []).push({x: x + (r - 0.5) * 5, y: yy + s * 1.1, r: s * 1.05});
+			const w = s * (1.35 + random(`${seed}w${x}`) * 0.35);
+			body[col] = (body[col] ?? '') + `M${f(xx - w)},${f(yy + s * 2.6)}Q${f(xx - w)},${f(yy + s * 0.9)} ${f(xx)},${f(yy + s * 0.85)}Q${f(xx + w)},${f(yy + s * 0.9)} ${f(xx + w)},${f(yy + s * 2.6)}Z`;
 			const sk = skin[Math.floor(random(`${seed}s${x}|${y}`) * skin.length)];
-			(headByColor[sk] ??= []).push({x: x + (r - 0.5) * 5, y: yy, r: s * 0.62});
-			heads.push({x, y: yy, r: s});
+			const hr = s * 0.62;
+			heads[sk] = (heads[sk] ?? '') + `M${f(xx - hr)},${f(yy)}a${f(hr)},${f(hr)} 0 1,0 ${f(2 * hr)},0a${f(hr)},${f(hr)} 0 1,0 ${f(-2 * hr)},0`;
+			if (random(`${seed}h${x}`) < 0.75) hair += `M${f(xx - hr)},${f(yy)}a${f(hr)},${f(hr)} 0 0,1 ${f(2 * hr)},0Q${f(xx)},${f(yy - hr * 0.35)} ${f(xx - hr)},${f(yy)}Z`;
+			rim += `M${f(xx - hr * 0.7)},${f(yy - hr * 0.75)}Q${f(xx)},${f(yy - hr * 1.15)} ${f(xx + hr * 0.7)},${f(yy - hr * 0.75)}`;
+			if (hype > 0.3 && random(`${seed}a${x}|${y}`) < hype * 0.35) {
+				const up = s * (2.4 + jump / s);
+				arms += `M${f(xx - w * 0.8)},${f(yy + s)}L${f(xx - w * 1.1)},${f(yy - up)}M${f(xx + w * 0.8)},${f(yy + s)}L${f(xx + w * 1.1)},${f(yy - up)}`;
+			}
 		}
 	}
 	return (
 		<g opacity={1 - dim}>
-			{Object.entries(byColor).map(([c, pts]) => (
-				<path key={c} d={circlesPath(pts)} fill={c} />
+			{Object.entries(body).map(([c, d]) => (
+				<path key={c} d={d} fill={c} />
 			))}
-			{Object.entries(headByColor).map(([c, pts]) => (
-				<path key={c} d={circlesPath(pts)} fill={c} />
+			<path d={arms} stroke="#c98d62" strokeWidth={size * 0.5} strokeLinecap="round" fill="none" />
+			{Object.entries(heads).map(([c, d]) => (
+				<path key={c} d={d} fill={c} />
 			))}
+			<path d={hair} fill={hairC} />
+			<path d={rim} stroke="#fff6e0" strokeWidth={size * 0.22} fill="none" opacity={0.55} strokeLinecap="round" />
 		</g>
 	);
 };

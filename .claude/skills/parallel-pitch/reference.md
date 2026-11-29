@@ -48,23 +48,26 @@ Actors are depth-sorted by feet `y` (bigger y = in front). Typical placements:
 one actor `x: 540`; two actors `x: 330 / 750` with `turn: 0.35 / -0.35`;
 three actors `250 / 540 / 830`, centre one `y: 1700` (slightly in front).
 
-## Poses (`acts[].pose`)
+## Poses (`acts[].pose`) — rig 2.0 (`src/rig/poses.ts`)
 
-Static: `idle armsUp armsOut fistPump point pointUp pointViewer shrug crossed hips
-handsOnHead facepalm thinking heart slump kick gk lift presenting defiant`
+Static: `idle confident armsUp armsOut fistPump point pointViewer pointUp shrug crossed hips
+handsOnHead facepalm thinking heart slump kick gk lift presenting thumbsUp kneel pray salute defiant`
 
-Looping: `run walk wave jump talk angryTalk cry laugh breathe spin`
+Looping: `run walk dribble wave jump celebrate talk angryTalk laugh cry breathe spin`
 
-`run`/`walk` don't move the actor — pair them with `moves`. `lift` = hands above head (put a
-`trophy` prop at `y: feetY - 480*scale`).
+`run`, `walk`, `dribble` are side-on (profile) — pair them with `moves` and set `facing` to the
+direction of travel (1 = toward screen-right, -1 = left). They do not move the actor by themselves.
+`lift` = both hands above the head gripping; put a `trophy` prop at `y: feetY - 560*scale`.
+`turn` (-1..1) now rotates the whole body in 3D (±55°); gaze (`look`) also turns the head a little.
+Hand shapes come with the pose (fist, open, point, thumbsUp, grip...).
 
 ## Expressions (`acts[].expr`)
 
-`neutral happy joy laugh smug sly angry furious shock scared sad cry worried determined
-focused confused thinking dread bored shout love embarrassed`
+`neutral calm happy joy laugh grin smug sly smirk angry furious shock scared sad cry worried
+determined focused confused thinking dread bored shout love embarrassed disgust`
 
 Extras baked in: `angry/furious` → anger vein, `cry` → tears, `worried/scared/dread` → sweat,
-`dread` → dark gloom over the eyes, `joy/love/laugh` → blush.
+`dread` → gloom over the eyes, `joy/love/laugh` → blush. A blink fires on every expression change.
 
 ## Camera
 
@@ -126,7 +129,8 @@ Timed: `{type:'flash', t, dur, color}` `{type:'impact', t}` `{type:'confetti', t
 
 ## Cast & kits
 
-`src/cast/index.ts`. Look fields: `skin` (use `SKIN.*`), `hair`
+Face DNA players (rig 2.0): `messi ronaldo neymar mbappe haaland yamal maradona zidane benzema
+modric ibra pep` in `src/rig/cast.ts`. Everyone else: simple Look in `src/cast/index.ts`. Look fields: `skin` (use `SKIN.*`), `hair`
 (`short quiff buzz curly long mohawk bald slick bun afro messy`), `hairColor`,
 `beard` (`none stubble short full goatee moustache`), `jaw` 0..1, `height` (~0.85–1.15),
 `build`, `brow`, `eyeColor`, `headband`, `captain`.

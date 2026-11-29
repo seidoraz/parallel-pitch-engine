@@ -1,5 +1,6 @@
 import type {Kit, Look} from './character/types';
-import type {ExpressionName, PoseName} from './character/library';
+import type {ExprName as ExpressionName} from '../rig/expressions';
+import type {PoseName3 as PoseName} from '../rig/poses';
 import type {FxSpec} from './fx/Fx';
 import type {PropSpec} from './props';
 import type {SetName} from './sets';
@@ -87,6 +88,8 @@ export type Shot = {
 	/** how this shot appears */
 	transition?: 'cut' | 'flash' | 'whip' | 'fade' | 'zoom' | 'glitch';
 	sfx?: {t: number; src: string; volume?: number}[];
+	/** characters animate on twos (15 fps, hand-drawn feel). Default true */
+	twos?: boolean;
 	/** time-warp: 0.5 = slow motion for the whole shot */
 	speed?: number;
 };

@@ -88,8 +88,8 @@ export const messiSpain: Episode = {
 				{type: 'ball', path: [{t: 0, x: 300, y: 1560}, {t: 0.8, x: 640, y: 1440, ease: 'out'}, {t: 1.4, x: 420, y: 1500}, {t: 2.6, x: 900, y: 1680, ease: 'linear'}]},
 			],
 			camera: [
-				{t: 0, x: 430, y: 1250, zoom: 1.25},
-				{t: 2.6, x: 720, y: 1250, zoom: 1.25, ease: 'linear'},
+				{t: 0, x: 430, y: 1300, zoom: 1.6},
+				{t: 2.6, x: 720, y: 1300, zoom: 1.6, ease: 'linear'},
 			],
 			shake: 0.12,
 			say: 'Tiki-taka becomes unstoppable.',
@@ -126,10 +126,10 @@ export const messiSpain: Episode = {
 			dur: 2.8,
 			transition: 'zoom',
 			set: {type: 'bokeh', time: 'night', crowd: ['#c60b1e', '#ffc400', '#ffffff']},
-			actors: [{who: 'messi', kit: 'spain', number: 10, x: 540, acts: [{t: 0, pose: 'armsUp', expr: 'laugh', look: [0, -0.6]}]}],
+			actors: [{who: 'messi', kit: 'spain', number: 10, x: 540, acts: [{t: 0, pose: 'armsUp', expr: 'laugh', look: [0, -0.6]}, {t: 1.3, pose: 'celebrate', expr: 'joy'}]}],
 			camera: [
-				{t: 0, frame: 'ms', on: 'messi'},
-				{t: 2.8, frame: 'mcu', on: 'messi'},
+				{t: 0, frame: 'full', on: 'messi', y: 1000},
+				{t: 2.8, frame: 'full', on: 'messi', y: 1060, zoom: 1.55},
 			],
 			ui: [{type: 'title', text: 'EURO 2008', sub: 'CHAMPIONS', t: 0.2, y: 260}],
 			fx: [{type: 'confetti', t: 0, colors: ['#c60b1e', '#ffc400', '#ffffff']}],
@@ -172,8 +172,8 @@ export const messiSpain: Episode = {
 			dur: 3.2,
 			transition: 'whip',
 			set: {type: 'studio', color: '#5a1220', rim: '#ffc400'},
-			actors: [{who: 'messi', kit: 'spain', number: 10, x: 540, scale: 1.8, acts: [{t: 0, pose: 'hips', expr: 'smug', look: [0, -0.4]}]}],
-			camera: [{t: 0, x: 540, y: 1060, zoom: 1.0}, {t: 3.2, x: 540, y: 1080, zoom: 1.08}],
+			actors: [{who: 'messi', kit: 'spain', number: 10, x: 540, scale: 1.8, acts: [{t: 0, pose: 'hips', expr: 'smug', look: [0, -0.4]}, {t: 1.6, pose: 'thumbsUp', expr: 'grin', look: [0, 0]}]}],
+			camera: [{t: 0, x: 540, y: 1080, zoom: 1.12}, {t: 3.2, x: 540, y: 1100, zoom: 1.2}],
 			ui: [
 				{
 					type: 'stat',
