@@ -1,10 +1,13 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {CAST, KITS} from '../cast';
+import {KITS} from '../cast';
 import {CamCtx, Layer, type Cam} from './camera';
-import {Character} from './character/Character';
-import {getExpression, getPose} from './character/library';
-import type {Expression, Kit, Look, Pose} from './character/types';
+import {RIG_SCALE, HEAD_W, headHeight, resolveChar, toLight} from '../rig/adapter';
+import {Body} from '../rig/body/Body';
+import {getExpr, lerpExpr} from '../rig/expressions';
+import {getPose3, lerpPose} from '../rig/poses';
+import type {Light} from '../rig/types';
+import type {Kit, Look} from './character/types';
 import './fonts';
 import {ScreenFx} from './fx/Fx';
 import {PropShape, WorldProp} from './props';
@@ -13,18 +16,11 @@ import {LightCtx} from './style';
 import type {ActorSpec, CamKey, Episode, Shot} from './types';
 import {Captions, chunkWords, timeWords, type Word} from './ui/Captions';
 import {NameTag, Overlay} from './ui/Overlays';
-import {clamp, ease, lerp, noise1, sampleTrack} from './util';
+import {clamp, ease, noise1, sampleTrack} from './util';
 
 /* ------------------------------------------------------------------ */
 /* actor resolution                                                     */
 /* ------------------------------------------------------------------ */
-
-export const resolveLook = (who: string | Look): Look => {
-	if (typeof who !== 'string') return who;
-	const l = CAST[who];
-	if (!l) throw new Error(`Unknown cast member "${who}". Add it to src/cast/index.ts`);
-	return l;
-};
 
 export const resolveKit = (kit: string | Kit, number?: number | string): Kit => {
 	const k = typeof kit === 'string' ? KITS[kit] : kit;
@@ -59,20 +55,21 @@ export const actorPos = (a: ActorSpec, t: number, W: number, H: number, floor: n
 	return {x, y, scale: s.scale};
 };
 
-/** height of head centre above the feet, in character units */
-const headOffset = (look: Look) => 350 * (look.height ?? 1) + 82;
+/** head geometry of an actor in world units */
+const headInfo = (who: string | Look, scale: number) => {
+	const ch = resolveChar(who);
+	const k = RIG_SCALE * scale;
+	return {ch, up: headHeight(ch) * k, hw: HEAD_W * k, fh: 0.66 * scale};
+};
 
-const POSE_KEYS: (keyof Pose)[] = ['lUpper', 'lFore', 'rUpper', 'rFore', 'lThigh', 'lShin', 'rThigh', 'rShin', 'lean', 'tilt', 'bob'];
-const EXPR_KEYS = Object.keys(getExpression('neutral')) as (keyof Expression)[];
-
-const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number; floor: number; words: Word[]}> = ({a, t, W, H, floor, words}) => {
-	const look = resolveLook(a.who);
+const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number; floor: number; words: Word[]; light: Light}> = ({a, t, W, H, floor, words, light}) => {
+	const ch = resolveChar(a.who);
 	const kit = resolveKit(a.kit, a.number);
 	const id = actorId(a);
 	const pos = actorPos(a, t, W, H, floor);
 	const acts = [{t: 0, pose: 'idle' as const, expr: 'neutral' as const}, ...(a.acts ?? [])].sort((p, q) => p.t - q.t);
 
-	// pose: blend previous -> current with overshoot
+	// pose: blend previous -> current with overshoot + anticipation
 	const poseActs = acts.filter((x) => x.pose);
 	let pi = 0;
 	poseActs.forEach((x, i) => {
@@ -80,14 +77,12 @@ const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number; floor:
 	});
 	const cur = poseActs[pi];
 	const prev = poseActs[Math.max(0, pi - 1)];
-	const pB = getPose(cur.pose!, t - cur.t);
-	let pose = pB;
+	let pose = getPose3(cur.pose!, t - cur.t);
 	if (pi > 0) {
-		const pA = getPose(prev.pose!, t - prev.t);
-		const k = ease('back', clamp((t - cur.t) / 0.32));
-		pose = {...pB};
-		for (const f of POSE_KEYS) pose[f] = lerp(pA[f], pB[f], k);
-		pose.bob += Math.sin(clamp((t - cur.t) / 0.2) * Math.PI) * 7; // anticipation dip
+		const pA = getPose3(prev.pose!, t - prev.t);
+		const k = ease('back', clamp((t - cur.t) / 0.34));
+		pose = lerpPose(pA, pose, k);
+		pose.bob += Math.sin(clamp((t - cur.t) / 0.22) * Math.PI) * 10;
 	}
 
 	// expression
@@ -96,30 +91,29 @@ const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number; floor:
 	exActs.forEach((x, i) => {
 		if (x.t <= t) ei = i;
 	});
-	const eB = getExpression(exActs[ei].expr!);
-	let expr = eB;
-	if (ei > 0) {
-		const eA = getExpression(exActs[ei - 1].expr!);
-		const k = ease('out', clamp((t - exActs[ei].t) / 0.18));
-		expr = {...eB};
-		for (const f of EXPR_KEYS) expr[f] = lerp(eA[f], eB[f], k);
-	}
+	let expr = getExpr(exActs[ei].expr!);
+	if (ei > 0) expr = lerpExpr(getExpr(exActs[ei - 1].expr!), expr, ease('out', clamp((t - exActs[ei].t) / 0.18)));
 
-	// gaze / turn / facing (step + smooth)
+	// gaze / turn / facing
 	const lookTrack = acts.filter((x) => x.look).map((x) => ({t: x.t, lx: x.look![0], ly: x.look![1]}));
 	const lk = sampleTrack(lookTrack as never, t, ['lx', 'ly'], {lx: 0, ly: 0});
-	const turnTrack = [{t: -1, v: a.turn ?? 0}, ...acts.filter((x) => x.turn !== undefined).map((x) => ({t: x.t + 0.18, v: x.turn!}))];
+	const turnTrack = [{t: -1, v: a.turn ?? 0}, ...acts.filter((x) => x.turn !== undefined).map((x) => ({t: x.t + 0.2, v: x.turn!}))];
 	const turn = sampleTrack(turnTrack as never, t, ['v'], {v: 0}).v;
 	let facing: 1 | -1 = a.facing ?? 1;
 	acts.forEach((x) => {
 		if (x.facing && x.t <= t) facing = x.facing;
 	});
+	pose = {...pose, yaw: pose.yaw * facing + turn * 55, headYaw: pose.headYaw + lk.lx * 18, headPitch: pose.headPitch - lk.ly * 10};
 
-	// blink
+	// blink (also blink on expression change)
 	const seed = id.length * 0.37;
 	const period = 3.1 + (seed % 1.4);
 	const ph = (t + seed) % period;
-	const blink = ph < 0.13 ? Math.sin((ph / 0.13) * Math.PI) : 0;
+	let blink = ph < 0.13 ? Math.sin((ph / 0.13) * Math.PI) : 0;
+	if (ei > 0) {
+		const dt = t - exActs[ei].t;
+		if (dt >= 0 && dt < 0.12) blink = Math.max(blink, Math.sin((dt / 0.12) * Math.PI));
+	}
 
 	// talk
 	let talk = 0;
@@ -129,19 +123,23 @@ const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number; floor:
 			talk = 0.25 + 0.5 * Math.abs(Math.sin(((t - w.s) / Math.max(0.05, w.e - w.s)) * Math.PI * syl));
 		}
 	}
-	for (const [s, e] of a.talk ?? []) {
-		if (t >= s && t <= e) talk = Math.max(talk, 0.2 + 0.5 * Math.abs(Math.sin(t * 22 + noise1(id, t * 4) * 2)));
+	for (const [s0, e0] of a.talk ?? []) {
+		if (t >= s0 && t <= e0) talk = Math.max(talk, 0.2 + 0.5 * Math.abs(Math.sin(t * 22 + noise1(id, t * 4) * 2)));
 	}
 
 	return (
-		<g transform={`translate(${pos.x},${pos.y}) scale(${pos.scale})`}>
-			<Character
-				look={look}
+		<g transform={`translate(${pos.x},${pos.y}) scale(${pos.scale * RIG_SCALE})`}>
+			<Body
+				ch={ch}
 				kit={kit}
 				pose={pose}
-				facing={facing}
-				head={{expr, turn, lookX: lk.lx, lookY: lk.ly, talk, blink, time: t}}
-				handProp={a.hold ? <g transform="scale(0.36) translate(0,40)"><PropShape kind={a.hold} /></g> : undefined}
+				e={expr}
+				look={[lk.lx, lk.ly]}
+				talk={talk}
+				blink={blink}
+				t={t}
+				light={light}
+				hold={a.hold ? <g transform="scale(0.8) translate(0,30)"><PropShape kind={a.hold} /></g> : undefined}
 			/>
 		</g>
 	);
@@ -157,8 +155,8 @@ const frameKey = (k: CamKey, shot: Shot, W: number, H: number, floor: number): {
 		const a = (shot.actors ?? []).find((x) => actorId(x) === id);
 		if (!a) throw new Error(`Camera 'on' references unknown actor "${id}"`);
 		const p = actorPos({...a, enter: undefined, exit: undefined}, k.t, W, H, floor);
-		const look = resolveLook(a.who);
-		return {...p, hy: p.y - headOffset(look) * p.scale, h: (headOffset(look) + 100) * p.scale};
+		const hi = headInfo(a.who, p.scale);
+		return {...p, hy: p.y - hi.up, h: hi.up + 90 * p.scale * 0.66, hw: hi.hw, fh: hi.fh};
 	};
 	const ref = Math.min(W, H);
 	let r = {...base};
@@ -167,12 +165,12 @@ const frameKey = (k: CamKey, shot: Shot, W: number, H: number, floor: number): {
 			const ids = Array.isArray(k.on) ? k.on : [k.on!, k.on!];
 			const A = find(ids[0]);
 			const B = find(ids[1]);
-			const span = Math.abs(A.x - B.x) + 330 * A.scale;
-			const zoom = Math.min((W * 0.95) / span, (H * 0.55) / ((A.h + B.h) / 2 - 150 * A.scale));
-			r = {...base, x: (A.x + B.x) / 2, y: (A.hy + B.hy) / 2 + 190 * A.scale, zoom};
+			const span = Math.abs(A.x - B.x) + A.hw * 2.6;
+			const zoom = Math.min((W * 0.95) / span, (H * 0.5) / (A.h * 0.6));
+			r = {...base, x: (A.x + B.x) / 2, y: (A.hy + B.hy) / 2 + 190 * A.fh, zoom};
 		} else {
 			const A = find(Array.isArray(k.on) ? k.on[0] : k.on!);
-			const hw = 152 * A.scale;
+			const hw = A.hw;
 			const P = {
 				ecu: {z: (0.95 * ref) / hw, dy: 10},
 				cu: {z: (0.62 * ref) / hw, dy: 70},
@@ -180,7 +178,7 @@ const frameKey = (k: CamKey, shot: Shot, W: number, H: number, floor: number): {
 				ms: {z: (0.3 * ref) / hw, dy: 220},
 				full: {z: (0.7 * H) / A.h, dy: 0},
 			}[k.frame];
-			r = {...base, x: A.x, y: k.frame === 'full' ? A.y - A.h / 2 + 20 * A.scale : A.hy + P.dy * A.scale, zoom: P.z};
+			r = {...base, x: A.x, y: k.frame === 'full' ? A.y - A.h / 2 : A.hy + P.dy * A.fh, zoom: P.z};
 		}
 	}
 	return {
@@ -227,6 +225,7 @@ export const ShotView: React.FC<{shot: Shot; words: Word[]}> = ({shot, words}) =
 	const floor = set.floor(H);
 	const cam = shotCamera(shot, t, W, H, floor);
 	const light = set.light(shot.set);
+	const rigLight = toLight(light);
 	const actors = [...(shot.actors ?? [])].sort((a, b) => actorPos(a, t, W, H, floor).y - actorPos(b, t, W, H, floor).y);
 	const blur = (shot.set.blur as number) ?? 0;
 	const setProps = {W, H, t, frame, opts: shot.set};
@@ -258,7 +257,7 @@ export const ShotView: React.FC<{shot: Shot; words: Word[]}> = ({shot, words}) =
 									<WorldProp key={i} p={p} t={t} />
 								))}
 								{actors.map((a) => (
-									<ActorView key={actorId(a)} a={a} t={t} W={W} H={H} floor={floor} words={shot.speaker === actorId(a) ? words : []} />
+									<ActorView key={actorId(a)} a={a} t={t} W={W} H={H} floor={floor} words={shot.speaker === actorId(a) ? words : []} light={rigLight} />
 								))}
 								{(shot.props ?? []).filter((p) => p.type === 'ball').map((p, i) => (
 									<WorldProp key={i} p={p} t={t} />
@@ -266,16 +265,16 @@ export const ShotView: React.FC<{shot: Shot; words: Word[]}> = ({shot, words}) =
 								{actors
 									.filter((a) => a.tag)
 									.map((a) => {
-										const look = resolveLook(a.who);
 										const p = actorPos(a, t, W, H, floor);
+										const hi = headInfo(a.who, p.scale);
 										return (
 											<NameTag
 												key={actorId(a)}
 												x={p.x}
-												y={p.y - (headOffset(look) + 135) * p.scale}
+												y={p.y - hi.up - 120 * hi.fh}
 												scale={p.scale * 0.75}
 												t={t}
-												text={typeof a.tag === 'string' ? a.tag : look.name}
+												text={typeof a.tag === 'string' ? a.tag : hi.ch.name}
 												color={a.tagColor}
 											/>
 										);
