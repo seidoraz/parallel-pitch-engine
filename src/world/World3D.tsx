@@ -85,6 +85,37 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 		}
 		return x1 > -50 && x0 < W + 50 && y1 > -50 && y0 < H + 50;
 	};
+	/* crowd marks anchored to the seat geometry (world space) — they move with the stand, never swim */
+	const crowdMarks = (pts: V[], i: number, z: number) => {
+		const ppm = P.ppm(z);
+		const op = fogK(z);
+		const near = ppm > 12;
+		const n = near ? 5 : 6;
+		const dots: React.ReactNode[] = [];
+		for (let k = 0; k < n; k++) {
+			const u = (k + 0.2 + random(`mu${i}-${k}`) * 0.6) / n;
+			const v = 0.25 + random(`mv${i}-${k}`) * 0.5;
+			const a = [pts[0][0] + (pts[1][0] - pts[0][0]) * u, pts[0][1] + (pts[1][1] - pts[0][1]) * u, pts[0][2] + (pts[1][2] - pts[0][2]) * u];
+			const b = [pts[3][0] + (pts[2][0] - pts[3][0]) * u, pts[3][1] + (pts[2][1] - pts[3][1]) * u, pts[3][2] + (pts[2][2] - pts[3][2]) * u];
+			const cluster = Math.floor(i / 6);
+			const bounce = near ? Math.max(0, Math.sin(t * Math.PI * 2 * 1.8 + cluster * 1.7)) * 0.12 : 0;
+			const w: V = [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v + 0.45 + bounce, a[2] + (b[2] - a[2]) * v];
+			const q = P.p(w);
+			if (!q) continue;
+			const r = 0.2 * P.ppm(q[2]);
+			if (r < 0.8) continue;
+			const tone = random(`mt${i}-${k}`);
+			if (near) {
+				dots.push(
+					<g key={k} opacity={op}>
+						<ellipse cx={q[0]} cy={q[1] + r * 1.9} rx={r * 1.7} ry={r * 1.1} fill="#000" opacity={0.14} />
+						<circle cx={q[0]} cy={q[1]} r={r} fill={tone < 0.3 ? '#f3e6d8' : '#fff'} opacity={tone < 0.3 ? 0.32 : 0.17} />
+					</g>,
+				);
+			} else dots.push(<circle key={k} cx={q[0]} cy={q[1]} r={r} fill={tone < 0.45 ? '#000' : '#fff'} opacity={(tone < 0.45 ? 0.16 : tone < 0.9 ? 0.14 : 0.3) * op} />);
+		}
+		return dots;
+	};
 	const fogK = (z: number) => 1 - Math.min(0.8, Math.max(0, (z - 140) / 800));
 	const fog = (c: string, z: number) => mixHex(c, S.fog, Math.min(0.8, Math.max(0, (z - 140) / 800)));
 	const night = (c: string, lit?: boolean) => (S.night && !lit ? shade(c, -0.55) : c);
@@ -110,7 +141,7 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 				) : p.seat && crowd > 0.05 && P.ppm(pr.z) > 2.2 ? (
 					<g key={i}>
 						<path d={d} fill={c} stroke={c} strokeWidth={0.5} />
-						<path d={d} fill={P.ppm(pr.z) > 12 ? `url(#crowdP${Math.floor(i / 40) % 2})` : 'url(#crowdD)'} opacity={fogK(pr.z)} />
+						{crowdMarks(p.pts, i, pr.z)}
 					</g>
 				) : p.alpha !== undefined ? (
 					<path key={i} d={d} fill={p.color} opacity={p.alpha} />
@@ -282,32 +313,6 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 					<stop offset="0" stopColor={S.fog} stopOpacity="0" />
 					<stop offset="1" stopColor={S.fog} stopOpacity="0.55" />
 				</linearGradient>
-				{/* crowd as low-contrast, jittered marks (no grid → no moiré): ±8% value around the tier colour */}
-				<pattern id="crowdD" patternUnits="userSpaceOnUse" width={190} height={130}>
-					{Array.from({length: 80}, (_, i) => {
-						const r = random(`cd${i}`);
-						return <circle key={i} cx={random(`cdx${i}`) * 190} cy={random(`cdy${i}`) * 130} r={1.4 + random(`cdr${i}`) * 1.6} fill={r < 0.45 ? '#000' : '#fff'} opacity={r < 0.45 ? 0.16 : r < 0.9 ? 0.14 : 0.3} />;
-					})}
-				</pattern>
-				{[0, 1].map((ph) => {
-					const bob = Math.sin(t * Math.PI * 2 * 1.8 + ph * 2.1) * 1.5;
-					return (
-						<pattern key={ph} id={`crowdP${ph}`} patternUnits="userSpaceOnUse" width={150} height={56} patternTransform={`translate(${ph * 37},${bob})`}>
-							<g filter="url(#crowdSoft)">
-								{Array.from({length: 14}, (_, i) => {
-									const x = ((i % 7) + 0.5 + (i >= 7 ? 0.5 : 0)) * (150 / 7) + (random(`pj${i}`) - 0.5) * 8;
-									const y = (i >= 7 ? 40 : 14) + (random(`pk${i}`) - 0.5) * 6;
-									return (
-										<g key={i}>
-											<path d={`M ${x - 9},${y + 16} Q ${x - 8},${y + 5} ${x},${y + 4} Q ${x + 8},${y + 5} ${x + 9},${y + 16} Z`} fill="#000" opacity={0.13} />
-											<circle cx={x} cy={y} r={4.6} fill="#fff" opacity={random(`pw${i}`) < 0.3 ? 0.26 : 0.15} />
-										</g>
-									);
-								})}
-							</g>
-						</pattern>
-					);
-				})}
 				<filter id="crowdSoft" x="-10%" y="-10%" width="120%" height="120%">
 					<feGaussianBlur stdDeviation="0.9" />
 				</filter>
