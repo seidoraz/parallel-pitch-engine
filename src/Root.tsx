@@ -7,6 +7,7 @@ import {FaceTest} from './dev/FaceTest';
 import {ModelSheet} from './dev/ModelSheet';
 import {BodyTest} from './dev/BodyTest';
 import {ArenaTest} from './dev/ArenaTest';
+import {HeadTilt} from './dev/HeadTilt';
 
 export const Root: React.FC = () => (
 	<>
@@ -37,6 +38,7 @@ export const Root: React.FC = () => (
 				width={1920}
 				height={1080}
 			/>
+			<Composition id="HeadTilt" component={HeadTilt} defaultProps={{keys: ['ronaldo@2003', 'messi@2021', 'beckham', 'ronaldinho']}} durationInFrames={1} fps={30} width={1440} height={1080} />
 			<Composition id="ArenaTest" component={ArenaTest} defaultProps={{stadium: 'oldtrafford', time: 'day' as const, move: {type: 'orbit' as const}, dur: 6, crowd: 0}} durationInFrames={180} fps={30} width={1080} height={1920} />
 			<Composition id="ModelSheet" component={ModelSheet} defaultProps={{yaw: 20, expr: 'happy', names: true}} durationInFrames={30} fps={30} width={1440} height={1080} />
 			<Composition id="FaceTest" component={FaceTest} durationInFrames={30} fps={30} width={1080} height={1080} />

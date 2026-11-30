@@ -162,11 +162,12 @@ export const surfMesh = (
 			const y01 = a0 + (b0 - a0) * v1;
 			const y10 = a1 + (b1 - a1) * v0;
 			const y11 = a1 + (b1 - a1) * v1;
-			const tc = (t0 + t1) / 2;
-			if (proj.facing(tc, (y00 + y11) / 2) < minFace) continue;
 			let q: P[] = [proj.at(t0, y00, out(t0, y00)), proj.at(t1, y10, out(t1, y10)), proj.at(t1, y11, out(t1, y11)), proj.at(t0, y01, out(t0, y01))];
 			let area = 0;
 			for (let k = 0; k < 4; k++) area += q[k][0] * q[(k + 1) % 4][1] - q[(k + 1) % 4][0] * q[k][1];
+			// exact back-face test: quads are wound left→right, top→bottom on the surface,
+			// so a front-facing quad has positive screen area. Works for tilted / top views.
+			if (area < -0.5 && minFace > -1) continue;
 			if (area < 0) q = q.reverse();
 			pts.push(...q);
 			d += `M${f1(q[0][0])},${f1(q[0][1])}L${f1(q[1][0])},${f1(q[1][1])}L${f1(q[2][0])},${f1(q[2][1])}L${f1(q[3][0])},${f1(q[3][1])}Z`;
@@ -239,7 +240,18 @@ export const hairGeometry = (proj: HeadProj, S: Section[], h: HairDNA): HairGeo 
 		const r3 = proj.p3([0, h.bun.y, h.bun.z]);
 		bun = {p: [r3[0], r3[1]], z: r3[2], r: h.bun.r};
 	}
-	const cap = surfMesh(proj, S, () => h.baldTop ?? -128, (th) => hairY(h, th), (th, y) => (buzz ? 1.2 : vol(h, th, y))).d;
+	let cap = surfMesh(proj, S, () => h.baldTop ?? -128, (th) => hairY(h, th), (th, y) => (buzz ? 1.2 : vol(h, th, y))).d;
+	if (h.baldTop === undefined) {
+		// close the hole at the very top of the skull (pole of the mesh)
+		const ring: P[] = [];
+		for (let k = 0; k < 24; k++) {
+			const th = (k / 24) * TAU;
+			ring.push(proj.p(surf(S, th, -124, buzz ? 1.2 : vol(h, th, -124))));
+		}
+		const top = proj.p3([0, -128 - (buzz ? 1 : h.top), -10]);
+		ring.push([top[0], top[1]]);
+		cap += polyD(resample(hull(ring), 24));
+	}
 	return {hullPts: hp, hullD: smooth(hp, true, h.texture === 'spiky' ? 0.15 : 0.5), capRegion: regionFrom(run, -1), cap, run, bun};
 };
 
@@ -396,14 +408,16 @@ export const HairFront: React.FC<{g: HairGeo | null; h: HairDNA; f: FaceDNA; pro
 					</g>
 				);
 			})}
-			{h.headband && g.run.length > 2 && (
-				<path
-					d={polyD([...g.run.map((r) => proj.at(r.th, h.hairline - 22, vol(h, r.th, h.hairline - 22) + 2)), ...[...g.run].reverse().map((r) => proj.at(r.th, h.hairline - 10, vol(h, r.th, h.hairline - 10) + 2))])}
-					fill={h.headband}
-					stroke={INK}
-					strokeWidth={3}
-				/>
-			)}
+			{h.headband &&
+				(() => {
+					const band = surfMesh(proj, S, () => h.hairline - 20, () => h.hairline - 9, (th, y) => vol(h, th, y) + 2.5, 48, 1);
+					return band.d ? (
+						<g>
+							<path d={band.d} fill={h.headband} stroke={h.headband} strokeWidth={1.2} />
+							<path d={band.d} fill="none" stroke={darken(h.headband, 0.35)} strokeWidth={0.8} opacity={0.5} />
+						</g>
+					) : null;
+				})()}
 			{g.bun && g.bun.z >= 0 && <Bun g={g.bun} h={h} light={light} />}
 			{S && null}
 		</g>

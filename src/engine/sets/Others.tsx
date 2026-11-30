@@ -149,8 +149,15 @@ const LockerBack: React.FC<SetProps> = ({W, H, opts}) => {
 					);
 				})}
 				{/* warm ceiling light pools */}
+				<defs>
+					<radialGradient id="lkpool">
+						<stop offset="0" stopColor="#ffe2b0" stopOpacity="0.22" />
+						<stop offset="0.55" stopColor="#ffe2b0" stopOpacity="0.08" />
+						<stop offset="1" stopColor="#ffe2b0" stopOpacity="0" />
+					</radialGradient>
+				</defs>
 				{Array.from({length: 5}, (_, i) => (
-					<ellipse key={i} cx={-M + (i + 0.5) * ((W + 2 * M) / 5)} cy={lockerTop + 120 * u} rx={260 * u} ry={360 * u} fill="#ffe2b0" opacity={0.1} />
+					<ellipse key={i} cx={-M + (i + 0.5) * ((W + 2 * M) / 5)} cy={lockerTop + 120 * u} rx={300 * u} ry={420 * u} fill="url(#lkpool)" />
 				))}
 			</Layer>
 			<Layer depth={0.8}>

@@ -110,7 +110,7 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 				) : p.seat && crowd > 0.05 ? (
 					<g key={i}>
 						<path d={d} fill={shade(c, -0.25)} stroke={shade(c, -0.25)} strokeWidth={0.5} />
-						<path d={d} fill={`url(#crowd${P.ppm(pr.z) > 7 ? 'L' : P.ppm(pr.z) > 2.6 ? 'M' : 'S'})`} opacity={fogK(pr.z)} />
+						<path d={d} fill={`url(#crowd${P.ppm(pr.z) > 9 ? 'L' : P.ppm(pr.z) > 3.5 ? 'M' : 'S'})`} opacity={0.55 * fogK(pr.z)} />
 					</g>
 				) : p.alpha !== undefined ? (
 					<path key={i} d={d} fill={p.color} opacity={p.alpha} />
@@ -261,7 +261,7 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 					<stop offset="1" stopColor={S.hor} />
 				</linearGradient>
 				<linearGradient id="w3beam" x1="0" y1="0" x2="0" y2="1">
-					<stop offset="0" stopColor="#fff8dc" stopOpacity="0.32" />
+					<stop offset="0" stopColor="#fff8dc" stopOpacity="0.16" />
 					<stop offset="1" stopColor="#fff8dc" stopOpacity="0.02" />
 				</linearGradient>
 				<radialGradient id="w3dome">
@@ -277,7 +277,7 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 					<stop offset="0" stopColor={S.fog} stopOpacity="0" />
 					<stop offset="1" stopColor={S.fog} stopOpacity="0.55" />
 				</linearGradient>
-				{([['S', 14], ['M', 34], ['L', 80]] as const).map(([k, sz]) => {
+				{([['S', 10], ['M', 22], ['L', 52]] as const).map(([k, sz]) => {
 					// a tile of fans: shoulders in club colours, heads, some scarves / raised arms
 					const cols = crowdColors.length ? crowdColors : ['#c8141e', '#ffffff'];
 					const people: React.ReactNode[] = [];
@@ -291,11 +291,11 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 							const bounce = Math.max(0, Math.sin(t * 7 + r * 20)) * sz * 0.05;
 							const cy = ((yy + 0.6) / ny) * sz - bounce;
 							const w = sz * 0.13;
-							const col = shade(cols[Math.floor(r * cols.length)], -dark);
-							const skin = shade(['#e8b48f', '#c98d62', '#8d5a3b', '#f1c9a5'][Math.floor(r * 37) % 4], -dark);
+							const col = shade(mixHex(cols[Math.floor(r * cols.length)], '#6a6f78', 0.45), -dark - 0.1);
+							const skin = shade(['#c9a088', '#a98468', '#7d5a44', '#cfae96'][Math.floor(r * 37) % 4], -dark);
 							people.push(<path key={`b${xx}${yy}`} d={`M ${cx - w * 1.5},${cy + w * 2.6} Q ${cx - w * 1.4},${cy + w * 0.9} ${cx},${cy + w * 0.8} Q ${cx + w * 1.4},${cy + w * 0.9} ${cx + w * 1.5},${cy + w * 2.6} Z`} fill={col} />);
-							if (r > 0.72) people.push(<path key={`a${xx}${yy}`} d={`M ${cx - w},${cy + w} L ${cx - w * 1.4},${cy - w * 1.6} M ${cx + w},${cy + w} L ${cx + w * 1.4},${cy - w * 1.6}`} stroke={skin} strokeWidth={w * 0.55} strokeLinecap="round" />);
-							if (r < 0.18) people.push(<rect key={`s${xx}${yy}`} x={cx - w * 1.8} y={cy - w * 2.3} width={w * 3.6} height={w * 0.8} fill={cols[(Math.floor(r * 10) + 1) % cols.length]} />);
+							if (r > 0.86) people.push(<path key={`a${xx}${yy}`} d={`M ${cx - w},${cy + w} L ${cx - w * 1.4},${cy - w * 1.6} M ${cx + w},${cy + w} L ${cx + w * 1.4},${cy - w * 1.6}`} stroke={skin} strokeWidth={w * 0.55} strokeLinecap="round" />);
+							if (r < 0.08) people.push(<rect key={`s${xx}${yy}`} x={cx - w * 1.6} y={cy - w * 2.1} width={w * 3.2} height={w * 0.6} fill={mixHex(cols[(Math.floor(r * 10) + 1) % cols.length], '#6a6f78', 0.3)} />);
 							people.push(<circle key={`h${xx}${yy}`} cx={cx} cy={cy} r={w * 0.72} fill={skin} />);
 							people.push(<path key={`hr${xx}${yy}`} d={`M ${cx - w * 0.72},${cy} a ${w * 0.72},${w * 0.72} 0 0,1 ${w * 1.44},0 Z`} fill={shade('#2a1d16', -dark)} opacity={r > 0.3 ? 1 : 0} />);
 						}

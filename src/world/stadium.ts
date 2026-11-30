@@ -61,6 +61,13 @@ export const sideOf = (th: number, p: StadiumPreset): Side => {
 	return P[2] > 0 ? 'S' : 'N';
 };
 
+const mixHex = (a: string, b: string, t: number) => {
+	const x = parseInt(a.slice(1), 16);
+	const y = parseInt(b.slice(1), 16);
+	const c = (s: number) => Math.round(((x >> s) & 255) + ((((y >> s) & 255) - ((x >> s) & 255)) * t));
+	return `#${((1 << 24) | (c(16) << 16) | (c(8) << 8) | c(0)).toString(16).slice(1)}`;
+};
+
 const shadeHex = (hex: string, k: number) => {
 	const n = parseInt(hex.slice(1), 16);
 	const f = (v: number) => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k)));
@@ -156,7 +163,10 @@ export const buildStadium = (p: StadiumPreset, o: BuildOpts): Poly[] => {
 				const a = r / rows;
 				const b = (r + 1) / rows;
 				let col = p.seat2 && p.seatStripe && Math.floor(i / p.seatStripe) % 2 ? p.seat2 : p.seat;
-				if (o.crowd > 0 && random(`cr${i}-${ti}-${r}`) < o.crowd) col = o.crowdColors[Math.floor(random(`cc${i}-${ti}-${r}`) * o.crowdColors.length)];
+				if (o.crowd > 0 && random(`cr${i}-${ti}-${r}`) < o.crowd) {
+					const cc = o.crowdColors[Math.floor(random(`cc${Math.floor(i / 6)}-${ti}`) * o.crowdColors.length)];
+					col = mixHex(shadeHex(col, -0.18), cc, 0.28 + random(`cm${i}-${r}`) * 0.12);
+				}
 				for (const lf of letterFns) {
 					if ((lf.l.tier ?? 0) !== ti || o.crowd > 0.5) continue;
 					const k = lf.idx.get(i);
@@ -178,7 +188,7 @@ export const buildStadium = (p: StadiumPreset, o: BuildOpts): Poly[] => {
 			const next = pr.tiers[ti + 1];
 			if (next) {
 				quad(tr.d1, tr.h1, next.d0, tr.h1 + 0.4, p.concrete);
-				quad(next.d0, tr.h1 + 0.4, next.d0, next.h0, o.night ? '#ffd23f' : shadeHex(p.facade2 ?? p.seat, -0.35), 10, {lit: o.night});
+				quad(next.d0, tr.h1 + 0.4, next.d0, next.h0, o.night ? '#6b5a2e' : shadeHex(p.concrete, -0.3), 10, {lit: false});
 			}
 		});
 		const last = pr.tiers[pr.tiers.length - 1];

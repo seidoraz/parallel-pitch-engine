@@ -99,7 +99,36 @@ const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number; floor:
 		}
 	});
 	if (!explicitFacing && autoFacing) facing = autoFacing;
-	pose = {...pose, yaw: pose.yaw * facing + turn * 55, headYaw: pose.headYaw + lk.lx * 18, headPitch: pose.headPitch - lk.ly * 10};
+	/* micro-acting: saccades, speech nods, weight shift — keeps every actor alive */
+	const hsh = (n: number) => {
+		const x = Math.sin(n * 127.1 + id.length * 311.7) * 43758.5453;
+		return x - Math.floor(x);
+	};
+	const sacStep = Math.floor(t * 1.6 + hsh(1));
+	const sac: [number, number] = [(hsh(sacStep + 2) - 0.5) * 0.22, (hsh(sacStep + 7) - 0.5) * 0.12];
+	let nod = 0;
+	let browLift = 0;
+	words.forEach((w, wi) => {
+		const dt = t - w.s;
+		if (dt >= 0 && dt < 0.35) {
+			const stressed = wi === 0 || /[!?.]$/.test(w.w) || w.w.length > 6;
+			if (stressed) {
+				nod = Math.max(nod, Math.sin((dt / 0.35) * Math.PI) * 7);
+				browLift = Math.max(browLift, Math.sin((dt / 0.35) * Math.PI) * 5);
+			}
+		}
+	});
+	const isStatic = !STRIDE_POSES[cur.pose!] && !ACTION_POSES.has(cur.pose!);
+	const shift = isStatic ? Math.sin(t * 0.9 + hsh(3) * 6) : 0;
+	pose = {
+		...pose,
+		yaw: pose.yaw * facing + turn * 55,
+		headYaw: pose.headYaw + (lk.lx + sac[0]) * 18,
+		headPitch: pose.headPitch - (lk.ly + sac[1]) * 10 - nod,
+		side: pose.side + shift * 2.2,
+		headRoll: pose.headRoll - shift * 1.5,
+	};
+	if (browLift) expr = {...expr, browY: expr.browY + browLift};
 
 	// blink (also blink on expression change)
 	const seed = id.length * 0.37;
@@ -142,7 +171,7 @@ const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number; floor:
 				kit={kit}
 				pose={pose}
 				e={expr}
-				look={[lk.lx, lk.ly]}
+				look={[lk.lx + sac[0], lk.ly + sac[1]]}
 				talk={talk}
 				blink={blink}
 				t={t}
