@@ -254,7 +254,7 @@ export const question = (o: Base & {who: string; kit: K; number?: number | strin
 export const tactics = (o: Base & {stadium?: string; players: {who: string; kit: K; path: {t: number; at: [number, number]}[]}[]; ball?: {t: number; at: [number, number, number]}[]; dur?: number}): Shot => ({
 	dur: o.dur ?? 3.4,
 	set: STUDIO,
-	arena: {stadium: o.stadium ?? 'campnou', time: 'day', crowd: 0.7, cam: {type: 'topdown', height: 115, zoomTo: 0.85}, players: o.players.map((p) => ({...p, pose: undefined})), ball: o.ball},
+	arena: {stadium: o.stadium ?? 'campnou', time: 'day', crowd: 0.7, cam: {type: 'topdown', height: 82, zoomTo: 0.88}, players: o.players.map((p) => ({...p, pose: undefined})), ball: o.ball},
 	transition: 'zoom',
 	say: o.say,
 	...o.patch,

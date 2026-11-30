@@ -144,11 +144,35 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 
 	/* players */
 	const camFlat = vnorm([cam.pos[0] - cam.target[0], 0, cam.pos[2] - cam.target[2]]);
+	const topView = P.f[1] < -0.8;
 	players.forEach((pl, i) => {
 		const feet = P.p([pl.at[0], 0, pl.at[1]]);
 		if (!feet) return;
 		const ch = resolveChar(pl.who);
 		const ppm = P.ppm(feet[2]);
+		if (topView) {
+			const r = Math.max(30, 2.4 * ppm);
+			items.push({
+				z: feet[2],
+				layer: 50,
+				el: (
+					<g key={`tk${i}`} transform={`translate(${feet[0]},${feet[1]})`}>
+						<ellipse cx={3} cy={4} rx={r} ry={r} fill="#000" opacity={0.3} />
+						<circle r={r} fill={pl.kit.shirt} stroke="#1a110e" strokeWidth={r * 0.18} />
+						{pl.kit.shirt2 && <circle r={r * 0.55} fill={pl.kit.shirt2} />}
+						<text y={r * 0.38} textAnchor="middle" fontFamily="Lilita One" fontSize={r * 1.05} fill={pl.kit.numberColor ?? '#fff'} stroke="#1a110e" strokeWidth={r * 0.1} paintOrder="stroke">
+							{pl.kit.number ?? ''}
+						</text>
+						{ch.name !== 'PLAYER' && (
+							<text y={-r * 1.35} textAnchor="middle" fontFamily="Lilita One" fontSize={r * 0.8} fill="#fff" stroke="#1a110e" strokeWidth={r * 0.14} paintOrder="stroke">
+								{ch.name}
+							</text>
+						)}
+					</g>
+				),
+			});
+			return;
+		}
 		const sc = (ppm * (pl.h ?? 1.85)) / 1000;
 		if (sc * 1000 < 6) return;
 		const hd: V = [Math.cos((pl.heading * Math.PI) / 180), 0, Math.sin((pl.heading * Math.PI) / 180)];
@@ -170,7 +194,7 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 		const q = P.p(ball);
 		const g = P.p([ball[0], 0.02, ball[2]]);
 		if (q && g) {
-			const r = Math.max(2, 0.12 * P.ppm(q[2]));
+			const r = Math.max(topView ? 7 : 2, 0.12 * P.ppm(q[2]));
 			items.push({
 				z: q[2] - 0.5,
 				layer: 50,

@@ -63,9 +63,10 @@ export const camAt = (m: CamMove, t: number, d: number, followTarget?: {pos: V; 
 			return {pos, target: [dir[0] * (x + 120), 0, dir[2] * (x + 120)], fov: m.fov ?? 55};
 		}
 		case 'topdown': {
-			const h = (m.height ?? 130) * (1 + ((m.zoomTo ?? 1) - 1) * ease(k));
-			const r = ((m.rotate ?? 0) * D) * k;
-			return {pos: [Math.sin(r) * 0.01, h, Math.cos(r) * 0.01 + 0.01], target: [0, 0, 0], fov: m.fov ?? 50};
+			const h = (m.height ?? 80) * (1 + ((m.zoomTo ?? 1) - 1) * ease(k));
+			// pitch length runs along the tall side of a vertical frame
+			const r = ((m.rotate ?? 0) * D) * k + Math.PI / 2;
+			return {pos: [Math.sin(r) * 0.01, h, Math.cos(r) * 0.01], target: [0, 0, 0], fov: m.fov ?? 50};
 		}
 		case 'follow': {
 			const f = followTarget ?? {pos: [0, 0, 0] as V, heading: 0};
