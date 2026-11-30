@@ -60,7 +60,8 @@ export const Crowd: React.FC<CrowdOpts> = ({x0, x1, y0, y1, colors, seed, t, hyp
 			const r = random(`${seed}${x}|${y}`);
 			if (r < 0.05) continue;
 			const col = colors[Math.floor(random(`${seed}c${x}|${y}`) * colors.length)];
-			const jump = hype * Math.max(0, Math.sin(t * 8 + r * 40)) * s * 0.9;
+			const cluster = Math.floor(x / (stepX * 7)) + row * 3;
+			const jump = hype * Math.max(0, Math.sin(t * 2 * Math.PI * 1.9 + cluster * 1.3)) * s * 0.7;
 			const xx = x + (r - 0.5) * 6;
 			const yy = y + (random(`${seed}j${x}`) - 0.5) * 4 - jump;
 			const w = s * (1.35 + random(`${seed}w${x}`) * 0.35);
@@ -70,7 +71,7 @@ export const Crowd: React.FC<CrowdOpts> = ({x0, x1, y0, y1, colors, seed, t, hyp
 			heads[sk] = (heads[sk] ?? '') + `M${f(xx - hr)},${f(yy)}a${f(hr)},${f(hr)} 0 1,0 ${f(2 * hr)},0a${f(hr)},${f(hr)} 0 1,0 ${f(-2 * hr)},0`;
 			if (random(`${seed}h${x}`) < 0.75) hair += `M${f(xx - hr)},${f(yy)}a${f(hr)},${f(hr)} 0 0,1 ${f(2 * hr)},0Q${f(xx)},${f(yy - hr * 0.35)} ${f(xx - hr)},${f(yy)}Z`;
 			rim += `M${f(xx - hr * 0.7)},${f(yy - hr * 0.75)}Q${f(xx)},${f(yy - hr * 1.15)} ${f(xx + hr * 0.7)},${f(yy - hr * 0.75)}`;
-			if (hype > 0.3 && random(`${seed}a${x}|${y}`) < hype * 0.35) {
+			if (hype > 0.3 && random(`${seed}a${x}|${y}`) < hype * 0.18) {
 				const up = s * (2.4 + jump / s);
 				arms += `M${f(xx - w * 0.8)},${f(yy + s)}L${f(xx - w * 1.1)},${f(yy - up)}M${f(xx + w * 0.8)},${f(yy + s)}L${f(xx + w * 1.1)},${f(yy - up)}`;
 			}
@@ -86,7 +87,7 @@ export const Crowd: React.FC<CrowdOpts> = ({x0, x1, y0, y1, colors, seed, t, hyp
 				<path key={c} d={d} fill={c} />
 			))}
 			<path d={hair} fill={hairC} />
-			<path d={rim} stroke="#fff6e0" strokeWidth={size * 0.22} fill="none" opacity={0.55} strokeLinecap="round" />
+			<path d={rim} stroke="#fff6e0" strokeWidth={size * 0.2} fill="none" opacity={0.18} strokeLinecap="round" />
 		</g>
 	);
 };

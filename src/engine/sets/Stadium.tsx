@@ -2,7 +2,7 @@ import React from 'react';
 import {random} from 'remotion';
 import {Layer} from '../camera';
 import {STYLE, type Lighting} from '../style';
-import {shade} from '../util';
+import {mix, shade} from '../util';
 import {Crowd, Flashes, type SetDef, type SetProps} from './common';
 
 export type TimeOfDay = 'night' | 'dusk' | 'day';
@@ -110,6 +110,12 @@ const Back: React.FC<SetProps> = ({W, H, t, frame, opts}) => {
 					<stop offset="0.3" stopColor={P.pitch} />
 					<stop offset="1" stopColor={shade(P.pitch, -0.15)} />
 				</linearGradient>
+				<filter id={`${id}cblur`} x="-5%" y="-5%" width="110%" height="110%">
+					<feGaussianBlur stdDeviation={1.6 * u} />
+				</filter>
+				<filter id={`${id}cblur2`} x="-5%" y="-5%" width="110%" height="110%">
+					<feGaussianBlur stdDeviation={2.6 * u} />
+				</filter>
 				<linearGradient id={`${id}tierfog`} x1="0" y1="0" x2="0" y2="1">
 					<stop offset="0" stopColor={P.sky[0]} stopOpacity="0.55" />
 					<stop offset="1" stopColor={P.sky[1]} stopOpacity="0.05" />
@@ -143,7 +149,9 @@ const Back: React.FC<SetProps> = ({W, H, t, frame, opts}) => {
 					d={`M ${-M},${yP - 760 * u} Q ${W / 2},${yP - 860 * u} ${W + M},${yP - 760 * u} L ${W + M},${yP} L ${-M},${yP} Z`}
 					fill={P.stand}
 				/>
-				<Crowd x0={-M} x1={W + M} y0={yP - 700 * u} y1={yP - 420 * u} colors={crowd.map((c) => shade(c, -0.35))} seed="up" t={t} hype={hype * 0.6} size={8 * u} dim={dimCrowd} />
+				<g filter={`url(#${id}cblur2)`}>
+					<Crowd x0={-M} x1={W + M} y0={yP - 700 * u} y1={yP - 420 * u} colors={crowd.map((c) => mix(c, P.stand, 0.62))} seed="up" t={t} hype={hype * 0.5} size={8 * u} dim={dimCrowd} />
+				</g>
 				<rect x={-M} y={yP - 700 * u} width={W + 2 * M} height={280 * u} fill={`url(#${id}tierfog)`} />
 				<rect x={-M} y={yP - 420 * u} width={W + 2 * M} height={34 * u} fill={shade(P.stand, -0.3)} />
 				{/* roof edge with light strip */}
@@ -176,7 +184,9 @@ const Back: React.FC<SetProps> = ({W, H, t, frame, opts}) => {
 			{/* lower tier */}
 			<Layer depth={0.45}>
 				<rect x={-M} y={yP - 400 * u} width={W + 2 * M} height={400 * u} fill={shade(P.stand, 0.05)} />
-				<Crowd x0={-M} x1={W + M} y0={yP - 380 * u} y1={yP - 70 * u} colors={crowd} seed="low" t={t} hype={hype} size={11 * u} dim={dimCrowd * 0.5} />
+				<g filter={`url(#${id}cblur)`}>
+					<Crowd x0={-M} x1={W + M} y0={yP - 380 * u} y1={yP - 70 * u} colors={crowd.map((c) => mix(mix(c, '#7d8590', 0.3), P.stand, 0.38))} seed="low" t={t} hype={hype} size={11 * u} dim={dimCrowd * 0.5} />
+				</g>
 				<Flashes x0={-M * 0.5} x1={W + M * 0.5} y0={yP - 700 * u} y1={yP - 90 * u} frame={frame} rate={(opts.flashes as number) ?? 1} seed="fl" />
 				<rect x={-M} y={yP - 400 * u} width={W + 2 * M} height={400 * u} fill={`url(#${id}haze)`} />
 			</Layer>

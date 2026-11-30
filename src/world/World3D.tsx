@@ -107,10 +107,10 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 				layer: p.layer,
 				el: p.beam ? (
 					<path key={i} d={d} fill="url(#w3beam)" style={{mixBlendMode: 'screen'}} />
-				) : p.seat && crowd > 0.05 && P.ppm(pr.z) > 3.2 ? (
+				) : p.seat && crowd > 0.05 && P.ppm(pr.z) > 2.2 ? (
 					<g key={i}>
-						<path d={d} fill={shade(c, -0.25)} stroke={shade(c, -0.25)} strokeWidth={0.5} />
-						<path d={d} fill={`url(#crowd${P.ppm(pr.z) > 9 ? 'L' : P.ppm(pr.z) > 3.5 ? 'M' : 'S'})`} opacity={0.55 * fogK(pr.z)} />
+						<path d={d} fill={c} stroke={c} strokeWidth={0.5} />
+						<path d={d} fill={P.ppm(pr.z) > 12 ? `url(#crowdP${Math.floor(i / 40) % 2})` : 'url(#crowdD)'} opacity={fogK(pr.z)} />
 					</g>
 				) : p.alpha !== undefined ? (
 					<path key={i} d={d} fill={p.color} opacity={p.alpha} />
@@ -248,6 +248,11 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 	// flat ground layers first in fixed order, then everything else back-to-front
 	const flat = items.filter((x) => x.layer < 4).sort((a, b) => a.layer - b.layer || b.z - a.z);
 	const solid = items.filter((x) => x.layer >= 4 && x.layer < 99).sort((a, b) => b.z - a.z);
+	const playerZs = items.filter((x) => x.layer === 50).map((x) => x.z);
+	const lowCam = cam.pos[1] < 14 && playerZs.length > 0;
+	const farZ = lowCam ? Math.min(...playerZs) + 22 : Infinity;
+	const farItems = solid.filter((x) => x.z > farZ && x.layer !== 50);
+	const nearItems = solid.filter((x) => !(x.z > farZ && x.layer !== 50));
 	const glows = items.filter((x) => x.layer === 99);
 	const stars = S.night
 		? Array.from({length: 90}, (_, i) => <circle key={i} cx={random(`s${i}`) * W} cy={random(`sy${i}`) * H * 0.5} r={0.8 + random(`sr${i}`) * 1.6} fill="#fff" opacity={0.3 + 0.5 * Math.abs(Math.sin(t * 2 + i))} />)
@@ -277,34 +282,44 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 					<stop offset="0" stopColor={S.fog} stopOpacity="0" />
 					<stop offset="1" stopColor={S.fog} stopOpacity="0.55" />
 				</linearGradient>
-				{([['S', 10], ['M', 22], ['L', 52]] as const).map(([k, sz]) => {
-					// a tile of fans: shoulders in club colours, heads, some scarves / raised arms
-					const cols = crowdColors.length ? crowdColors : ['#c8141e', '#ffffff'];
-					const people: React.ReactNode[] = [];
-					const nx = 5;
-					const ny = 3;
-					const dark = S.night ? 0.35 : 0;
-					for (let yy = 0; yy < ny; yy++)
-						for (let xx = 0; xx < nx; xx++) {
-							const r = random(`fan${k}${xx}${yy}`);
-							const cx = ((xx + 0.5 + (yy % 2) * 0.5) / nx) * sz * 1.6;
-							const bounce = Math.max(0, Math.sin(t * 7 + r * 20)) * sz * 0.05;
-							const cy = ((yy + 0.6) / ny) * sz - bounce;
-							const w = sz * 0.13;
-							const col = shade(mixHex(cols[Math.floor(r * cols.length)], '#6a6f78', 0.45), -dark - 0.1);
-							const skin = shade(['#c9a088', '#a98468', '#7d5a44', '#cfae96'][Math.floor(r * 37) % 4], -dark);
-							people.push(<path key={`b${xx}${yy}`} d={`M ${cx - w * 1.5},${cy + w * 2.6} Q ${cx - w * 1.4},${cy + w * 0.9} ${cx},${cy + w * 0.8} Q ${cx + w * 1.4},${cy + w * 0.9} ${cx + w * 1.5},${cy + w * 2.6} Z`} fill={col} />);
-							if (r > 0.86) people.push(<path key={`a${xx}${yy}`} d={`M ${cx - w},${cy + w} L ${cx - w * 1.4},${cy - w * 1.6} M ${cx + w},${cy + w} L ${cx + w * 1.4},${cy - w * 1.6}`} stroke={skin} strokeWidth={w * 0.55} strokeLinecap="round" />);
-							if (r < 0.08) people.push(<rect key={`s${xx}${yy}`} x={cx - w * 1.6} y={cy - w * 2.1} width={w * 3.2} height={w * 0.6} fill={mixHex(cols[(Math.floor(r * 10) + 1) % cols.length], '#6a6f78', 0.3)} />);
-							people.push(<circle key={`h${xx}${yy}`} cx={cx} cy={cy} r={w * 0.72} fill={skin} />);
-							people.push(<path key={`hr${xx}${yy}`} d={`M ${cx - w * 0.72},${cy} a ${w * 0.72},${w * 0.72} 0 0,1 ${w * 1.44},0 Z`} fill={shade('#2a1d16', -dark)} opacity={r > 0.3 ? 1 : 0} />);
-						}
+				{/* crowd as low-contrast, jittered marks (no grid → no moiré): ±8% value around the tier colour */}
+				<pattern id="crowdD" patternUnits="userSpaceOnUse" width={190} height={130}>
+					{Array.from({length: 80}, (_, i) => {
+						const r = random(`cd${i}`);
+						return <circle key={i} cx={random(`cdx${i}`) * 190} cy={random(`cdy${i}`) * 130} r={1.4 + random(`cdr${i}`) * 1.6} fill={r < 0.45 ? '#000' : '#fff'} opacity={r < 0.45 ? 0.16 : r < 0.9 ? 0.14 : 0.3} />;
+					})}
+				</pattern>
+				{[0, 1].map((ph) => {
+					const bob = Math.sin(t * Math.PI * 2 * 1.8 + ph * 2.1) * 1.5;
 					return (
-						<pattern key={k} id={`crowd${k}`} patternUnits="userSpaceOnUse" width={sz * 1.6} height={sz}>
-							{people}
+						<pattern key={ph} id={`crowdP${ph}`} patternUnits="userSpaceOnUse" width={150} height={56} patternTransform={`translate(${ph * 37},${bob})`}>
+							<g filter="url(#crowdSoft)">
+								{Array.from({length: 14}, (_, i) => {
+									const x = ((i % 7) + 0.5 + (i >= 7 ? 0.5 : 0)) * (150 / 7) + (random(`pj${i}`) - 0.5) * 8;
+									const y = (i >= 7 ? 40 : 14) + (random(`pk${i}`) - 0.5) * 6;
+									return (
+										<g key={i}>
+											<path d={`M ${x - 9},${y + 16} Q ${x - 8},${y + 5} ${x},${y + 4} Q ${x + 8},${y + 5} ${x + 9},${y + 16} Z`} fill="#000" opacity={0.13} />
+											<circle cx={x} cy={y} r={4.6} fill="#fff" opacity={random(`pw${i}`) < 0.3 ? 0.26 : 0.15} />
+										</g>
+									);
+								})}
+							</g>
 						</pattern>
 					);
 				})}
+				<filter id="crowdSoft" x="-10%" y="-10%" width="120%" height="120%">
+					<feGaussianBlur stdDeviation="0.9" />
+				</filter>
+				<filter id="farSoft" x="-5%" y="-5%" width="110%" height="110%">
+					<feGaussianBlur stdDeviation="1.8" />
+					<feColorMatrix type="saturate" values={S.night ? '0.95' : '0.8'} />
+					<feComponentTransfer>
+						<feFuncR type="linear" slope={S.night ? 1.05 : 0.9} intercept={S.night ? 0.03 : 0.05} />
+						<feFuncG type="linear" slope={S.night ? 0.98 : 0.9} intercept={S.night ? 0.02 : 0.06} />
+						<feFuncB type="linear" slope={S.night ? 0.92 : 0.9} intercept={S.night ? 0.02 : 0.07} />
+					</feComponentTransfer>
+				</filter>
 				<radialGradient id="w3cloud">
 					<stop offset="0" stopColor={time === 'dusk' ? '#ffd8c2' : '#ffffff'} stopOpacity="0.95" />
 					<stop offset="0.6" stopColor={time === 'dusk' ? '#f2b8a0' : '#f2f7fb'} stopOpacity="0.6" />
@@ -340,7 +355,8 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 				return hz ? <rect x={0} y={hz[1] - H * 0.12} width={W} height={H * 0.14} fill="url(#w3haze)" /> : null;
 			})()}
 			{flat.map((x) => x.el)}
-			{solid.map((x) => x.el)}
+			{farItems.length > 0 && <g filter="url(#farSoft)">{farItems.map((x) => x.el)}</g>}
+			{nearItems.map((x) => x.el)}
 			{S.night &&
 				(() => {
 					const c = P.p([0, 45, 0]);

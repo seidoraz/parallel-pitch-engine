@@ -155,6 +155,11 @@ export const buildStadium = (p: StadiumPreset, o: BuildOpts): Poly[] => {
 		return {l, idx: new Map(order.map((s, k) => [s, k])), mask};
 	});
 
+	// tifo: middle half of the south (home) end, lower tier
+	const southSegs: number[] = [];
+	for (let i = 0; i < SEG; i++) if (sideOf(((i + 0.5) / SEG) * Math.PI * 2, p) === 'S') southSegs.push(i);
+	const tifo = new Set(southSegs.slice(Math.floor(southSegs.length * 0.25), Math.ceil(southSegs.length * 0.75)));
+
 	for (let i = 0; i < SEG; i++) {
 		const t0 = (i / SEG) * Math.PI * 2;
 		const t1 = ((i + 1) / SEG) * Math.PI * 2;
@@ -172,17 +177,21 @@ export const buildStadium = (p: StadiumPreset, o: BuildOpts): Poly[] => {
 			for (let r = 0; r < rows; r++) {
 				const a = r / rows;
 				const b = (r + 1) / rows;
-				let col = p.seat2 && p.seatStripe && Math.floor(i / p.seatStripe) % 2 ? p.seat2 : p.seat;
-				if (o.crowd > 0 && random(`cr${i}-${ti}-${r}`) < o.crowd) {
-					const cc = o.crowdColors[Math.floor(random(`cc${Math.floor(i / 6)}-${ti}`) * o.crowdColors.length)];
-					col = mixHex(shadeHex(col, -0.18), cc, 0.28 + random(`cm${i}-${r}`) * 0.12);
-				}
+				// one value mass per tier: club colour, desaturated and darker than the pitch,
+				// shifted toward the haze per tier, ±4% per sector, lighter at the front lip
+				const seatBase = p.seat2 && p.seatStripe && Math.floor(i / (p.seatStripe * 2)) % 2 ? p.seat2 : p.seat;
+				const home = o.crowd > 0 ? mixHex(seatBase, o.crowdColors[0], 0.4) : seatBase;
+				let tierBase = shadeHex(mixHex(home, '#7d8590', 0.3), -0.14);
+				tierBase = mixHex(tierBase, o.night ? '#1b2550' : '#c9d6e3', 0.1 * ti);
+				const sector = Math.floor(i / Math.max(8, Math.round(SEG / 14)));
+				tierBase = shadeHex(tierBase, (random(`sec${sector}-${ti}`) - 0.5) * 0.08);
+				let col = shadeHex(tierBase, 0.06 - (r / Math.max(1, rows - 1)) * 0.13);
+				if (o.crowd > 0.5 && ti === 0 && tifo.has(i)) col = shadeHex(r % 2 ? o.crowdColors[0] : (o.crowdColors[1] ?? '#ffffff'), -0.08);
 				for (const lf of letterFns) {
 					if ((lf.l.tier ?? 0) !== ti || o.crowd > 0.5) continue;
 					const k = lf.idx.get(i);
 					if (k !== undefined && lf.mask(k, rows - 1 - r)) col = lf.l.color;
 				}
-				if (i % 12 === 0) col = shadeHex(p.concrete, -0.08); // stair aisle
 				// roof shadow on the seats: follow the sun ray up to roof height, see if it hits the roof span
 				if (!o.night && o.sun && pr.roof) {
 					const dm = tr.d0 + (tr.d1 - tr.d0) * ((a + b) / 2);
@@ -191,10 +200,14 @@ export const buildStadium = (p: StadiumPreset, o: BuildOpts): Poly[] => {
 					const su = o.sun;
 					const reach = rise > 0 ? (rise / su[1]) * (su[0] * r0.N[0] + su[2] * r0.N[2]) : 0;
 					const dd = dm + reach;
-					if (rise > 0 && dd >= Math.min(pr.roof.d0, pr.roof.d1) && dd <= Math.max(pr.roof.d0, pr.roof.d1)) col = shadeHex(col, -0.42);
+					if (rise > 0 && dd >= Math.min(pr.roof.d0, pr.roof.d1) && dd <= Math.max(pr.roof.d0, pr.roof.d1)) col = shadeHex(col, -0.38);
 				}
-				quad(tr.d0 + (tr.d1 - tr.d0) * a, tr.h0 + (tr.h1 - tr.h0) * a, tr.d0 + (tr.d1 - tr.d0) * b, tr.h0 + (tr.h1 - tr.h0) * b, r % 2 ? shadeHex(col, -0.07) : col, 10, {ink: false, seat: i % 12 !== 0});
+				quad(tr.d0 + (tr.d1 - tr.d0) * a, tr.h0 + (tr.h1 - tr.h0) * a, tr.d0 + (tr.d1 - tr.d0) * b, tr.h0 + (tr.h1 - tr.h0) * b, col, 10, {ink: false, seat: true});
 			}
+			// structure: light tier lip + thin aisle lines (not row lines)
+			out.push({kind: 'line', pts: [at(r0, tr.d0, tr.h0 + 0.05), at(r1, tr.d0, tr.h0 + 0.05)], color: o.night ? '#9a8c6c' : '#f1efe9', layer: 10.5, w: 0.32});
+			if (i % Math.max(8, Math.round(SEG / 14)) === 0)
+				out.push({kind: 'line', pts: [at(r0, tr.d0, tr.h0 + 0.1), at(r0, tr.d1, tr.h1 + 0.1)], color: shadeHex(p.concrete, -0.35), layer: 10.5, w: 0.22});
 			const next = pr.tiers[ti + 1];
 			if (next) {
 				quad(tr.d1, tr.h1, next.d0, tr.h1 + 0.4, p.concrete);
