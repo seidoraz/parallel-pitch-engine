@@ -3,7 +3,7 @@ import type {Look} from '../engine/character/types';
 import type {Lighting} from '../engine/style';
 import {HAIR2, makeChar} from './base';
 import {solve} from './body/skeleton';
-import {CAST2} from './cast';
+import {ROSTER} from './roster';
 import {P0} from './poses';
 import type {Character, HairDNA, Light} from './types';
 
@@ -58,9 +58,11 @@ const cache: Record<string, Character> = {};
 
 export const resolveChar = (who: string | Look): Character => {
 	if (typeof who !== 'string') return fromLook(who.name, who);
-	if (CAST2[who]) return CAST2[who];
+	if (ROSTER[who]) return ROSTER[who];
+	const base = who.split('@')[0];
+	if (ROSTER[base]) return ROSTER[base];
 	if (cache[who]) return cache[who];
-	const l = CAST[who];
+	const l = CAST[who] ?? CAST[base];
 	if (!l) throw new Error(`Unknown cast member "${who}". Add it to src/rig/cast.ts (or src/cast/index.ts)`);
 	cache[who] = fromLook(who, l);
 	return cache[who];

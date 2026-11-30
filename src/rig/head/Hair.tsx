@@ -215,8 +215,19 @@ export const hairGeometry = (proj: HeadProj, S: Section[], h: HairDNA): HairGeo 
 	}
 	if (pts.length < 3) return null;
 	let hp = resample(hull(pts), 64);
-	if (h.texture === 'curly' || h.texture === 'tight') hp = scallop(hp, h.texture === 'tight' ? 3.5 : 6.5);
-	if (h.texture === 'spiky') hp = scallop(hp, 6, true);
+	if (h.texture === 'curly') hp = scallop(hp, 6.5);
+	if (h.texture === 'spiky') {
+		const top = hp.reduce((m, q) => Math.min(m, q[1]), 1e9);
+		const sp = scallop(hp, 0, true);
+		let cx = 0;
+		for (const q of hp) cx += q[0] / hp.length;
+		hp = sp.map((p, i) => {
+			if (i % 2 === 0 || p[1] > top + 55) return p;
+			const d = Math.hypot(p[0] - cx, p[1] - (top + 80)) || 1;
+			const k = 13 * (1 - (p[1] - top) / 60);
+			return [p[0] + ((p[0] - cx) / d) * k, p[1] + ((p[1] - (top + 80)) / d) * k] as P;
+		});
+	}
 	if (h.length > 60) {
 		const maxY = hp.reduce((m, q) => Math.max(m, q[1]), -1e9);
 		hp = hp.map((p, i) => (p[1] > maxY - 25 ? ([p[0], p[1] + (i % 2 ? 10 : -4)] as P) : p));
@@ -269,7 +280,15 @@ export const HairFront: React.FC<{g: HairGeo | null; h: HairDNA; f: FaceDNA; pro
 	const buzz = h.style === 'buzz';
 	const crown = proj.at(0.1, -110, h.top);
 	const strands: P[][] = [];
-	if (!buzz && h.texture !== 'curly' && h.texture !== 'tight') {
+	if (h.texture === 'cornrows') {
+		for (let k = -6; k <= 6; k++) {
+			const th = k * 0.2;
+			const pts: P[] = [];
+			for (let y = hairY(h, th) - 2; y > -126; y -= 12) if (proj.facing(th * (0.6 + 0.4 * ((y + 126) / 60)), y) > 0) pts.push(proj.at(th * (0.6 + 0.4 * Math.min(1, (y + 126) / 60)), y, vol(h, th, y) + 0.5));
+			if (pts.length > 2) strands.push(pts);
+		}
+	}
+	if (!buzz && h.texture !== 'curly' && h.texture !== 'tight' && h.texture !== 'cornrows') {
 		const sweep = h.part !== undefined ? Math.sign(h.part) : (h.quiffDir ?? 0.4);
 		for (let i = 1; i < g.run.length - 1; i += 2) {
 			const th = g.run[i].th;
@@ -333,9 +352,16 @@ export const HairFront: React.FC<{g: HairGeo | null; h: HairDNA; f: FaceDNA; pro
 							alpha={0.45}
 						/>
 					)}
-					{strands.map((s, i) => (
-						<Ink key={i} pts={s} o={{w: 2.2, taper: 0.9}} color={darken(hc, 0.45)} alpha={0.5} />
-					))}
+					{strands.map((s, i) =>
+						h.texture === 'cornrows' ? (
+							<g key={i}>
+								<Ink pts={s} o={{w: 9, taper: 0.3}} color={darken(hc, 0.35)} />
+								<Ink pts={s} o={{w: 3, taper: 0.5}} color={lighten(hc, 0.35)} alpha={0.6} />
+							</g>
+						) : (
+							<Ink key={i} pts={s} o={{w: 2.2, taper: 0.9}} color={darken(hc, 0.45)} alpha={0.5} />
+						),
+					)}
 					{curls.map((c, i) => (
 						<path
 							key={i}
@@ -371,7 +397,7 @@ export const HairFront: React.FC<{g: HairGeo | null; h: HairDNA; f: FaceDNA; pro
 			})}
 			{h.headband && g.run.length > 2 && (
 				<path
-					d={polyD([...g.run.map((r) => proj.at(r.th, -70, vol(h, r.th, -70) + 2)), ...[...g.run].reverse().map((r) => proj.at(r.th, -57, vol(h, r.th, -57) + 2))])}
+					d={polyD([...g.run.map((r) => proj.at(r.th, h.hairline - 22, vol(h, r.th, h.hairline - 22) + 2)), ...[...g.run].reverse().map((r) => proj.at(r.th, h.hairline - 10, vol(h, r.th, h.hairline - 10) + 2))])}
 					fill={h.headband}
 					stroke={INK}
 					strokeWidth={3}

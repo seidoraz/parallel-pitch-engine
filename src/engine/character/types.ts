@@ -51,7 +51,9 @@ export type Kit = {
 	/** goalkeeper gloves */
 	gloves?: string;
 	/** non-football outfits */
-	style?: 'kit' | 'suit' | 'tracksuit' | 'hoodie';
+	style?: 'kit' | 'suit' | 'tracksuit' | 'hoodie' | 'coat' | 'jacket';
+	/** keeper / long-sleeve kit */
+	longSleeves?: boolean;
 };
 
 /** Joint angles in degrees, measured from straight down; positive = away from the body. */

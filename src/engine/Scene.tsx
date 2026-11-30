@@ -33,7 +33,7 @@ const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number; floor:
 	// "on twos": characters update at 15 fps like hand-drawn animation; camera stays smooth
 	const t = twos ? Math.floor(tReal * 15) / 15 : tReal;
 	const ch = resolveChar(a.who);
-	const kit = resolveKit(a.kit, a.number);
+	const kit = resolveKit(a.kit === 'auto' ? (ch.acc?.outfit ?? 'suitNavy') : a.kit, a.number);
 	const id = actorId(a);
 	const pos = actorPos(a, tReal, W, H, floor);
 	const acts = [{t: 0, pose: 'idle' as const, expr: 'neutral' as const}, ...(a.acts ?? [])].sort((p, q) => p.t - q.t);
@@ -92,6 +92,7 @@ const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number; floor:
 			talk = 0.25 + 0.5 * Math.abs(Math.sin(((t - w.s) / Math.max(0.05, w.e - w.s)) * Math.PI * syl));
 		}
 	}
+	if (ch.acc?.chew && talk === 0) talk = 0.06 + 0.07 * Math.max(0, Math.sin(t * 9));
 	for (const [s0, e0] of a.talk ?? []) {
 		if (t >= s0 && t <= e0) talk = Math.max(talk, 0.2 + 0.5 * Math.abs(Math.sin(t * 22 + noise1(id, t * 4) * 2)));
 	}

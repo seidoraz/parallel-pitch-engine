@@ -4,7 +4,9 @@ import {Ink, darken, lightDir2, shadowTone, useUid} from '../ink';
 import type {Character, Expr, HeadPose, Light} from '../types';
 import {Brow, Ear, Eye, Mouth, Nose, SurfLine, faceLines} from './Face';
 import {HeadProj, silhouette, skullBands, skullSections} from './geo';
+import {caricature} from '../base';
 import {Beard, HairBack, HairFront, Moustache, beardGeometry, hairGeometry} from './Hair';
+import {Cap, Glasses} from './Accessories';
 
 export type HeadProps = {
 	ch: Character;
@@ -20,9 +22,10 @@ export type HeadProps = {
 
 const ld0 = (l: Light) => lightDir2(l);
 
-export const Head: React.FC<HeadProps> = ({ch, pose, e, look, talk, blink, t, frame = 0, light}) => {
+export const Head: React.FC<HeadProps> = ({ch: ch0, pose, e, look, talk, blink, t, frame = 0, light}) => {
 	const uid = useUid();
-	const f = ch.face;
+	const f = caricature(ch0.face);
+	const ch = {...ch0, face: f};
 	const eff = {...e, jawDrop: e.jawDrop + talk * 0.25};
 	const S = skullSections(f, eff);
 	const proj = new HeadProj(S, pose);
@@ -87,7 +90,7 @@ export const Head: React.FC<HeadProps> = ({ch, pose, e, look, talk, blink, t, fr
 					const d = proj.decal(s * 0.6, f.eyeY + 28, 1);
 					return d.face > 0 ? (
 						<g key={s} transform={d.m}>
-							<ellipse rx={22} ry={13} fill={`url(#bl${uid})`} opacity={0.07 + e.blush * 0.85} />
+							<ellipse rx={22} ry={13} fill={`url(#bl${uid})`} opacity={0.07 + (f.flush ?? 0) * 0.7 + e.blush * 0.85} />
 						</g>
 					) : null;
 				})}
@@ -135,6 +138,8 @@ export const Head: React.FC<HeadProps> = ({ch, pose, e, look, talk, blink, t, fr
 			<Moustache proj={proj} f={f} b={ch.beard} light={light} />
 
 			<HairFront g={hairG} h={ch.hair} f={f} proj={proj} S={S} light={light} frame={frame} />
+			{ch.acc?.cap && <Cap proj={proj} S={S} h={ch.hair} cap={ch.acc.cap} light={light} />}
+			{ch.acc?.glasses && <Glasses proj={proj} f={f} g={ch.acc.glasses} />}
 			{(ch.hair.length < 30 || ch.hair.style !== 'cap' || ch.hair.sides < 10) && (
 				<>
 					<Ear proj={proj} s={-1} f={f} light={light} front />

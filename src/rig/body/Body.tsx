@@ -16,10 +16,20 @@ const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 type TS = {t: number; w: number; d: number; c: number};
 
-const torsoSections = (ch: Character): TS[] => {
+const torsoSections = (ch: Character, skirt = 0): TS[] => {
 	const b = ch.body;
 	const d = DIM(b);
+	const extra: TS[] =
+		skirt > 0.5
+			? [
+					{t: -0.66, w: d.hipW + 52, d: 60, c: 2},
+					{t: -0.36, w: d.hipW + 46, d: 56, c: 2},
+				]
+			: skirt > 0
+				? [{t: -0.2, w: d.hipW + 38, d: 52, c: 2}]
+				: [];
 	return [
+		...extra,
 		{t: -0.07, w: d.hipW + 30, d: 46, c: 0},
 		{t: 0.1, w: d.hipW + 34, d: 50, c: 2},
 		{t: 0.3, w: 74 * b.build, d: 48, c: 2},
@@ -36,8 +46,8 @@ class TorsoSurf {
 	S: TS[];
 	sk: Skeleton;
 	T: number;
-	constructor(ch: Character, sk: Skeleton) {
-		this.S = torsoSections(ch);
+	constructor(ch: Character, sk: Skeleton, skirt = 0) {
+		this.S = torsoSections(ch, skirt);
 		this.sk = sk;
 		this.T = DIM(ch.body).torso;
 	}
@@ -186,10 +196,11 @@ export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, 
 	const d = DIM(ch.body);
 	const skin = ch.face.skin;
 	const style = kit.style ?? 'kit';
-	const longSleeve = style !== 'kit';
+	const longSleeve = style !== 'kit' || !!kit.longSleeves;
 	const longLegs = style !== 'kit';
 	const sleeveColor = kit.pattern === 'sleeves' ? (kit.shirt2 ?? '#fff') : kit.shirt;
-	const torso = new TorsoSurf(ch, sk);
+	const skirt = style === 'coat' ? 1 : style === 'suit' ? 0.3 : 0;
+	const torso = new TorsoSurf(ch, sk, skirt);
 	const A = ch.body.arm;
 	const Lg = ch.body.leg;
 	const parts: Part[] = [];
@@ -242,7 +253,7 @@ export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, 
 	});
 
 	/* torso */
-	const bands = torso.bands(0.03, 1.04);
+	const bands = torso.bands(skirt > 0.5 ? -0.66 : skirt > 0 ? -0.2 : 0.03, 1.04);
 	const c2 = kit.shirt2 ?? darken(kit.shirt, 0.3);
 	const pattern: React.ReactNode[] = [];
 	if (style === 'kit') {
@@ -250,6 +261,24 @@ export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, 
 		if (kit.pattern === 'hoops') for (const t0 of [0.12, 0.38, 0.64]) pattern.push(<path key={`h${t0}`} d={torso.mesh(-Math.PI, Math.PI, t0, t0 + 0.12, 24, 2)} fill={c2} stroke={c2} strokeWidth={0.6} />);
 		if (kit.pattern === 'halves') pattern.push(<path key="hv" d={torso.mesh(0, Math.PI, 0, 1.0, 8, 8)} fill={c2} stroke={c2} strokeWidth={0.6} />);
 		if (kit.pattern === 'sash') pattern.push(<path key="sa" d={torso.mesh(-1.5, -0.9, 0, 1.0, 3, 10, 2.4)} fill={c2} stroke={c2} strokeWidth={0.6} />);
+	}
+	if (style === 'coat' || style === 'suit' || style === 'jacket') {
+		const t0 = skirt > 0.5 ? -0.66 : skirt > 0 ? -0.2 : 0.03;
+		pattern.push(<path key="open" d={torso.mesh(-0.025, 0.025, t0, 0.7, 1, 12)} fill={INK} opacity={0.85} />);
+		for (const bt of [0.12, 0.3, 0.48]) {
+			const bd = torso.decal(0.08, bt);
+			if (bd.face > 0.2) pattern.push(<g key={`b${bt}`} transform={bd.m}><circle r={4} fill={darken(kit.shirt, 0.45)} stroke={INK} strokeWidth={1.5} /></g>);
+		}
+		if (style === 'coat') {
+			const v = torso.decal(0, 0.9);
+			pattern.push(
+				<g key="coat" transform={v.m}>
+					<path d="M -30,-34 L 0,22 L 30,-34 Z" fill={kit.shirt2 ?? '#3a3f4a'} />
+					<path d="M -46,-40 L -6,30 L -30,-6 L -40,10 Z M 46,-40 L 6,30 L 30,-6 L 40,10 Z" fill={darken(kit.shirt, 0.2)} stroke={INK} strokeWidth={2.5} />
+				</g>,
+			);
+		}
+		if (style === 'jacket') pattern.push(<path key="jz" d={torso.mesh(-0.02, 0.02, 0.05, 0.99, 1, 10)} fill={kit.trim ?? '#fff'} />);
 	}
 	if (style === 'suit') {
 		const v = torso.decal(0, 0.86);

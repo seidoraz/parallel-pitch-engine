@@ -1,4 +1,4 @@
-import type {BeardDNA, BodyDNA, Character, FaceDNA, HairDNA} from './types';
+import type {Accessories, BeardDNA, BodyDNA, Character, FaceDNA, HairDNA} from './types';
 
 export const SKIN2 = {
 	pale: '#f3d2bb',
@@ -90,7 +90,7 @@ type DeepPartial<T> = {[K in keyof T]?: T[K]};
 export const makeChar = (
 	key: string,
 	name: string,
-	o: {face?: DeepPartial<FaceDNA>; hair?: DeepPartial<HairDNA>; beard?: DeepPartial<BeardDNA>; body?: DeepPartial<BodyDNA>},
+	o: {face?: DeepPartial<FaceDNA>; hair?: DeepPartial<HairDNA>; beard?: DeepPartial<BeardDNA>; body?: DeepPartial<BodyDNA>; acc?: Accessories},
 ): Character => ({
 	key,
 	name,
@@ -98,4 +98,37 @@ export const makeChar = (
 	hair: {...BASE_HAIR, ...o.hair} as HairDNA,
 	beard: {...BASE_BEARD, color: o.hair?.color ?? BASE_BEARD.color, ...o.beard} as BeardDNA,
 	body: {...BASE_BODY, ...o.body} as BodyDNA,
+	acc: o.acc,
 });
+
+/** Era / look variant: inherits everything from `base`, overrides only what changed. */
+export const variant = (
+	base: Character,
+	key: string,
+	o: {name?: string; face?: DeepPartial<FaceDNA>; hair?: DeepPartial<HairDNA>; beard?: DeepPartial<BeardDNA>; body?: DeepPartial<BodyDNA>; acc?: Accessories},
+): Character => ({
+	key,
+	name: o.name ?? base.name,
+	face: {...base.face, ...o.face} as FaceDNA,
+	hair: {...base.hair, ...o.hair} as HairDNA,
+	beard: {...base.beard, ...o.beard} as BeardDNA,
+	body: {...base.body, ...o.body} as BodyDNA,
+	acc: o.acc ?? base.acc,
+});
+
+/** Caricature: push every face measurement away from the average face. k = 1 → literal, 1.8 → our style. */
+export const CARICATURE = 1.8;
+const EXAG: (keyof FaceDNA)[] = ['craniumW', 'cheekW', 'jawW', 'chinW', 'chinLen', 'chinFwd', 'faceLen', 'eyeW', 'eyeH', 'eyeTilt', 'iris', 'browW', 'browArch', 'noseLen', 'noseW', 'noseProj', 'noseTip', 'noseHook', 'mouthW', 'teethSize', 'earSize', 'earOut'];
+const exCache = new WeakMap<FaceDNA, FaceDNA>();
+export const caricature = (f: FaceDNA, k = CARICATURE): FaceDNA => {
+	const c = exCache.get(f);
+	if (c) return c;
+	const o = {...f} as Record<string, unknown>;
+	for (const key of EXAG) {
+		const v = f[key] as number;
+		const b = BASE_FACE[key] as number;
+		if (typeof v === 'number' && typeof b === 'number') o[key] = Math.max(key === 'eyeTilt' || key === 'noseHook' || key === 'chinLen' || key === 'chinFwd' ? -99 : 0.05, b + (v - b) * k);
+	}
+	exCache.set(f, o as FaceDNA);
+	return o as FaceDNA;
+};

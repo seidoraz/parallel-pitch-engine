@@ -3,6 +3,7 @@ import {add2, mul2, norm2, smooth, sub2, type P} from '../geom';
 import {INK, Ink, darken, lighten, lightDir2, shadowDir, shadowTone, tint, useUid} from '../ink';
 import type {Expr, FaceDNA, Light} from '../types';
 import {hull, surf, type HeadProj, type Section} from './geo';
+import {TeethDetails} from './Accessories';
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -78,7 +79,7 @@ export const Eye: React.FC<{proj: HeadProj; s: -1 | 1; f: FaceDNA; e: Expr; look
 
 export const Brow: React.FC<{proj: HeadProj; s: -1 | 1; f: FaceDNA; e: Expr; color: string}> = ({proj, s, f, e, color}) => {
 	const th = s * (f.eyeTh + 0.03 + f.browGap * 0.1 - e.browIn * 0.045);
-	const dec = proj.decal(th, f.eyeY - f.browY - e.browY - e.cheek * 1.5, 2);
+	const dec = proj.decal(th, f.eyeY - f.browY - e.browY - e.cheek * 1.5 - (s === 1 ? (f.browAsym ?? 0) : 0), 2);
 	if (dec.face < 0.0) return null;
 	const L = f.browLen;
 	const inner = -s;
@@ -231,6 +232,7 @@ export const Mouth: React.FC<{proj: HeadProj; f: FaceDNA; e: Expr; talk: number;
 				<ellipse cx={-W * 0.15} cy={lowY - 5} rx={W * 0.2} ry={3} fill="#e0767a" opacity={0.6} />
 				{e.teeth > 0.05 && <path d={teeth} fill="#fbf5ea" />}
 				{e.teeth > 0.05 && <line x1={0} x2={0} y1={up - 2} y2={up + th * 0.8} stroke="#d9cfc2" strokeWidth={1} />}
+				{e.teeth > 0.05 && (f.gap || f.braces) && <TeethDetails W={W} up={up} th={th} gap={f.gap} braces={f.braces} />}
 				{e.lowerTeeth > 0.05 && o > 0.3 && <path d={lowTeeth} fill="#f1ebdf" />}
 			</g>
 			<Ink pts={[...U, ...Lo.slice(1)]} o={{closed: true, w: 3.6, tension: 0.45}} light={light} />

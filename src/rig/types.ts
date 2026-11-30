@@ -37,6 +37,8 @@ export type FaceDNA = {
 	browArch: number;
 	browAngle: number; // + inner end up
 	browGap: number; // extra spread
+	/** one brow permanently higher (Ancelotti) */
+	browAsym?: number;
 	/* nose */
 	noseLen: number;
 	noseW: number;
@@ -59,6 +61,11 @@ export type FaceDNA = {
 	age: number; // 0..1 forehead & crow's feet lines
 	chinCleft?: boolean;
 	marks?: FaceMark[];
+	/** gap between front teeth (px), e.g. Ronaldinho, R9 */
+	gap?: number;
+	braces?: boolean;
+	/** permanently red cheeks 0..1 (Ferguson) */
+	flush?: number;
 };
 
 export type HairDNA = {
@@ -81,7 +88,7 @@ export type HairDNA = {
 	length: number;
 	/** short faded sides (skin shows through) */
 	fade?: boolean;
-	texture: 'smooth' | 'curly' | 'spiky' | 'wavy' | 'tight';
+	texture: 'smooth' | 'curly' | 'spiky' | 'wavy' | 'tight' | 'cornrows';
 	/** fringe locks hanging over forehead: angle-on-head th, length, direction (rad, 0 = down), width */
 	locks?: {th: number; y?: number; len: number; dir: number; w: number}[];
 	/** tall front volume (quiff), px */
@@ -121,6 +128,15 @@ export type BodyDNA = {
 	headScale?: number;
 };
 
+export type Accessories = {
+	glasses?: {style: 'round' | 'rect' | 'thin'; color?: string; tint?: string};
+	cap?: {color: string; backwards?: boolean; text?: string; textColor?: string};
+	/** chewing gum: jaw keeps moving (Ferguson) */
+	chew?: boolean;
+	/** default outfit when an episode doesn't give a kit (coaches) */
+	outfit?: string;
+};
+
 export type Character = {
 	key: string;
 	name: string;
@@ -128,6 +144,7 @@ export type Character = {
 	hair: HairDNA;
 	beard: BeardDNA;
 	body: BodyDNA;
+	acc?: Accessories;
 };
 
 export type Expr = {
