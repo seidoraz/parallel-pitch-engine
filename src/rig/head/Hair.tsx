@@ -217,9 +217,10 @@ export const hairGeometry = (proj: HeadProj, S: Section[], h: HairDNA): HairGeo 
 	}
 	if (pts.length < 3) return null;
 	let hp = resample(hull(pts), 64);
-	if (h.texture === 'curly') hp = scallop(hp, 6.5);
+	if (h.texture === 'curly') hp = scallop(resample(hp, 30), 5);
 	if (h.texture === 'spiky') {
 		const top = hp.reduce((m, q) => Math.min(m, q[1]), 1e9);
+		hp = resample(hp, 26);
 		const sp = scallop(hp, 0, true);
 		let cx = 0;
 		for (const q of hp) cx += q[0] / hp.length;
@@ -286,7 +287,7 @@ export const HairBack: React.FC<{g: HairGeo | null; h: HairDNA; light: Light}> =
 	);
 };
 
-export const HairFront: React.FC<{g: HairGeo | null; h: HairDNA; f: FaceDNA; proj: HeadProj; S: Section[]; light: Light; frame: number}> = ({g, h, f, proj, S, light}) => {
+export const HairFront: React.FC<{g: HairGeo | null; h: HairDNA; f: FaceDNA; proj: HeadProj; S: Section[]; light: Light; frame: number; skullD?: string}> = ({g, h, f, proj, S, light, skullD}) => {
 	const uid = useUid();
 	if (!g) return null;
 	const ld = lightDir2(light);
@@ -319,7 +320,7 @@ export const HairFront: React.FC<{g: HairGeo | null; h: HairDNA; f: FaceDNA; pro
 	}
 	const curls: {p: P; r: number; a: number}[] = [];
 	if (h.texture === 'curly' || h.texture === 'tight') {
-		for (let i = 0; i < 70; i++) {
+		for (let i = 0; i < 34; i++) {
 			const th = (random(`c${i}`) - 0.5) * 2 * 2.2;
 			const y = -125 + random(`cy${i}`) * (hairY(h, th) + 125);
 			if (proj.facing(th, y) < 0.05) continue;
@@ -334,6 +335,12 @@ export const HairFront: React.FC<{g: HairGeo | null; h: HairDNA; f: FaceDNA; pro
 				<clipPath id={`cr${uid}`}>
 					<path d={g.cap} />
 				</clipPath>
+				{skullD && (
+					<mask id={`ns${uid}`}>
+						<rect x={-600} y={-600} width={1200} height={1200} fill="#fff" />
+						<path d={skullD} fill="#000" />
+					</mask>
+				)}
 				<clipPath id={`ch${uid}`}>
 					<path d={g.hullD} />
 				</clipPath>
@@ -378,17 +385,25 @@ export const HairFront: React.FC<{g: HairGeo | null; h: HairDNA; f: FaceDNA; pro
 					{curls.map((c, i) => (
 						<path
 							key={i}
-							d={`M ${-c.r},0 A ${c.r},${c.r} 0 1,1 ${c.r * 0.6},${c.r * 0.8}`}
+							d={`M ${-c.r * 1.2},0 A ${c.r * 1.2},${c.r * 1.2} 0 0,1 ${c.r * 1.2},0 A ${c.r * 0.9},${c.r * 0.7} 0 0,0 ${-c.r * 1.2},0 Z`}
 							transform={`translate(${c.p[0]},${c.p[1]}) rotate(${c.a})`}
-							fill="none"
-							stroke={i % 3 ? darken(hc, 0.5) : lighten(hc, 0.35)}
-							strokeWidth={2}
-							opacity={0.7}
+							fill={i % 3 ? darken(hc, 0.35) : lighten(hc, 0.25)}
+							stroke="none"
+							opacity={0.55}
 						/>
 					))}
-					{h.fade && <path d={g.hullD} fill={`url(#fd${uid})`} />}
+					{h.fade &&
+						(() => {
+							// faded sides live on the surface (temples/above the ears), never on the crown
+							const fm = surfMesh(proj, S, (th) => (Math.abs(Math.sin(th)) > 0.55 && Math.cos(th) > -0.35 ? -52 : 999), (th) => Math.max(-51, hairY(h, th)), (th, y) => vol(h, th, y) * 0.5 + 0.6, 48, 3);
+							return <path d={fm.d} fill={f.skin} stroke={f.skin} strokeWidth={1} opacity={0.5} />;
+						})()}
 				</g>
-				{!buzz && <Ink pts={g.hullPts} o={{closed: true, w: 11, tension: h.texture === 'spiky' ? 0.15 : 0.5}} light={light} />}
+				{!buzz && (
+					<g mask={skullD ? `url(#ns${uid})` : undefined}>
+						<Ink pts={g.hullPts} o={{closed: true, w: 11, tension: h.texture === 'spiky' ? 0.15 : 0.5}} light={light} />
+					</g>
+				)}
 			</g>
 			{/* hairline edge */}
 			{!buzz && hairlinePts.length > 2 && <Ink pts={hairlinePts} o={{w: 3, taper: 0.7}} alpha={0.85} />}

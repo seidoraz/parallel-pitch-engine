@@ -76,6 +76,8 @@ export type ArenaSpec = {
 	cam: CamMove;
 	players?: {who: string; kit: string | Kit; number?: number | string; path: {t: number; at: [number, number]}[]; pose?: string; expr?: string}[];
 	ball?: {t: number; at: [number, number, number]}[];
+	/** keep the ball at the lead dribbler's feet (default true when the first player dribbles/runs) */
+	ballAtFeet?: boolean;
 };
 
 export type Shot = {

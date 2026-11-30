@@ -204,7 +204,7 @@ const PressBack: React.FC<SetProps> = ({W, H, opts}) => {
 
 const PressFront: React.FC<SetProps> = ({W, H, opts}) => {
 	const u = H / 1920;
-	const top = H * 0.8;
+	const top = H * 0.86;
 	const M = W;
 	const mics = (opts.mics as number) ?? 4;
 	return (

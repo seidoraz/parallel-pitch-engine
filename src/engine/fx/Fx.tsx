@@ -151,8 +151,8 @@ export const ScreenFx: React.FC<P & {fx: FxSpec[]}> = (p) => {
 			}
 			case 'impact': {
 				const k = t - f.t;
-				if (k >= 0 && k < 0.1)
-					out.push(<rect key={i} width={W} height={H} fill="#fff" style={{mixBlendMode: 'difference'}} />);
+				if (k >= 0 && k < 0.12)
+					out.push(<rect key={i} width={W} height={H} fill="#fffaf0" opacity={0.55 * (1 - k / 0.12)} />);
 				break;
 			}
 			case 'fadeIn': {

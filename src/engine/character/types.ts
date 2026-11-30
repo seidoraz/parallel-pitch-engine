@@ -35,7 +35,7 @@ export type Look = {
 	captain?: boolean;
 };
 
-export type KitPattern = 'plain' | 'stripes' | 'hoops' | 'sash' | 'halves' | 'sleeves';
+export type KitPattern = 'plain' | 'stripes' | 'hoops' | 'sash' | 'halves' | 'sleeves' | 'center';
 
 export type Kit = {
 	shirt: string;

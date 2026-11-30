@@ -50,6 +50,14 @@ export const ArenaView: React.FC<{a: ArenaSpec; t: number; dur: number; W: numbe
 				}
 		}
 	}
+	// dribbling: the ball stays at the lead player's feet
+	const lead = players[0];
+	if (lead && a.ball?.length && (lead.pose === 'dribble' || lead.pose === 'run') && a.ballAtFeet !== false) {
+		const hr = (lead.heading * Math.PI) / 180;
+		const touch = Math.abs(Math.sin(t * Math.PI * 2.0));
+		const ahead = 0.45 + touch * 0.35;
+		ball = [lead.at[0] + Math.cos(hr) * ahead, 0.11 + touch * 0.08, lead.at[1] + Math.sin(hr) * ahead];
+	}
 	const f = players[0];
 	const cam = camAt(a.cam, t, dur, f ? {pos: [f.at[0], 0, f.at[1]], heading: f.heading} : undefined);
 	return <World3D stadium={a.stadium} time={a.time} crowd={a.crowd} crowdColors={a.crowdColors} cam={cam} W={W} H={H} t={t} players={players} ball={ball} />;

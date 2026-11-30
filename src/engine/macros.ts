@@ -1,6 +1,6 @@
 import type {Kit} from './character/types';
 import type {ExprName} from '../rig/expressions';
-import {RIG_SCALE, headHeight, resolveChar} from '../rig/adapter';
+import {KITS} from '../cast';
 import {pickFlyover, pickPlayerCam, type CamMove, type FlyStyle, type PlayerCam} from '../world/camPaths';
 import type {ActorSpec, Shot} from './types';
 import type {UiSpec} from './ui/Overlays';
@@ -53,7 +53,7 @@ export const pressConference = (o: Base & {who: string; kit?: K; expr?: ExprName
 export const contractSigning = (o: Base & {who: string; kit?: K; witness?: string; witnessKit?: K; year?: string; say2?: string}): Shot[] => [
 	{
 		dur: 3.0,
-		set: {type: 'locker', color: '#2a1d16', shirt: '#7a5a3a'},
+		set: {type: 'locker', color: '#2a1d16', shirt: typeof o.kit === 'object' ? o.kit.shirt : (KITS[o.kit ?? 'tracksuit']?.shirt ?? '#7a5a3a'), shirt2: typeof o.kit === 'object' ? o.kit.shirt2 : KITS[o.kit ?? 'tracksuit']?.numberColor},
 		actors: [
 			{who: o.who, kit: o.kit ?? 'tracksuit', x: 540, hold: 'contract', acts: [{t: 0, pose: 'signContract', expr: 'focused', look: [0.2, 0.6]}, {t: 2.1, pose: 'presenting', expr: 'grin'}]},
 			...(o.witness ? [{who: o.witness, kit: o.witnessKit ?? 'auto', x: 860, y: 1600, scale: 1.35, turn: -0.4, acts: [{t: 0, pose: 'hips' as const, expr: 'happy' as const, look: [-0.8, 0.2] as [number, number]}, {t: 2.1, pose: 'handshake' as const, expr: 'joy' as const}]} as ActorSpec] : []),
@@ -75,7 +75,7 @@ export const contractSigning = (o: Base & {who: string; kit?: K; witness?: strin
 	{
 		dur: 2.2,
 		set: {type: 'bokeh', time: 'night'},
-		actors: [{who: o.who, kit: o.kit ?? 'tracksuit', x: 540, hold: 'contract', acts: [{t: 0, pose: 'presenting', expr: 'grin', look: [0, 0]}, {t: 1.0, pose: 'thumbsUp', expr: 'sly'}]}],
+		actors: [{who: o.who, kit: o.kit ?? 'tracksuit', x: 540, acts: [{t: 0, pose: 'confident', expr: 'grin', look: [0, 0]}, {t: 1.0, pose: 'thumbsUp', expr: 'sly'}]}],
 		camera: [
 			{t: 0, frame: 'mcu', on: o.who},
 			{t: 2.2, frame: 'cu', on: o.who},
@@ -163,10 +163,10 @@ export const goalSequence = (
 			actors: [{who: o.keeper ?? 'keeper', kit: o.keeperKit ?? 'gkGreen', x: 500, y: 1600, scale: 0.64, acts: [{t: 0, pose: 'gk', expr: 'focused'}, {t: 0.18, pose: 'dive', expr: 'scared'}]}],
 			props: [{type: 'ball', size: 46, path: [{t: 0, x: 420, y: 1900, scale: 1.6}, {t: 0.55, x: 1000, y: 1250, ease: 'out', scale: 0.55, arc: 120}, {t: 0.9, x: 990, y: 1540, ease: 'in', scale: 0.5}]}],
 			camera: [
-				{t: 0, x: 540, y: 1380, zoom: 0.95},
-				{t: 1.7, x: 590, y: 1380, zoom: 1.06},
+				{t: 0, x: 540, y: 1330, zoom: 1.12},
+				{t: 1.7, x: 600, y: 1330, zoom: 1.24},
 			],
-			fx: [{type: 'flash', t: 0.55, dur: 0.3}],
+			fx: [{type: 'flash', t: 0.55, dur: 0.12, color: '#fff6d8'}],
 			shake: [{t: 0.5, amt: 0.8}],
 			transition: 'whip',
 			say: L[2],
@@ -176,11 +176,11 @@ export const goalSequence = (
 			set: {type: 'bokeh', time: o.time === 'day' ? 'day' : 'night', crowd: o.crowdColors},
 			actors: [{who: o.scorer, kit: o.kit, number: o.number, x: 540, acts: [{t: 0, pose: o.celebrate ?? 'kneeSlide', expr: 'joy', look: [0, -0.4]}, {t: 1.5, expr: 'laugh'}]}],
 			camera: [
-				{t: 0, frame: 'full', on: o.scorer},
-				{t: 2.8, frame: 'ms', on: o.scorer},
+				{t: 0, frame: 'full', on: o.scorer, zoom: 0.82},
+				{t: 2.8, frame: 'full', on: o.scorer, zoom: 1.12},
 			],
 			fx: [{type: 'confetti', t: 0, colors: o.crowdColors}, 'rays'],
-			ui: [{type: 'title', text: 'GOAL!', t: 0.1, dur: 1.4, y: 260}],
+			ui: [{type: 'title', text: 'GOAL!', t: 0.1, dur: 1.4, y: 210}],
 			transition: 'flash',
 			say: L[3],
 			...o.patch,
@@ -212,9 +212,9 @@ export const trophyLift = (o: Base & {who: string; kit: K; number?: number | str
 		actors: [
 			...(mates[0] ? [{who: mates[0].who, kit: o.kit, number: mates[0].number, x: 230, y: 1620, scale: 1.3, acts: [{t: 0, pose: 'armsUp' as const, expr: 'joy' as const}]}] : []),
 			...(mates[1] ? [{who: mates[1].who, kit: o.kit, number: mates[1].number, x: 850, y: 1620, scale: 1.3, acts: [{t: 0, pose: 'jump' as const, expr: 'laugh' as const}]}] : []),
-			{who: o.who, kit: o.kit, number: o.number, x: 540, y: 1720, scale: 1.55, acts: [{t: 0, pose: 'lift', expr: 'laugh', look: [0, -1]}]},
+			{who: o.who, kit: o.kit, number: o.number, x: 540, y: 1720, scale: 1.55, hold: 'trophy', acts: [{t: 0, pose: 'lift', expr: 'laugh', look: [0, -1]}]},
 		],
-		props: [{type: 'trophy', x: 540, y: 1720 - (headHeight(resolveChar(o.who)) * RIG_SCALE * 1.55 + 150), scale: 0.8, glow: true}],
+		props: [],
 		camera: [
 			{t: 0, x: 540, y: 1150, zoom: 1.05},
 			{t: 3.4, x: 540, y: 1100, zoom: 1.25},

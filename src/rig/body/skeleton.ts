@@ -54,7 +54,7 @@ export const DIM = (b: BodyDNA) => {
 		shW: 92 * b.build,
 		upper: 158 * H,
 		fore: 146 * H,
-		neck: 26 * b.neck,
+		neck: 34 * b.neck,
 		neckR: 36 * b.neck,
 	};
 };

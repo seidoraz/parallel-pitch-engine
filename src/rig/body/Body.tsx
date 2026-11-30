@@ -6,7 +6,7 @@ import {INK, Ink, darken, lighten, lightDir2, shadowTone, useUid} from '../ink';
 import {Head} from '../head/Head';
 import {hull} from '../head/geo';
 import type {Character, Expr, Light} from '../types';
-import {Boot, Cel, Hand, Limb, capsule} from './parts';
+import {Boot, Cel, Hand, Limb, capsule, limb3} from './parts';
 import {DIM, groundOffset, solve, type Pose3, type Skeleton} from './skeleton';
 
 const P2 = (v: V3): P => [v[0], v[1]];
@@ -186,11 +186,14 @@ export type BodyProps = {
 	/** object drawn in the right (screen-right) hand */
 	hold?: React.ReactNode;
 	holdLeft?: React.ReactNode;
+	/** object held with both hands (drawn between the wrists, on top) */
+	holdBoth?: React.ReactNode;
 };
 
 type Part = {z: number; el: React.ReactNode; key: string};
 
-export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, t, light, hold, holdLeft}) => {
+export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, t, light, hold, holdLeft, holdBoth}) => {
+	const uidT = useUid();
 	const sk = solve(pose, ch.body);
 	const lift = -groundOffset(sk) - (pose.air ?? 0);
 	const d = DIM(ch.body);
@@ -222,7 +225,7 @@ export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, 
 			z: Math.min(zl, torsoZ - 1) - (zl < torsoZ ? 0 : -0.5),
 			el: (
 				<g>
-					<Limb pts={shin} color={legColor} light={light} />
+					<Limb pts={limb3(H, K, An, 48 * Lg, 30 * Lg, 18 * Lg, 6, 6)} color={legColor} light={light} />
 					{!longLegs && (
 						<>
 							<Limb pts={capsule(sockTop, An, 31 * Lg, 20 * Lg, 4, 0.2)} color={kit.socks} light={light} />
@@ -237,7 +240,6 @@ export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, 
 							})()}
 						</>
 					)}
-					<Limb pts={thigh} color={legColor} light={light} />
 					{!longLegs && <Limb pts={capsule(H, lerp2(H, K, 0.46), 55 * Lg, 46 * Lg, 2, 0.5)} color={kit.shorts} light={light} />}
 					<Boot ankle={An} toe={P2(sk.toe[s])} heel={P2(sk.heel[s])} color={kit.boots ?? (style === 'suit' ? '#16120f' : '#1f1f22')} light={light} sole={style === 'suit' ? '#3a2a20' : '#f0f0f0'} trim={style === 'suit' ? undefined : (kit.trim ?? '#e33')} />
 				</g>
@@ -259,6 +261,10 @@ export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, 
 	if (style === 'kit') {
 		if (kit.pattern === 'stripes') for (let k = -4; k <= 4; k++) pattern.push(<path key={`s${k}`} d={torso.mesh(k * 0.44 - 0.11, k * 0.44 + 0.11, 0, 1.0, 2, 8)} fill={c2} stroke={c2} strokeWidth={0.6} />);
 		if (kit.pattern === 'hoops') for (const t0 of [0.12, 0.38, 0.64]) pattern.push(<path key={`h${t0}`} d={torso.mesh(-Math.PI, Math.PI, t0, t0 + 0.12, 24, 2)} fill={c2} stroke={c2} strokeWidth={0.6} />);
+		if (kit.pattern === 'center') {
+			pattern.push(<path key="cw" d={torso.mesh(-0.34, 0.34, 0, 1.0, 4, 8)} fill="#ffffff" stroke="#ffffff" strokeWidth={0.6} />);
+			pattern.push(<path key="cr" d={torso.mesh(-0.27, 0.27, 0, 1.0, 4, 8)} fill={c2} stroke={c2} strokeWidth={0.6} />);
+		}
 		if (kit.pattern === 'halves') pattern.push(<path key="hv" d={torso.mesh(0, Math.PI, 0, 1.0, 8, 8)} fill={c2} stroke={c2} strokeWidth={0.6} />);
 		if (kit.pattern === 'sash') pattern.push(<path key="sa" d={torso.mesh(-1.5, -0.9, 0, 1.0, 3, 10, 2.4)} fill={c2} stroke={c2} strokeWidth={0.6} />);
 	}
@@ -407,17 +413,15 @@ export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, 
 			z: behind ? za : Math.max(za, torsoZ + 0.6 + (za - torsoZ) * 0.01),
 			el: (
 				<g>
-					<Limb pts={upper} color={skin} light={light} />
-					<Limb pts={fore} color={skin} light={light}>
+					<Limb pts={limb3(S0, E, W, 29 * A, 21 * A, 15 * A, 5, 4)} color={skin} light={light}>
 						{tat}
 					</Limb>
 					{longSleeve ? (
 						<>
-							<Limb pts={capsule(S0, E, 33 * A, 26 * A, 3, 0.4)} color={sleeveColor} light={light} />
-							<Limb pts={capsule(E, lerp2(E, W, 0.88), 26 * A, 20 * A, 2, 0.3)} color={sleeveColor} light={light} />
+							<Limb pts={limb3(S0, E, lerp2(E, W, 0.88), 33 * A, 26 * A, 20 * A, 3, 2)} color={sleeveColor} light={light} inkMask={`url(#tm${uidT})`} />
 						</>
 					) : (
-						<Limb pts={capsule(S0, lerp2(S, E, 0.62), 32 * A, 27 * A, 2, 0.4)} color={sleeveColor} light={light} />
+						<Limb pts={capsule(lerp2(S0, P2(sk.neckBase), 0.25), lerp2(S, E, 0.62), 34 * A, 27 * A, 2, 0.4)} color={sleeveColor} light={light} inkMask={`url(#tm${uidT})`} />
 					)}
 					{handEl}
 					{s === 'r' && hold && <g transform={`translate(${W[0]},${W[1]})`}>{hold}</g>}
@@ -428,15 +432,31 @@ export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, 
 	});
 
 	parts.sort((a, b) => a.z - b.z);
+	// mask that hides sleeve ink where the sleeve overlaps the torso -> sleeves read as part of the shirt
+	const torsoMask = (
+		<mask id={`tm${uidT}`}>
+			<rect x={-3000} y={-3000} width={6000} height={6000} fill="#fff" />
+			{bands.map((d0, i) => (
+				<path key={i} d={d0} fill="#000" />
+			))}
+		</mask>
+	);
 	const pel = P2(sk.pelvis);
 	const air = pose.air ?? 0;
 	return (
 		<g>
 			<ellipse cx={pel[0]} cy={4} rx={110 * (1 - clamp(air / 500) * 0.5)} ry={20 * (1 - clamp(air / 500) * 0.5)} fill="#000" opacity={0.3 * (1 - clamp(air / 400) * 0.6)} />
+			<defs>{torsoMask}</defs>
 			<g transform={`translate(0,${lift})`}>
 				{parts.map((p) => (
 					<React.Fragment key={p.key}>{p.el}</React.Fragment>
 				))}
+				{holdBoth &&
+					(() => {
+						const a = P2(sk.wr.l);
+						const b = P2(sk.wr.r);
+						return <g transform={`translate(${(a[0] + b[0]) / 2},${(a[1] + b[1]) / 2})`}>{holdBoth}</g>;
+					})()}
 			</g>
 		</g>
 	);

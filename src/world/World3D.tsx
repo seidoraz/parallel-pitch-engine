@@ -107,7 +107,7 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 				layer: p.layer,
 				el: p.beam ? (
 					<path key={i} d={d} fill="url(#w3beam)" style={{mixBlendMode: 'screen'}} />
-				) : p.seat && crowd > 0.05 ? (
+				) : p.seat && crowd > 0.05 && P.ppm(pr.z) > 3.2 ? (
 					<g key={i}>
 						<path d={d} fill={shade(c, -0.25)} stroke={shade(c, -0.25)} strokeWidth={0.5} />
 						<path d={d} fill={`url(#crowd${P.ppm(pr.z) > 9 ? 'L' : P.ppm(pr.z) > 3.5 ? 'M' : 'S'})`} opacity={0.55 * fogK(pr.z)} />

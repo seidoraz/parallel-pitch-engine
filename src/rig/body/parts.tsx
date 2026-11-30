@@ -15,7 +15,8 @@ export const Cel: React.FC<{
 	outlineW?: number;
 	closedSpline?: boolean;
 	noInk?: boolean;
-}> = ({d, color, light, k = 11, children, outline, outlineW = 5.4, noInk}) => {
+	inkMask?: string;
+}> = ({d, color, light, k = 11, children, outline, outlineW = 5.4, noInk, inkMask}) => {
 	const id = useUid();
 	const ld = lightDir2(light);
 	return (
@@ -38,7 +39,11 @@ export const Cel: React.FC<{
 			<path d={d} fill={shadowTone(color, light.shadow, 0.5)} mask={`url(#s${id})`} style={{mixBlendMode: 'multiply'}} opacity={0.55} />
 			<path d={d} fill={shadowTone(color, light.shadow, 0.3)} mask={`url(#s${id})`} opacity={0.35} />
 			<path d={d} fill={light.rim} mask={`url(#r${id})`} opacity={light.rimAlpha * 0.8} />
-			{!noInk && outline && <Ink pts={outline} o={{closed: true, w: outlineW, lightBias: 0.5}} light={light} />}
+			{!noInk && outline && (
+				<g mask={inkMask}>
+					<Ink pts={outline} o={{closed: true, w: outlineW, lightBias: 0.5}} light={light} />
+				</g>
+			)}
 			{!noInk && !outline && <path d={d} fill="none" stroke={INK} strokeWidth={outlineW} strokeLinejoin="round" />}
 		</g>
 	);
@@ -72,11 +77,47 @@ export const capsule = (A: P, B: P, rA: number, rB: number, bulge = 0, bulgeAt =
 	];
 };
 
-export const Limb: React.FC<{pts: P[]; color: string; light: Light; children?: React.ReactNode}> = ({pts, color, light, children}) => (
-	<Cel d={smooth(pts, true, 0.5)} color={color} light={light} outline={pts} k={9}>
+export const Limb: React.FC<{pts: P[]; color: string; light: Light; children?: React.ReactNode; inkMask?: string}> = ({pts, color, light, children, inkMask}) => (
+	<Cel d={smooth(pts, true, 0.5)} color={color} light={light} outline={pts} k={9} inkMask={inkMask}>
 		{children}
 	</Cel>
 );
+
+/** One continuous limb through three joints (shoulder→elbow→wrist / hip→knee→ankle) with muscle bulges. */
+export const limb3 = (A: P, B: P, C: P, rA: number, rB: number, rC: number, b1 = 5, b2 = 4): P[] => {
+	const n = (u: P): P => {
+		const l = len2(u) || 1;
+		return [-u[1] / l, u[0] / l];
+	};
+	const u1 = sub2(B, A);
+	const u2 = sub2(C, B);
+	const n1 = n(u1);
+	const n2 = n(u2);
+	let nb: P = [n1[0] + n2[0], n1[1] + n2[1]];
+	const lb = len2(nb);
+	nb = lb < 0.2 ? n1 : [nb[0] / lb, nb[1] / lb];
+	const at = (p: P, v: P, t: number): P => add2(p, mul2(v, t));
+	const m1 = at(A, u1, 0.38);
+	const m2 = at(B, u2, 0.3);
+	const r1 = rA + (rB - rA) * 0.38 + b1;
+	const r2 = rB + (rC - rB) * 0.3 + b2;
+	const dir2 = norm2(len2(u2) > 1 ? u2 : u1);
+	const dir1 = norm2(len2(u1) > 1 ? u1 : u2);
+	return [
+		add2(A, mul2(n1, rA)),
+		add2(m1, mul2(n1, r1)),
+		add2(B, mul2(nb, rB)),
+		add2(m2, mul2(n2, r2)),
+		add2(C, mul2(n2, rC)),
+		add2(C, mul2(dir2, rC * 0.8)),
+		add2(C, mul2(n2, -rC)),
+		add2(m2, mul2(n2, -r2 + b2 * 0.6)),
+		add2(B, mul2(nb, -rB)),
+		add2(m1, mul2(n1, -r1 + b1 * 0.5)),
+		add2(A, mul2(n1, -rA)),
+		add2(A, mul2(dir1, -rA * 0.8)),
+	];
+};
 
 /* ------------------------------- HANDS ------------------------------- */
 

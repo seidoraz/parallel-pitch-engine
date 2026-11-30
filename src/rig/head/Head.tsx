@@ -3,7 +3,7 @@ import {smooth, type P} from '../geom';
 import {Ink, darken, lightDir2, shadowTone, useUid} from '../ink';
 import type {Character, Expr, HeadPose, Light} from '../types';
 import {Brow, Ear, Eye, Mouth, Nose, SurfLine, faceLines} from './Face';
-import {HeadProj, silhouette, skullBands, skullSections} from './geo';
+import {HeadProj, refineSections, silhouette, skullBands, skullSections} from './geo';
 import {caricature} from '../base';
 import {Beard, HairBack, HairFront, Moustache, beardGeometry, hairGeometry} from './Hair';
 import {Cap, Glasses} from './Accessories';
@@ -30,7 +30,7 @@ export const Head: React.FC<HeadProps> = ({ch: ch0, pose, e, look, talk, blink, 
 	const S = skullSections(f, eff);
 	const proj = new HeadProj(S, pose);
 	const sil = silhouette(proj, S);
-	const bands = skullBands(proj, S);
+	const bands = skullBands(proj, refineSections(S, 3));
 	const skullD = bands.d;
 	const sd = [-ld0(light)[0], -ld0(light)[1]];
 	const ld = lightDir2(light);
@@ -139,7 +139,7 @@ export const Head: React.FC<HeadProps> = ({ch: ch0, pose, e, look, talk, blink, 
 			<Mouth proj={proj} f={f} e={e} talk={talk} light={light} />
 			<Moustache proj={proj} f={f} b={ch.beard} light={light} />
 
-			<HairFront g={hairG} h={ch.hair} f={f} proj={proj} S={S} light={light} frame={frame} />
+			<HairFront g={hairG} h={ch.hair} f={f} proj={proj} S={S} light={light} frame={frame} skullD={skullD} />
 			{ch.acc?.cap && <Cap proj={proj} S={S} h={ch.hair} cap={ch.acc.cap} light={light} />}
 			{ch.acc?.glasses && <Glasses proj={proj} f={f} g={ch.acc.glasses} />}
 			{(ch.hair.length < 30 || ch.hair.style !== 'cap' || ch.hair.sides < 10) && (

@@ -36,6 +36,32 @@ export const skullSections = (f: FaceDNA, e?: Expr): Section[] => {
 	];
 };
 
+/** Insert smooth intermediate sections (Catmull-Rom) so silhouettes and shadows have no facets. */
+export const refineSections = (S: Section[], k = 3): Section[] => {
+	const out: Section[] = [];
+	const key: (keyof Section)[] = ['y', 'a', 'b', 'bb', 'c'];
+	for (let i = 0; i < S.length - 1; i++) {
+		const p0 = S[Math.max(0, i - 1)];
+		const p1 = S[i];
+		const p2 = S[i + 1];
+		const p3 = S[Math.min(S.length - 1, i + 2)];
+		for (let j = 0; j < k; j++) {
+			const t = j / k;
+			const o = {} as Section;
+			for (const f of key) {
+				const a = p0[f];
+				const b = p1[f];
+				const c = p2[f];
+				const d = p3[f];
+				o[f] = 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
+			}
+			out.push(o);
+		}
+	}
+	out.push(S[S.length - 1]);
+	return out;
+};
+
 export const sectionAt = (S: Section[], y: number): Section => {
 	if (y <= S[0].y) return S[0];
 	for (let i = 0; i < S.length - 1; i++) {
@@ -177,7 +203,7 @@ export const skullBands = (proj: HeadProj, S: Section[]): {d: string; pts: P[]} 
 	const all: P[] = [];
 	const ring = (s: Section) => {
 		const r: P[] = [];
-		for (let k = 0; k < 32; k++) r.push(proj.p(surf(S, (k / 32) * Math.PI * 2, s.y)));
+		for (let k = 0; k < 44; k++) r.push(proj.p(surf(S, (k / 44) * Math.PI * 2, s.y)));
 		return r;
 	};
 	let prev = ring(S[0]);
