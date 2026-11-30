@@ -158,7 +158,7 @@ export const messiSpain: Episode = {
 				{who: 'iniesta', kit: 'spain', number: 6, x: 850, y: 1620, scale: 1.3, acts: [{t: 0, pose: 'jump', expr: 'laugh'}]},
 				{who: 'messi', kit: 'spain', number: 10, x: 540, y: 1720, scale: 1.55, acts: [{t: 0, pose: 'lift', expr: 'laugh', look: [0, -1]}]},
 			],
-			props: [{type: 'trophy', x: 540, y: 1720 - 745, scale: 0.75, glow: true, float: false}],
+			props: [{type: 'trophy', x: 540, y: 1720 - 1010, scale: 0.75, glow: true, float: false}],
 			camera: [
 				{t: 0, x: 540, y: 1150, zoom: 1.05},
 				{t: 3.4, x: 540, y: 1100, zoom: 1.25},

@@ -35,7 +35,10 @@ export const camAt = (m: CamMove, t: number, d: number, followTarget?: {pos: V; 
 			const r = (m.radius ?? 170) + ((m.radiusTo ?? m.radius ?? 170) - (m.radius ?? 170)) * ease(k);
 			const h = (m.height ?? 95) + ((m.heightTo ?? m.height ?? 95) - (m.height ?? 95)) * ease(k);
 			const tg = m.target ?? [0, 0, 0];
-			return {pos: [tg[0] + Math.sin(a * D) * r, h, tg[2] + Math.cos(a * D) * r], target: tg, fov: m.fov ?? 48};
+			const pos: V = [tg[0] + Math.sin(a * D) * r, h, tg[2] + Math.cos(a * D) * r];
+			// look a bit past the centre so the bowl sits in the middle of a vertical frame
+			const look: V = [tg[0] - Math.sin(a * D) * 28, 0, tg[2] - Math.cos(a * D) * 28];
+			return {pos, target: look, fov: m.fov ?? 48};
 		}
 		case 'dive': {
 			const a = (m.from ?? 20) * D;
@@ -66,13 +69,13 @@ export const camAt = (m: CamMove, t: number, d: number, followTarget?: {pos: V; 
 		}
 		case 'follow': {
 			const f = followTarget ?? {pos: [0, 0, 0] as V, heading: 0};
-			const dist = m.dist ?? 14;
-			const hh = m.height ?? 7;
+			const dist = m.dist ?? 7.5;
+			const hh = m.height ?? 2.8;
 			const side = m.side ?? 0.35;
 			const hx = Math.cos(f.heading * D);
 			const hz = Math.sin(f.heading * D);
 			const pos: V = [f.pos[0] - hx * dist - hz * dist * side, hh, f.pos[2] - hz * dist + hx * dist * side];
-			return {pos, target: [f.pos[0] + hx * 6, 1.2, f.pos[2] + hz * 6], fov: m.fov ?? 52};
+			return {pos, target: [f.pos[0] + hx * 4, 1.0, f.pos[2] + hz * 4], fov: m.fov ?? 46};
 		}
 		case 'keys': {
 			const ks = m.keys;

@@ -119,7 +119,7 @@ export const analyze = (ep: Episode): Issue[] => {
 			const rate = words / Math.max(0.3, s.dur - (s.sayAt ?? 0.15) - 0.2);
 			if (rate > 3.3) report({shot: n, level: 'warn', code: 'FAST_LINE', msg: `${words} words in ${s.dur}s (${rate.toFixed(1)} w/s): lengthen the shot or shorten the line`});
 		}
-		if ((s.camera?.length ?? 0) < 2) report({shot: n, level: 'info', code: 'STATIC_CAMERA', msg: 'fewer than 2 camera keys'});
+		if (!s.arena && (s.camera?.length ?? 0) < 2) report({shot: n, level: 'info', code: 'STATIC_CAMERA', msg: 'fewer than 2 camera keys'});
 		if ((s.actors ?? []).length === 1 && !(s.actors![0].acts ?? []).some((x) => x.t > 0.2)) report({shot: n, level: 'info', code: 'NO_ACTING', msg: 'single actor never changes pose/expression'});
 	});
 	return issues;
