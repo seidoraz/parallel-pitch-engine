@@ -32,7 +32,7 @@ export const CAST: Record<string, Look> = {
 	zidane: {name: 'ZIDANE', skin: SKIN.fair, hair: 'bald', hairColor: H.dark, beard: 'stubble', jaw: 0.6, height: 1.02},
 	ibra: {name: 'ZLATAN', skin: SKIN.fair, hair: 'bun', hairColor: H.dark, beard: 'short', jaw: 0.75, height: 1.14, build: 1.08},
 	salah: {name: 'SALAH', skin: SKIN.medium, hair: 'afro', hairColor: H.black, beard: 'full', jaw: 0.4, height: 0.95},
-	modric: {name: 'MODRIĆ', skin: SKIN.light, hair: 'long', hairColor: H.light, beard: 'none', jaw: 0.25, height: 0.9},
+	modric: {name: 'MODRIC' /* Lilita One has no Ć glyph */, skin: SKIN.light, hair: 'long', hairColor: H.light, beard: 'none', jaw: 0.25, height: 0.9},
 	benzema: {name: 'BENZEMA', skin: SKIN.tan, hair: 'buzz', hairColor: H.black, beard: 'full', jaw: 0.6, height: 1.02},
 	debruyne: {name: 'DE BRUYNE', skin: SKIN.pale, hair: 'short', hairColor: H.ginger, beard: 'stubble', jaw: 0.45, height: 1.0},
 	kane: {name: 'KANE', skin: SKIN.light, hair: 'short', hairColor: H.light, beard: 'stubble', jaw: 0.55, height: 1.04},

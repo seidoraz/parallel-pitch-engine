@@ -308,7 +308,9 @@ export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, 
 	const collarPts: P[] = [];
 	for (let k = -10; k <= 10; k++) {
 		const th = (k / 10) * 0.85;
-		if (torso.facing(th, 0.99) > 0.05) collarPts.push(P2(torso.pt(th, 0.995, 1)));
+		// crew neck dips at the front instead of running along the flat top ring of the torso
+		const hy = 0.995 - 0.05 * Math.pow(Math.cos(th * 1.8), 2);
+		if (torso.facing(th, hy) > 0.05) collarPts.push(P2(torso.pt(th, hy, 1)));
 	}
 	parts.push({
 		key: 'torso',
