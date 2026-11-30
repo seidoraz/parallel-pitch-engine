@@ -17,7 +17,8 @@ names throw at render time.
 ## Workflow
 
 1. **Idea → script.** Format: alternate football history. 25–40 s, 9–14 shots:
-   - Hook (≤3.6 s): a `flyover` of the stadium + `title: 'WHAT IF...'` + the question as `say`.
+   - Hook (≤3.6 s): a `flyover` of the stadium + `title: 'WHAT IF...'` + `place: 'CITY · YEAR'` + the question as `say`.
+     Use a different `style` (or `seed`) per episode — never the same flight twice in a row across Shorts.
    - Setup: the moment history changes (`contractSigning`, `pressConference`, a year `stamp`).
    - 3–5 escalation beats: team-mates, a `goalSequence`, a `rivalReaction`, a `tactics` board.
    - Payoff: `trophyLift` and/or `statReveal`.

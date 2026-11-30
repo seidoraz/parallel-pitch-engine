@@ -24,7 +24,7 @@ Every macro takes `say` (caption line) and `patch` (override any field of its ma
 
 | macro | shots | what it is |
 |---|---|---|
-| `flyover({stadium, time, crowd, crowdColors, move, title, sub, stamp, dur})` | 1 | 3D drone shot over a stadium (default: descending orbit) |
+| `flyover({stadium, time, crowd, crowdColors, style, seed, move, title, sub, stamp, place, dur})` | 1 | 3D drone shot. `style` (default `'auto'`) picks a varied move from `seed`; `place` adds a location lower-third (`'MANCHESTER · 2003'`) |
 | `pressConference({who, kit?, expr, color, logo, hold})` | 1 | talking at a press table, photo flashes |
 | `contractSigning({who, kit, witness, witnessKit, year, say2})` | 2 | signing at a desk (two-shot with witness) → grin close-up |
 | `goalSequence({scorer, kit, number, keeper, keeperKit, oppKit, stadium, time, crowdColors, celebrate, lines:[4]})` | 4 | 3D follow-cam run → strike (slow-mo, impact) → keeper dive → celebration |
@@ -32,7 +32,7 @@ Every macro takes `say` (caption line) and `patch` (override any field of its ma
 | `trophyLift({who, kit, number, mates:[{who,number}], score, crowdColors, time, board})` | 1 | trophy over the head, team-mates, score bug, confetti |
 | `statReveal({who, kit, number, title, rows, color, rim})` | 1 | stat card + reaction in the studio |
 | `question({who, kit, number})` | 1 | CTA: points at the viewer, shrugs, fade out |
-| `tactics({stadium, players:[{who,kit,path}], ball})` | 1 | top-down 3D tactics view with moving players |
+| `tactics({stadium, home:{kit, formation}, away:{kit, formation}, players:[{who,kit,number,path}], ball})` | 1 | top-down tactics board: full 11 v 11 kit tokens (formations `433 442 4231 352`), named movers take a formation slot |
 | `versus({left:{who,kit,number}, right:{…}, leftName, rightName, color})` | 1 | face-off two-shot with VS card |
 
 `celebrate`: `kneeSlide airplane shush pointSky badgeKiss armsUp jump celebrate`.
@@ -85,9 +85,16 @@ arena: {
 ```
 Players face their direction of travel and pick run/walk/idle from their speed unless `pose` is given.
 
-**Camera moves (`cam`)**
+**Camera moves (`cam`)** — all accept `pace` (`inOut out expoOut whip linear`), `wobble` (drone hand-feel, default 1) and `bank` (roll on turns, default on).
+Prefer `flyover({style})` / `pickFlyover(style, seed)` over hand-tuned numbers: it randomises angle, direction, height and easing per seed so every Short gets a different flight.
 | type | params | look |
 |---|---|---|
+| `spiral` | from, turn ±deg, height→heightTo, radius→radiusTo | descending spiral into the bowl |
+| `reveal` | angle | starts low behind a stand, rises over the roof, tips into the pitch |
+| `skim` | angle | fast low pass over the fans' heads out onto the pitch |
+| `swoop` | from, to | banking arc that dips low in the middle |
+| `dolly` | angle, height | vertigo: pushes in while the lens widens |
+| `rise` | angle | from pitch level up to the sky (zoom-out ending) |
 | `orbit` | radius 170, height 95, from -30°, to 25°, heightTo, radiusTo, fov | drone circling the bowl (like a real aerial) |
 | `dive` | from (angle) | from the sky down into the stadium to pitch level |
 | `crane` | side ±1 | from pitch level up and back to reveal the stadium |
@@ -101,7 +108,7 @@ Players face their direction of travel and pick run/walk/idle from their speed u
 (architecture, seat colours and seat lettering; no crests). Add new ones in `src/world/presets.ts`.
 
 ## 2D sets (`set.type`)
-`stadium` (time, crowd colours, hype, flashes, board, boardColor) · `bokeh` (blurred lights behind close-ups) ·
+`stadium` (time, crowd colours, hype, flashes, board, boardColor, `area: 'box'` = penalty-area markings, `goal: true` = goal mouth with net behind the actors + `netHit: t` net ripple) · `bokeh` (blurred lights behind close-ups) ·
 `tunnel` · `locker` (color, shirt, shirt2) · `press` (color, logo, mics) · `studio` (color, rim). Any set: `blur`.
 
 ## Characters (`src/rig/roster.ts`, `src/rig/cast.ts`)
