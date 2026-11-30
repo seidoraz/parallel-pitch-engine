@@ -10,6 +10,7 @@
 - `MessiStays2021` — «What if Messi never left Barça?» (макросы + 3D + тактика)
 - `MessiSpain` — «What if Messi played for Spain?» (всё вручную, 2D)
 - `FlyoverReel` — шоурил пролётов: reveal, spiral, skim, dolly zoom, swoop, dive, orbit, rise, crane
+- `RunReel` — шоурил камер забега: за спиной, сбоку, спереди, у бутс, облёт, сверху, из-за ворот
 
 ---
 

@@ -82,9 +82,11 @@ export const Head: React.FC<HeadProps> = ({ch: ch0, pose, e, look, talk, blink, 
 						</g>
 					) : null;
 				})}
-				<g transform={proj.decal(0, f.mouthY + 16, 1).m}>
-					<ellipse cx={0} cy={0} rx={15} ry={6} fill={`url(#so${uid})`} />
-				</g>
+				{proj.facing(0, f.mouthY) > 0.05 && (
+					<g transform={proj.decal(0, f.mouthY + 16, 1).m}>
+						<ellipse cx={0} cy={0} rx={15} ry={6} fill={`url(#so${uid})`} />
+					</g>
+				)}
 				{/* natural cheek warmth + blush */}
 				{([-1, 1] as const).map((s) => {
 					const d = proj.decal(s * 0.6, f.eyeY + 28, 1);

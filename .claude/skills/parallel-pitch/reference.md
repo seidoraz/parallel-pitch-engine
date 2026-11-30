@@ -27,7 +27,7 @@ Every macro takes `say` (caption line) and `patch` (override any field of its ma
 | `flyover({stadium, time, crowd, crowdColors, style, seed, move, title, sub, stamp, place, dur})` | 1 | 3D drone shot. `style` (default `'auto'`) picks a varied move from `seed`; `place` adds a location lower-third (`'MANCHESTER · 2003'`) |
 | `pressConference({who, kit?, expr, color, logo, hold})` | 1 | talking at a press table, photo flashes |
 | `contractSigning({who, kit, witness, witnessKit, year, say2})` | 2 | signing at a desk (two-shot with witness) → grin close-up |
-| `goalSequence({scorer, kit, number, keeper, keeperKit, oppKit, stadium, time, crowdColors, celebrate, lines:[4]})` | 4 | 3D follow-cam run → strike (slow-mo, impact) → keeper dive → celebration |
+| `goalSequence({scorer, kit, number, keeper, keeperKit, oppKit, stadium, time, crowdColors, celebrate, runCam, lines:[4]})` | 4 | 3D run with full teams (`runCam`: `follow track frontal lowChase orbit high goalCam`, default `auto` = seeded) → strike (slow-mo, impact) → keeper dive in the goal mouth → celebration |
 | `rivalReaction({who, kit, expr})` | 1 | glitch cut to a rival, push from CU to ECU, dark grade |
 | `trophyLift({who, kit, number, mates:[{who,number}], score, crowdColors, time, board})` | 1 | trophy over the head, team-mates, score bug, confetti |
 | `statReveal({who, kit, number, title, rows, color, rim})` | 1 | stat card + reaction in the studio |
@@ -101,6 +101,7 @@ Prefer `flyover({style})` / `pickFlyover(style, seed)` over hand-tuned numbers: 
 | `flyover` | height 75, angle | straight pass over the stadium |
 | `topdown` | height 130, rotate, zoomTo | tactics view |
 | `follow` | dist 7.5, height 2.8, side 0.45 | behind the first player, FIFA-style |
+| `player` | style: `follow track frontal lowChase orbit high goalCam`, side ±1 | cameras around the first arena player (use `pickPlayerCam('auto', seed)` for variety) |
 | `keys` | keys: [{t, pos:[x,y,z], target:[x,y,z], fov, ease}] | anything custom |
 | `static` | pos, target, fov | locked shot |
 

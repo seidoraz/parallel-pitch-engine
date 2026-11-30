@@ -1,7 +1,7 @@
 import type {Kit} from './character/types';
 import type {ExprName} from '../rig/expressions';
 import {RIG_SCALE, headHeight, resolveChar} from '../rig/adapter';
-import {pickFlyover, type CamMove, type FlyStyle} from '../world/camPaths';
+import {pickFlyover, pickPlayerCam, type CamMove, type FlyStyle, type PlayerCam} from '../world/camPaths';
 import type {ActorSpec, Shot} from './types';
 import type {UiSpec} from './ui/Overlays';
 
@@ -100,6 +100,8 @@ export const goalSequence = (
 		time?: 'day' | 'dusk' | 'night';
 		crowdColors?: string[];
 		celebrate?: 'kneeSlide' | 'airplane' | 'shush' | 'pointSky' | 'badgeKiss' | 'armsUp' | 'jump' | 'celebrate';
+		/** camera for the 3D run: follow | track | frontal | lowChase | orbit | high | goalCam | auto (seeded) */
+		runCam?: PlayerCam | 'auto';
 		lines?: [string?, string?, string?, string?];
 	},
 ): Shot[] => {
@@ -114,7 +116,7 @@ export const goalSequence = (
 				time: o.time ?? 'night',
 				crowd: 0.9,
 				crowdColors: o.crowdColors,
-				cam: {type: 'follow', side: 0.45},
+				cam: pickPlayerCam(o.runCam ?? 'auto', `${o.scorer}|${(o.lines ?? []).join('|')}`),
 				players: [
 					{who: o.scorer, kit: o.kit, number: o.number, path: [{t: 0, at: [-5, 8]}, {t: 2.6, at: [26, 2]}], pose: 'dribble', expr: 'determined'},
 					...lineups({kit: o.kit, formation: '433', shift: 18}, {kit: o.oppKit ?? 'chelsea2005', formation: '442', keeperKit: o.keeperKit ?? 'gkGreen', shift: -2}, [], 2.6)

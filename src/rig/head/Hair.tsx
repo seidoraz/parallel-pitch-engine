@@ -33,7 +33,8 @@ const wrapTh = (th: number) => {
 export const hairY = (h: HairDNA, th: number) => {
 	const A = Math.abs(wrapTh(th));
 	const hl = h.hairline;
-	const back = Math.min(h.length, 58);
+	// hair reaches the nape at the back unless the style is shaved there
+	const back = h.style === 'cap' ? Math.min(Math.max(h.length, 60), 68) : Math.min(Math.max(h.length, 50), 62);
 	if (h.length > 60)
 		return knots(
 			[
@@ -56,8 +57,8 @@ export const hairY = (h: HairDNA, th: number) => {
 			[1.3, -2],
 			[1.38, h.fade ? -4 : 6],
 			[1.5, -24],
-			[1.85, -8],
-			[2.4, Math.min(back, 30)],
+			[1.85, h.fade ? -2 : 6],
+			[2.4, back * 0.8],
 			[Math.PI, back],
 		],
 		A,

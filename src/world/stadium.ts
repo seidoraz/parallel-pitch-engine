@@ -3,7 +3,7 @@ import {textMask} from './font5';
 import {vadd, vmul, type V} from './math3d';
 
 export type Poly =
-	| {kind: 'fill'; pts: V[]; color: string; layer: number; ink?: boolean; flat?: boolean; lit?: boolean; alpha?: number; beam?: boolean}
+	| {kind: 'fill'; pts: V[]; color: string; layer: number; ink?: boolean; flat?: boolean; lit?: boolean; alpha?: number; beam?: boolean; seat?: boolean}
 	| {kind: 'line'; pts: V[]; color: string; layer: number; w: number}
 	| {kind: 'blob'; c: V; r: number; color: string; layer: number}
 	| {kind: 'glow'; c: V; r: number; color: string; layer: number};
@@ -109,8 +109,8 @@ export const buildStadium = (p: StadiumPreset, o: BuildOpts): Poly[] => {
 		// goal
 		const g: V[] = [[gx, 0, -3.66], [gx, 2.44, -3.66], [gx, 2.44, 3.66], [gx, 0, 3.66]];
 		out.push({kind: 'line', pts: g, color: '#ffffff', layer: 5, w: 0.16});
-		out.push({kind: 'fill', pts: [[gx, 2.44, -3.66], [gx + s * 2, 1.6, -3.66], [gx + s * 2, 1.6, 3.66], [gx, 2.44, 3.66]], color: '#e9eef2', layer: 5, ink: false});
-		out.push({kind: 'fill', pts: [[gx + s * 2, 0, -3.66], [gx + s * 2, 1.6, -3.66], [gx + s * 2, 1.6, 3.66], [gx + s * 2, 0, 3.66]], color: '#cfd6dc', layer: 5, ink: false});
+		out.push({kind: 'fill', pts: [[gx, 2.44, -3.66], [gx + s * 2, 1.6, -3.66], [gx + s * 2, 1.6, 3.66], [gx, 2.44, 3.66]], color: '#e9eef2', layer: 5, ink: false, alpha: 0.35});
+		out.push({kind: 'fill', pts: [[gx + s * 2, 0, -3.66], [gx + s * 2, 1.6, -3.66], [gx + s * 2, 1.6, 3.66], [gx + s * 2, 0, 3.66]], color: '#cfd6dc', layer: 5, ink: false, alpha: 0.3});
 	}
 	// LED boards
 	for (const [x0, z0, x1, z1] of [
@@ -173,7 +173,7 @@ export const buildStadium = (p: StadiumPreset, o: BuildOpts): Poly[] => {
 					const dd = dm + reach;
 					if (rise > 0 && dd >= Math.min(pr.roof.d0, pr.roof.d1) && dd <= Math.max(pr.roof.d0, pr.roof.d1)) col = shadeHex(col, -0.42);
 				}
-				quad(tr.d0 + (tr.d1 - tr.d0) * a, tr.h0 + (tr.h1 - tr.h0) * a, tr.d0 + (tr.d1 - tr.d0) * b, tr.h0 + (tr.h1 - tr.h0) * b, r % 2 ? shadeHex(col, -0.07) : col, 10, {ink: false});
+				quad(tr.d0 + (tr.d1 - tr.d0) * a, tr.h0 + (tr.h1 - tr.h0) * a, tr.d0 + (tr.d1 - tr.d0) * b, tr.h0 + (tr.h1 - tr.h0) * b, r % 2 ? shadeHex(col, -0.07) : col, 10, {ink: false, seat: i % 12 !== 0});
 			}
 			const next = pr.tiers[ti + 1];
 			if (next) {

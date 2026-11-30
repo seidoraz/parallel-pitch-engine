@@ -37,6 +37,7 @@ export type CamMove = Common &
 		| {type: 'flyover'; height?: number; angle?: number}
 		| {type: 'topdown'; height?: number; rotate?: number; zoomTo?: number}
 		| {type: 'follow'; who?: string; dist?: number; height?: number; side?: number}
+		| {type: 'player'; style: PlayerCam; side?: number}
 		| {type: 'spiral'; from?: number; turn?: number; height?: number; heightTo?: number; radius?: number; radiusTo?: number}
 		| {type: 'reveal'; angle?: number}
 		| {type: 'skim'; angle?: number}
@@ -46,6 +47,8 @@ export type CamMove = Common &
 		| {type: 'keys'; keys: {t: number; pos: V; target: V; fov?: number; ease?: EaseN}[]}
 		| {type: 'static'; pos: V; target: V}
 	);
+
+export type PlayerCam = 'follow' | 'track' | 'frontal' | 'lowChase' | 'orbit' | 'high' | 'goalCam';
 
 const around = (a: number, r: number, h: number): V => [Math.sin(a * D) * r, h, Math.cos(a * D) * r];
 
@@ -139,6 +142,38 @@ const base = (m: CamMove, t: number, d: number, f?: {pos: V; heading: number}): 
 			const hz = Math.sin(ft.heading * D);
 			return {pos: [ft.pos[0] - hx * dist - hz * dist * side, hh, ft.pos[2] - hz * dist + hx * dist * side], target: [ft.pos[0] + hx * 4, 1.0, ft.pos[2] + hz * 4], fov: m.fov ?? 46};
 		}
+		case 'player': {
+			// cameras built around the first arena player (position + heading)
+			const ft = f ?? {pos: [0, 0, 0] as V, heading: 0};
+			const hx = Math.cos(ft.heading * D);
+			const hz = Math.sin(ft.heading * D);
+			const sd = m.side ?? 1;
+			const P = ft.pos;
+			const ahead = (dd: number, lat: number, h: number): V => [P[0] + hx * dd - hz * lat, h, P[2] + hz * dd + hx * lat];
+			switch (m.style) {
+				case 'track':
+					return {pos: ahead(-1 + 2 * k, 8 * sd, 1.8), target: ahead(1.5, 0, 1.1), fov: m.fov ?? 44};
+				case 'frontal':
+					return {pos: ahead(8.5 - 1.5 * k, 1.2 * sd, 2.1), target: ahead(0, 0, 1.15), fov: m.fov ?? 46};
+				case 'lowChase':
+					return {pos: ahead(-4.2, 1.0 * sd, 0.75), target: ahead(3, 0, 1.0), fov: m.fov ?? 62};
+				case 'orbit': {
+					const a = (-150 + 130 * ease(k)) * D * sd;
+					const c = Math.cos(a);
+					const sn = Math.sin(a);
+					return {pos: [P[0] + (hx * c - hz * sn) * 7.5, 2.3, P[2] + (hz * c + hx * sn) * 7.5], target: ahead(0.8, 0, 1.1), fov: m.fov ?? 48, yawSpeed: 130 * sd};
+				}
+				case 'high':
+					return {pos: ahead(-15, 6 * sd, 13), target: ahead(8, 0, 0), fov: m.fov ?? 50};
+				case 'goalCam': {
+					const gx = Math.sign(hx || 1) * 61;
+					return {pos: [gx, 4.2, -P[2] * 0.15 + 2], target: [P[0], 0.9, P[2]], fov: m.fov ?? 36};
+				}
+				default: {
+					return {pos: ahead(-7.5, -3.4 * sd, 2.8), target: ahead(4, 0, 1.0), fov: m.fov ?? 46};
+				}
+			}
+		}
 		case 'keys': {
 			const ks = m.keys;
 			if (t <= ks[0].t) return {pos: ks[0].pos, target: ks[0].target, fov: ks[0].fov ?? 50};
@@ -171,6 +206,13 @@ const hash = (s: string) => {
 	let h = 2166136261;
 	for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
 	return (h >>> 0) / 4294967295;
+};
+
+/** Seeded choice of a player camera for runs / dribbles. */
+export const pickPlayerCam = (style: PlayerCam | 'auto', seed: string): CamMove => {
+	const all: PlayerCam[] = ['follow', 'track', 'frontal', 'lowChase', 'orbit', 'high', 'goalCam'];
+	const s = style === 'auto' ? all[Math.floor(hash(`${seed}pc`) * all.length)] : style;
+	return {type: 'player', style: s, side: hash(`${seed}sd`) > 0.5 ? 1 : -1};
 };
 
 export type FlyStyle = 'auto' | 'orbit' | 'dive' | 'spiral' | 'reveal' | 'skim' | 'rise' | 'dolly' | 'swoop' | 'crane' | 'flyover';

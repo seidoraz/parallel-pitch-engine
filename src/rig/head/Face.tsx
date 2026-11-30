@@ -102,6 +102,7 @@ export const Brow: React.FC<{proj: HeadProj; s: -1 | 1; f: FaceDNA; e: Expr; col
 
 export const Nose: React.FC<{proj: HeadProj; S: Section[]; f: FaceDNA; light: Light; yaw: number}> = ({proj, S, f, light, yaw}) => {
 	const uid = useUid();
+	if (proj.facing(0, f.eyeY + f.noseLen) < -0.05) return null;
 	const top = f.eyeY + 4;
 	const tipY = f.eyeY + f.noseLen;
 	const pr = f.noseProj;
