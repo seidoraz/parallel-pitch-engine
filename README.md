@@ -19,8 +19,8 @@
 Нужны **Node.js 20+** и **ffmpeg** (для contact sheet).
 
 ```powershell
-git clone https://github.com/seidoraz/parallel-pitch-tv.git
-cd parallel-pitch-tv
+git clone https://github.com/seidoraz/parallel-pitch-engine.git
+cd parallel-pitch-engine
 npm install
 ```
 
