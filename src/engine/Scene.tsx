@@ -5,7 +5,7 @@ import {CamCtx, Layer} from './camera';
 import {RIG_SCALE, resolveChar, toLight} from '../rig/adapter';
 import {Body} from '../rig/body/Body';
 import {getExpr, lerpExpr} from '../rig/expressions';
-import {getPose3, lerpPose} from '../rig/poses';
+import {ACTION_POSES, STRIDE_POSES, getPose3, lerpPose} from '../rig/poses';
 import type {Light} from '../rig/types';
 import type {Kit} from './character/types';
 import './fonts';
@@ -47,7 +47,28 @@ const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number; floor:
 	});
 	const cur = poseActs[pi];
 	const prev = poseActs[Math.max(0, pi - 1)];
-	let pose = getPose3(cur.pose!, t - cur.t);
+	// stride sync: run/walk cycles advance with distance travelled, so feet don't skate
+	let poseT = t - cur.t;
+	let autoFacing: 1 | -1 | 0 = 0;
+	const freq = STRIDE_POSES[cur.pose!];
+	if (freq && a.moves?.length) {
+		let dist = 0;
+		let dxSum = 0;
+		const n = 16;
+		let prevX = actorPos(a, cur.t, W, H, floor).x;
+		for (let k = 1; k <= n; k++) {
+			const x = actorPos(a, cur.t + ((t - cur.t) * k) / n, W, H, floor).x;
+			dist += Math.abs(x - prevX);
+			dxSum += x - prevX;
+			prevX = x;
+		}
+		const bodyH = headInfo(a.who, pos.scale).up * 1.15;
+		if (dist > 2) poseT = dist / (1.5 * bodyH) / freq;
+		const ahead = actorPos(a, t + 0.1, W, H, floor).x - actorPos(a, t - 0.1, W, H, floor).x;
+		if (Math.abs(ahead) > 1) autoFacing = ahead > 0 ? 1 : -1;
+		else if (Math.abs(dxSum) > 1) autoFacing = dxSum > 0 ? 1 : -1;
+	}
+	let pose = getPose3(cur.pose!, poseT);
 	if (pi > 0) {
 		const pA = getPose3(prev.pose!, t - prev.t);
 		const k = ease('back', clamp((t - cur.t) / 0.34));
@@ -70,9 +91,14 @@ const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number; floor:
 	const turnTrack = [{t: -1, v: a.turn ?? 0}, ...acts.filter((x) => x.turn !== undefined).map((x) => ({t: x.t + 0.2, v: x.turn!}))];
 	const turn = sampleTrack(turnTrack as never, t, ['v'], {v: 0}).v;
 	let facing: 1 | -1 = a.facing ?? 1;
+	let explicitFacing = a.facing !== undefined;
 	acts.forEach((x) => {
-		if (x.facing && x.t <= t) facing = x.facing;
+		if (x.facing && x.t <= t) {
+			facing = x.facing;
+			explicitFacing = true;
+		}
 	});
+	if (!explicitFacing && autoFacing) facing = autoFacing;
 	pose = {...pose, yaw: pose.yaw * facing + turn * 55, headYaw: pose.headYaw + lk.lx * 18, headPitch: pose.headPitch - lk.ly * 10};
 
 	// blink (also blink on expression change)
@@ -98,8 +124,19 @@ const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number; floor:
 		if (t >= s0 && t <= e0) talk = Math.max(talk, 0.2 + 0.5 * Math.abs(Math.sin(t * 22 + noise1(id, t * 4) * 2)));
 	}
 
+	const trail = ACTION_POSES.has(cur.pose!) && t - cur.t < 0.7;
+	const ghost = (dt: number, op: number) => {
+		const gp = getPose3(cur.pose!, Math.max(0, poseT - dt));
+		return (
+			<g opacity={op}>
+				<Body ch={ch} kit={kit} pose={{...gp, yaw: gp.yaw * facing + turn * 55}} e={expr} look={[lk.lx, lk.ly]} talk={0} blink={0} t={t} light={light} />
+			</g>
+		);
+	};
 	return (
 		<g transform={`translate(${pos.x},${pos.y}) scale(${pos.scale * RIG_SCALE})`}>
+			{trail && ghost(0.09, 0.12)}
+			{trail && ghost(0.045, 0.22)}
 			<Body
 				ch={ch}
 				kit={kit}

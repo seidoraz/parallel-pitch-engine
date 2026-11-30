@@ -2,7 +2,7 @@ import React from 'react';
 import {STYLE} from './style';
 import {ease, sampleTrack, type EaseName} from './util';
 
-export type PathKey = {t: number; x: number; y: number; ease?: EaseName; scale?: number};
+export type PathKey = {t: number; x: number; y: number; ease?: EaseName; scale?: number; /** parabola height (px) of the flight that ends at this key */ arc?: number};
 
 export type PropSpec =
 	| {type: 'ball'; path: PathKey[]; size?: number; trail?: boolean; spin?: number}
@@ -104,10 +104,22 @@ export const PropShape: React.FC<{kind: string; color?: string; text?: string}> 
 
 export const WorldProp: React.FC<{p: PropSpec; t: number}> = ({p, t}) => {
 	if (p.type === 'ball') {
-		const s = sampleTrack(p.path, t, ['x', 'y', 'scale'], {x: 0, y: 0, scale: 1});
+		const at = (tt: number) => {
+			const q = sampleTrack(p.path, tt, ['x', 'y', 'scale'], {x: 0, y: 0, scale: 1});
+			for (let i = 1; i < p.path.length; i++) {
+				const a = p.path[i - 1];
+				const b = p.path[i];
+				if (b.arc && tt > a.t && tt < b.t) {
+					const k = (tt - a.t) / (b.t - a.t);
+					q.y -= b.arc * 4 * k * (1 - k);
+				}
+			}
+			return q;
+		};
+		const s = at(t);
 		const r = (p.size ?? 26) * s.scale;
 		const trail = p.trail !== false;
-		const pts = trail ? [0.03, 0.06, 0.09, 0.12].map((d) => sampleTrack(p.path, Math.max(0, t - d), ['x', 'y'], {x: 0, y: 0})) : [];
+		const pts = trail ? [0.03, 0.06, 0.09, 0.12].map((d) => at(Math.max(0, t - d))) : [];
 		return (
 			<g>
 				{pts.map((q, i) => (

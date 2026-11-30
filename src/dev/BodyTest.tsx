@@ -3,7 +3,7 @@ import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import '../engine/fonts';
 import {KITS} from '../cast';
 import {Body} from '../rig/body/Body';
-import {CAST2} from '../rig/cast';
+import {resolveChar} from '../rig/adapter';
 import {getExpr} from '../rig/expressions';
 import {DEFAULT_LIGHT} from '../rig/ink';
 import {getPose3} from '../rig/poses';
@@ -22,7 +22,7 @@ export const BodyTest: React.FC<BodyTestProps> = ({who, kit, items}) => {
 					const P = {...pose, yaw: pose.yaw + it.yaw};
 					return (
 						<g key={i} transform={`translate(${160 + i * (1600 / Math.max(1, items.length - 1))},${960}) scale(0.62)`}>
-							<Body ch={CAST2[who]} kit={{...KITS[kit], number: 10}} pose={P} e={getExpr(it.expr)} look={[0, 0]} talk={0} blink={0} t={t} light={DEFAULT_LIGHT} />
+							<Body ch={resolveChar(who)} kit={{...KITS[kit], number: 10}} pose={P} e={getExpr(it.expr)} look={[0, 0]} talk={0} blink={0} t={t} light={DEFAULT_LIGHT} />
 						</g>
 					);
 				})}

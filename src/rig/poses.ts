@@ -64,6 +64,16 @@ export const POSES3 = {
 	kneel: p({ll: {swing: 90, knee: 90, spread: 5}, rl: {swing: -5, knee: 115, spread: 5, ankle: 20}, l: {raise: 140, bend: 20, inward: 0}, r: {raise: 140, bend: 20, inward: 0}, lh: 'fist', rh: 'fist', headPitch: 30, lean: -8}),
 	pray: p({l: {swing: 40, raise: 5, bend: 120, inward: 1}, r: {swing: 40, raise: 5, bend: 120, inward: 1}, lh: 'open', rh: 'open', headPitch: -10}),
 	salute: p({r: {raise: 80, swing: 30, bend: 135, inward: 0.7}, rh: 'open'}),
+	shush: p({r: {swing: 35, raise: 6, bend: 150, inward: 0.55}, rh: 'point', headPitch: 4, headRoll: -4}),
+	pointSky: p({l: {raise: 165, bend: 5, inward: 0}, r: {raise: 165, bend: 5, inward: 0}, lh: 'point', rh: 'point', headPitch: 26}),
+	badgeKiss: p({r: {swing: 35, raise: 6, bend: 140, inward: 1}, rh: 'grip', headPitch: -18, spinePitch: 6}),
+	handshake: p({r: {swing: 62, raise: 6, bend: 25, inward: 0.1}, rh: 'open', lean: 4, headPitch: 2}),
+	hug: p({l: {swing: 70, raise: 30, bend: 70, inward: 1}, r: {swing: 70, raise: 30, bend: 70, inward: 1}, lh: 'open', rh: 'open', lean: 6}),
+	sign: p({r: {swing: 55, raise: 12, bend: 70, inward: 0.6}, rh: 'grip', l: {swing: 40, raise: 15, bend: 60, inward: 0.8}, lh: 'open', lean: 14, spinePitch: 10, headPitch: -26}),
+	airplane: p({l: {raise: 88, bend: 2, inward: 0}, r: {raise: 88, bend: 2, inward: 0}, lh: 'open', rh: 'open', side: 14, lean: 8, ll: {swing: 20, knee: 30}, rl: {swing: -25, knee: 40}, headPitch: 10}),
+	kneeSlide: p({ll: {swing: 70, knee: 120, spread: 10, ankle: 30}, rl: {swing: 70, knee: 120, spread: 10, ankle: 30}, l: {raise: 120, swing: 20, bend: 20, inward: 0}, r: {raise: 120, swing: 20, bend: 20, inward: 0}, lh: 'fist', rh: 'fist', lean: -22, headPitch: 28, bob: 0}),
+	slide: p({yaw: 90, ll: {swing: 85, knee: 5, ankle: -10}, rl: {swing: 20, knee: 95}, l: {raise: 60, swing: -60, bend: 10, inward: 0}, r: {raise: 40, swing: 40, bend: 30, inward: 0}, lh: 'open', rh: 'open', lean: -40, bob: 0}),
+	bicycle: p({yaw: 90, lean: -150, ll: {swing: 110, knee: 10, ankle: -10}, rl: {swing: 40, knee: 60}, l: {raise: 70, swing: 0, bend: 10, inward: 0}, r: {raise: 70, swing: 20, bend: 10, inward: 0}, lh: 'open', rh: 'open', air: 260, headPitch: -20}),
 	defiant: p({l: {raise: 38, bend: 100, inward: 0.85, swing: -10}, r: {raise: 38, bend: 100, inward: 0.85, swing: -10}, lh: 'fist', rh: 'fist', ll: {spread: 13}, rl: {spread: 13}, headPitch: 12}),
 } satisfies Record<string, Pose3>;
 
@@ -160,6 +170,72 @@ export const DYN3: Record<string, Dyn> = {
 };
 
 DYN3.spin = DYN3.celebrate;
+
+/** One-shot actions (t = seconds since the action started). They hold their last frame. */
+const seg = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+DYN3.shoot = (t) => {
+	// wind-up 0–0.3s, strike 0.3–0.42s, follow-through to 0.8s
+	const w = seg(t, 0, 0.3);
+	const s = seg(t, 0.3, 0.42);
+	const f = seg(t, 0.42, 0.8);
+	return p({
+		yaw: 60,
+		lean: -6 * w + 4 * s - 8 * f,
+		spineYaw: -18 * w + 30 * s,
+		rl: {swing: -45 * w + 125 * s - 20 * f, knee: 70 * w - 60 * s, ankle: -30 * s, spread: 6},
+		ll: {swing: -8, knee: 15 + 10 * w, spread: 4},
+		l: {raise: 40 + 30 * w, swing: 30 * w - 50 * s, bend: 30, inward: 0},
+		r: {raise: 20 + 40 * s, swing: -20 * w + 40 * s, bend: 25, inward: 0},
+		lh: 'open',
+		rh: 'open',
+		air: 14 * s * (1 - f),
+		headPitch: -10,
+	});
+};
+DYN3.header = (t) => {
+	const up = Math.sin(Math.min(1, t / 0.7) * Math.PI);
+	const nod = seg(t, 0.28, 0.4);
+	return p({
+		yaw: 30,
+		air: 150 * up,
+		lean: 6 - 14 * nod,
+		headPitch: 18 - 40 * nod,
+		l: {raise: 60, swing: 30, bend: 70, inward: 0},
+		r: {raise: 60, swing: 30, bend: 70, inward: 0},
+		ll: {knee: 40 * up, swing: 10 * up},
+		rl: {knee: 70 * up, swing: -10 * up},
+		lh: 'fist',
+		rh: 'fist',
+	});
+};
+DYN3.dive = (t) => {
+	const k = seg(t, 0, 0.35);
+	return p({
+		yaw: 0,
+		side: 78 * k,
+		air: 140 * Math.sin(Math.min(1, t / 0.7) * Math.PI),
+		l: {raise: 40 + 120 * k, bend: 10, inward: 0},
+		r: {raise: 40 + 120 * k, bend: 10, inward: 0},
+		lh: 'spread',
+		rh: 'spread',
+		ll: {spread: 15, knee: 20},
+		rl: {spread: 25, knee: 10},
+		headRoll: -20 * k,
+	});
+};
+DYN3.signContract = (t) => {
+	const w = Math.sin(t * 14) * 4;
+	return {...POSES3.sign, r: {...POSES3.sign.r, swing: POSES3.sign.r.swing + w, raise: POSES3.sign.r.raise + Math.cos(t * 9) * 3}};
+};
+DYN3.celebrateRun = (t) => {
+	const r = DYN3.run(t);
+	return {...r, l: {raise: 85, swing: 0, bend: 5, inward: 0}, r: {raise: 85, swing: 0, bend: 5, inward: 0}, lh: 'open', rh: 'open', side: 10 * Math.sin(t * 3), headPitch: 12};
+};
+
+/** poses whose cycle should be synced to how fast the actor actually moves */
+export const STRIDE_POSES: Record<string, number> = {run: 2.4, walk: 1.1, dribble: 2.0, celebrateRun: 2.4};
+/** one-shot actions get motion trails */
+export const ACTION_POSES = new Set(['shoot', 'header', 'dive', 'bicycle', 'slide', 'kneeSlide', 'jump']);
 
 export type PoseName3 = keyof typeof POSES3 | keyof typeof DYN3;
 

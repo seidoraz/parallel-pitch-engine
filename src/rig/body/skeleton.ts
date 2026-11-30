@@ -158,7 +158,7 @@ export const solve = (p: Pose3, b: BodyDNA): Skeleton => {
 
 /** Lowest foot point y — used to plant feet on the ground. */
 export const groundOffset = (s: Skeleton) => {
-	const ys = [s.toe.l[1], s.toe.r[1], s.heel.l[1], s.heel.r[1], s.an.l[1] + 18, s.an.r[1] + 18];
+	const ys = [s.toe.l[1], s.toe.r[1], s.heel.l[1], s.heel.r[1], s.an.l[1] + 18, s.an.r[1] + 18, s.headC[1] + 130, s.wr.l[1] + 30, s.wr.r[1] + 30, s.pelvis[1] + 60];
 	return Math.max(...ys);
 };
 
