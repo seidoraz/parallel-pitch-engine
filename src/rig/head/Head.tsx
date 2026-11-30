@@ -53,7 +53,7 @@ export const Head: React.FC<HeadProps> = ({ch: ch0, pose, e, look, talk, blink, 
 				</mask>
 				<mask id={`rm${uid}`}>
 					<path d={skullD} fill="#fff" />
-					<path d={skullD} fill="#000" transform={`translate(${-ld[0] * 0 + ld[0] * 5},${ld[1] * 5})`} />
+					<path d={skullD} fill="#000" transform={`translate(${ld[0] * 3},${ld[1] * 3})`} />
 				</mask>
 				<radialGradient id={`so${uid}`}>
 					<stop offset="0" stopColor={shadowTone(skin, light.shadow, 0.8)} stopOpacity="0.45" />
@@ -102,7 +102,7 @@ export const Head: React.FC<HeadProps> = ({ch: ch0, pose, e, look, talk, blink, 
 				{e.gloom > 0.01 && <rect x={-300} y={-300} width={600} height={300 + proj.at(0, f.eyeY + 6)[1]} fill="#1d0f33" opacity={0.45 * e.gloom} />}
 			</g>
 			{/* rim light */}
-			<path d={skullD} fill={light.rim} opacity={light.rimAlpha * 0.85} mask={`url(#rm${uid})`} transform={`translate(${-ld[0] * 2},${-ld[1] * 2})`} clipPath={`url(#sk${uid})`} />
+			<path d={skullD} fill={light.rim} opacity={light.rimAlpha * 0.5} mask={`url(#rm${uid})`} transform={`translate(${-ld[0] * 2},${-ld[1] * 2})`} clipPath={`url(#sk${uid})`} />
 
 			{/* face lines */}
 			<g clipPath={`url(#sk${uid})`}>

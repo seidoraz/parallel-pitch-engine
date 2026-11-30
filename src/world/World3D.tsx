@@ -89,7 +89,7 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 	const crowdMarks = (pts: V[], i: number, z: number) => {
 		const ppm = P.ppm(z);
 		const op = fogK(z);
-		const near = ppm > 12;
+		const near = ppm > 6;
 		const n = near ? 5 : 6;
 		const dots: React.ReactNode[] = [];
 		for (let k = 0; k < n; k++) {
@@ -340,8 +340,11 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 			{stars}
 			{!S.night &&
 				Array.from({length: 7}, (_, i) => {
-					const x = ((random(`cl${i}`) * 1.6 - 0.3) * W + t * 6 * (1 + i * 0.2)) % (W * 1.4);
-					const y = H * (0.05 + random(`cly${i}`) * 0.18);
+					// clouds belong to the sky dome: they slide with camera yaw/pitch
+					const yawDeg = (Math.atan2(P.f[0], P.f[2]) * 180) / Math.PI;
+					const span = W * 3.2;
+					const x = ((((random(`cl${i}`) * span - yawDeg * (W / 55) + t * 6 * (1 + i * 0.2)) % span) + span) % span) - W * 1.1;
+					const y = H * (0.05 + random(`cly${i}`) * 0.18) + P.f[1] * H * 0.9;
 					const w = W * (0.18 + random(`clw${i}`) * 0.2);
 					return (
 						<g key={`c${i}`} opacity={time === 'dusk' ? 0.55 : 0.85}>

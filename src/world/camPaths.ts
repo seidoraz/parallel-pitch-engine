@@ -98,13 +98,13 @@ const base = (m: CamMove, t: number, d: number, f?: {pos: V; heading: number}): 
 		case 'rise': {
 			const a = m.angle ?? 0;
 			const e = ease(k, m.pace ?? 'expoOut');
-			return {pos: vlerp(around(a, 22, 2), around(a, 120, 520), e), target: [0, 0, 0], fov: m.fov ?? 55};
+			return {pos: vlerp(around(a, 22, 2), around(a, 150, 240), e), target: vlerp([0, 1, 0], [0, 0, -20], e), fov: m.fov ?? 55};
 		}
 		case 'dolly': {
 			const a = m.angle ?? 0;
 			const e = ease(k, m.pace ?? 'inOut');
-			const dist = 360 - 175 * e;
-			const fov = (2 * Math.atan(Math.tan((26 * D) / 2) * (360 / dist))) / D;
+			const dist = 300 - 130 * e;
+			const fov = (2 * Math.atan(Math.tan((30 * D) / 2) * (300 / dist))) / D;
 			return {pos: around(a, dist, (m.height ?? 110) * (dist / 360) + 60), target: [0, 0, 0], fov};
 		}
 		case 'swoop': {
@@ -152,25 +152,25 @@ const base = (m: CamMove, t: number, d: number, f?: {pos: V; heading: number}): 
 			const ahead = (dd: number, lat: number, h: number): V => [P[0] + hx * dd - hz * lat, h, P[2] + hz * dd + hx * lat];
 			switch (m.style) {
 				case 'track':
-					return {pos: ahead(-0.5 + 1.5 * k, 5.6 * sd, 1.5), target: ahead(2.5, 0, 1.6), fov: m.fov ?? 42};
+					return {pos: ahead(-0.5 + 1.2 * k, 6.2 * sd, 1.5), target: ahead(0.4, 0, 0.85), fov: m.fov ?? 42};
 				case 'frontal':
-					return {pos: ahead(6 - 1.2 * k, 1.0 * sd, 1.6), target: ahead(-3, 0, 1.7), fov: m.fov ?? 42};
+					return {pos: ahead(6 - 1.2 * k, 1.0 * sd, 1.6), target: ahead(0, 0, 0.85), fov: m.fov ?? 42};
 				case 'lowChase':
-					return {pos: ahead(-4.2, 1.0 * sd, 0.75), target: ahead(4, 0, 1.25), fov: m.fov ?? 62};
+					return {pos: ahead(-4.2, 1.0 * sd, 0.75), target: ahead(0.8, 0, 0.75), fov: m.fov ?? 60};
 				case 'orbit': {
 					const a = (-150 + 130 * ease(k)) * D * sd;
 					const c = Math.cos(a);
 					const sn = Math.sin(a);
-					return {pos: [P[0] + (hx * c - hz * sn) * 5.4, 1.9, P[2] + (hz * c + hx * sn) * 5.4], target: ahead(0.6, 0, 1.6), fov: m.fov ?? 44, yawSpeed: 130 * sd};
+					return {pos: [P[0] + (hx * c - hz * sn) * 5.6, 1.9, P[2] + (hz * c + hx * sn) * 5.6], target: ahead(0.2, 0, 0.85), fov: m.fov ?? 44, yawSpeed: 130 * sd};
 				}
 				case 'high':
-					return {pos: ahead(-6.5, 2.5 * sd, 5.2), target: ahead(4, 0, 0.6), fov: m.fov ?? 44};
+					return {pos: ahead(-6.5, 2.5 * sd, 5.2), target: ahead(0.5, 0, 0.6), fov: m.fov ?? 44};
 				case 'goalCam': {
 					const gx = Math.sign(hx || 1) * 61;
-					return {pos: [gx, 5.5, -P[2] * 0.15 + 2], target: [P[0], -4, P[2]], fov: m.fov ?? 34};
+					return {pos: [gx, 6.5, -P[2] * 0.15 + 2], target: [P[0] + Math.sign(gx) * 6, -2.5, P[2]], fov: m.fov ?? 38};
 				}
 				default: {
-					return {pos: ahead(-5.2, -2.4 * sd, 1.9), target: ahead(4, 0, 1.55), fov: m.fov ?? 42};
+					return {pos: ahead(-5.2, -2.4 * sd, 1.9), target: ahead(0.6, 0, 0.85), fov: m.fov ?? 42};
 				}
 			}
 		}
@@ -220,13 +220,13 @@ export type FlyStyle = 'auto' | 'orbit' | 'dive' | 'spiral' | 'reveal' | 'skim' 
 /** Pick a varied establishing move from a seed (e.g. the line of the shot). */
 export const pickFlyover = (style: FlyStyle, seed: string): CamMove => {
 	const r = (k: number) => hash(`${seed}#${k}`);
-	const styles: FlyStyle[] = ['orbit', 'spiral', 'reveal', 'dive', 'swoop', 'dolly', 'skim', 'orbit'];
+	const styles: FlyStyle[] = ['orbit', 'spiral', 'reveal', 'dive', 'swoop', 'skim', 'orbit', 'spiral'];
 	const s = style === 'auto' ? styles[Math.floor(r(0) * styles.length)] : style;
 	const ang = Math.round(r(1) * 360) - 180;
 	const dir = r(2) > 0.5 ? 1 : -1;
 	switch (s) {
 		case 'orbit':
-			return {type: 'orbit', from: ang, to: ang + dir * (40 + r(3) * 40), height: 70 + r(4) * 50, heightTo: 45 + r(5) * 25, radius: 160 + r(6) * 40, radiusTo: 125 + r(7) * 30, pace: r(8) > 0.5 ? 'inOut' : 'out'};
+			return {type: 'orbit', from: ang, to: ang + dir * (40 + r(3) * 40), height: 95 + r(4) * 45, heightTo: 70 + r(5) * 25, radius: 165 + r(6) * 35, radiusTo: 135 + r(7) * 25, pace: r(8) > 0.5 ? 'inOut' : 'out'};
 		case 'spiral':
 			return {type: 'spiral', from: ang, turn: dir * (150 + r(3) * 120), height: 170 + r(4) * 80, heightTo: 30 + r(5) * 25};
 		case 'reveal':

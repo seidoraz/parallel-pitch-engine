@@ -131,10 +131,12 @@ export const buildStadium = (p: StadiumPreset, o: BuildOpts): Poly[] => {
 	}
 	// LED boards
 	for (const [x0, z0, x1, z1] of [
-		[-PW - 4, -PH - 4, PW + 4, -PH - 4],
-		[-PW - 4, PH + 4, PW + 4, PH + 4],
-		[-PW - 4, -PH - 4, -PW - 4, PH + 4],
-		[PW + 4, -PH - 4, PW + 4, PH + 4],
+		[-PW + 4, -PH - 4, PW - 4, -PH - 4],
+		[-PW + 4, PH + 4, PW - 4, PH + 4],
+		[-PW - 4, -PH + 4, -PW - 4, -9],
+		[-PW - 4, 9, -PW - 4, PH - 4],
+		[PW + 4, -PH + 4, PW + 4, -9],
+		[PW + 4, 9, PW + 4, PH - 4],
 	] as const)
 		out.push({kind: 'fill', pts: [[x0, 0, z0], [x1, 0, z1], [x1, 0.9, z1], [x0, 0.9, z0]], color: o.night ? '#ffd23f' : '#1d2433', layer: 6, lit: o.night});
 
@@ -180,8 +182,8 @@ export const buildStadium = (p: StadiumPreset, o: BuildOpts): Poly[] => {
 				// one value mass per tier: club colour, desaturated and darker than the pitch,
 				// shifted toward the haze per tier, ±4% per sector, lighter at the front lip
 				const seatBase = p.seat2 && p.seatStripe && Math.floor(i / (p.seatStripe * 2)) % 2 ? p.seat2 : p.seat;
-				const home = o.crowd > 0 ? mixHex(seatBase, o.crowdColors[0], 0.4) : seatBase;
-				let tierBase = shadeHex(mixHex(home, '#7d8590', 0.3), -0.14);
+				const home = o.crowd > 0 ? mixHex(seatBase, o.crowdColors[0], 0.3) : seatBase;
+				let tierBase = shadeHex(mixHex(home, '#7d8590', 0.14), -0.07);
 				tierBase = mixHex(tierBase, o.night ? '#1b2550' : '#c9d6e3', 0.1 * ti);
 				const sector = Math.floor(i / Math.max(8, Math.round(SEG / 14)));
 				tierBase = shadeHex(tierBase, (random(`sec${sector}-${ti}`) - 0.5) * 0.08);
@@ -211,7 +213,7 @@ export const buildStadium = (p: StadiumPreset, o: BuildOpts): Poly[] => {
 			const next = pr.tiers[ti + 1];
 			if (next) {
 				quad(tr.d1, tr.h1, next.d0, tr.h1 + 0.4, p.concrete);
-				quad(next.d0, tr.h1 + 0.4, next.d0, next.h0, o.night ? '#6b5a2e' : shadeHex(p.concrete, -0.3), 10, {lit: false});
+				quad(next.d0, tr.h1 + 0.4, next.d0, next.h0, shadeHex(p.concrete, o.night ? -0.7 : -0.35), 10, {lit: false});
 			}
 		});
 		const last = pr.tiers[pr.tiers.length - 1];

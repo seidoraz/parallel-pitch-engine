@@ -362,7 +362,7 @@ export const HairFront: React.FC<{g: HairGeo | null; h: HairDNA; f: FaceDNA; pro
 					<path d={g.hullD} fill={shadowTone(hc, light.shadow, 0.55)} opacity={buzz ? 0.3 : 0.75} transform={`translate(${-ld[0] * 26},${-ld[1] * 26})`} style={{mixBlendMode: 'normal'}} />
 					<path d={g.cap} fill={hc} stroke={hc} strokeWidth={1.2} opacity={buzz ? 0 : 1} transform={`translate(${ld[0] * 10},${ld[1] * 10})`} />
 					{/* sheen */}
-					{!buzz && (
+					{!buzz && h.texture !== 'curly' && h.texture !== 'tight' && (
 						<Ink
 							pts={resample(g.hullPts, 16)
 								.filter((p) => p[1] < crown[1] + 40)

@@ -354,7 +354,7 @@ export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, 
 	const neckRing = (c: V3, R: M3, r: number) => Array.from({length: 20}, (_, k) => P2(v3add(c, mv(R, [Math.sin((k / 20) * 6.283) * r, 0, Math.cos((k / 20) * 6.283) * r * 0.95]))));
 	const nb = v3lerp(sk.neckBase, sk.neckTop, -0.15);
 	const neckD = (() => {
-		const h = hull([...neckRing(nb, sk.Rc, d.neckR), ...neckRing(sk.neckTop, sk.Rh, d.neckR * 0.92)]);
+		const h = hull([...neckRing(nb, sk.Rc, d.neckR * 1.22), ...neckRing(v3lerp(sk.neckBase, sk.neckTop, 0.5), sk.Rc, d.neckR * 0.95), ...neckRing(sk.neckTop, sk.Rh, d.neckR * 0.84)]);
 		return h.map((p, j) => `${j ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('') + 'Z';
 	})();
 	parts.push({
@@ -411,7 +411,7 @@ export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, 
 			z: behind ? za : Math.max(za, torsoZ + 0.6 + (za - torsoZ) * 0.01),
 			el: (
 				<g>
-					<Limb pts={limb3(S0, E, W, 29 * A, 21 * A, 15 * A, 5, 4)} color={skin} light={light}>
+					<Limb pts={limb3(lerp2(S, E, -0.06), E, W, 28 * A, 21 * A, 15 * A, 5, 4)} color={skin} light={light} inkMask={`url(#tm${uidT})`}>
 						{tat}
 					</Limb>
 					{longSleeve ? (
@@ -453,7 +453,10 @@ export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, 
 					(() => {
 						const a = P2(sk.wr.l);
 						const b = P2(sk.wr.r);
-						return <g transform={`translate(${(a[0] + b[0]) / 2},${(a[1] + b[1]) / 2})`}>{holdBoth}</g>;
+						// rest the object on the hands but never lower than just above the head top
+						const headTop = sk.headC[1] - 140 * (ch.body.headScale ?? 1.15);
+						const y = Math.min((a[1] + b[1]) / 2, headTop - 8);
+						return <g transform={`translate(${(a[0] + b[0]) / 2},${y})`}>{holdBoth}</g>;
 					})()}
 			</g>
 		</g>
