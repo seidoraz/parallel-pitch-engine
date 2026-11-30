@@ -331,7 +331,7 @@ export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, 
 				)}
 				{style === 'kit' && kit.number !== undefined && backDec.face > 0.2 && (
 					<g transform={backDec.m}>
-						<text y={40} textAnchor="middle" fontFamily="Lilita One" fontSize={120} fill={kit.numberColor ?? '#fff'} stroke={INK} strokeWidth={5} paintOrder="stroke" transform="scale(-1,1)">
+						<text y={40} textAnchor="middle" fontFamily="Lilita One" fontSize={120} fill={kit.numberColor ?? '#fff'} stroke={INK} strokeWidth={5} paintOrder="stroke">
 							{kit.number}
 						</text>
 					</g>

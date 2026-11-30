@@ -163,7 +163,7 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 						<text y={r * 0.38} textAnchor="middle" fontFamily="Lilita One" fontSize={r * 1.05} fill={pl.kit.numberColor ?? '#fff'} stroke="#1a110e" strokeWidth={r * 0.1} paintOrder="stroke">
 							{pl.kit.number ?? ''}
 						</text>
-						{ch.name !== 'PLAYER' && (
+						{ch.name !== 'PLAYER' && ch.name !== 'KEEPER' && (
 							<text y={-r * 1.35} textAnchor="middle" fontFamily="Lilita One" fontSize={r * 0.8} fill="#fff" stroke="#1a110e" strokeWidth={r * 0.14} paintOrder="stroke">
 								{ch.name}
 							</text>

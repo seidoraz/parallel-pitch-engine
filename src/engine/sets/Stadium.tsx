@@ -33,6 +33,49 @@ export const SKY: Record<TimeOfDay, {sky: [string, string, string]; stand: strin
 
 const tod = (o: Record<string, unknown>): TimeOfDay => (o.time as TimeOfDay) ?? 'night';
 
+/** Goal frame + net + six-yard box, seen from the penalty spot. Goal line sits at H*0.83. */
+const GoalMouth: React.FC<{W: number; H: number; u: number; t: number; hit: number}> = ({W, H, u, t, hit}) => {
+	const base = H * 0.83;
+	const gh = 400 * u;
+	const gw = 1000 * u;
+	const x0 = W / 2 - gw / 2;
+	const x1 = W / 2 + gw / 2;
+	const top = base - gh;
+	const back = 70 * u;
+	const k = hit >= 0 && t > hit ? Math.exp(-(t - hit) * 4) * Math.sin((t - hit) * 30) : 0;
+	const bulge = 40 * u * k;
+	const lines: React.ReactNode[] = [];
+	for (let i = 0; i <= 24; i++) {
+		const x = x0 + (gw * i) / 24;
+		lines.push(<line key={`v${i}`} x1={x} y1={top + back * 0.4} x2={x + (x - W / 2) * 0.05} y2={base - back * 0.3 + bulge} stroke="#ffffff" strokeWidth={2.4 * u} opacity={0.6} />);
+	}
+	for (let j = 0; j <= 9; j++) {
+		const y = top + back * 0.4 + ((base - top - back * 0.7) * j) / 9;
+		lines.push(<line key={`h${j}`} x1={x0} y1={y} x2={x1} y2={y + bulge * (j / 9)} stroke="#ffffff" strokeWidth={2 * u} opacity={0.45} />);
+	}
+	return (
+		<Layer depth={0.95}>
+			<rect x={x0} y={top} width={gw} height={gh} fill="#0d1420" opacity={0.35} />
+			<rect x={x0} y={top + back * 0.4} width={gw} height={gh - back * 0.7} fill="#dfe8ef" opacity={0.12} />
+			{lines}
+			{/* six-yard box */}
+			<path d={`M ${x0 - 260 * u},${base + 6} L ${x0 - 420 * u},${base + 260 * u} L ${x1 + 420 * u},${base + 260 * u} L ${x1 + 260 * u},${base + 6}`} fill="none" stroke="#f4fff2" strokeWidth={8 * u} opacity={0.8} />
+			<line x1={-W} y1={base + 4} x2={W * 2} y2={base + 4} stroke="#f4fff2" strokeWidth={8 * u} opacity={0.8} />
+			<ellipse cx={W / 2} cy={base + 620 * u} rx={14 * u} ry={7 * u} fill="#f4fff2" opacity={0.85} />
+			{/* posts & bar */}
+			{[x0, x1].map((x) => (
+				<rect key={x} x={x - 17 * u} y={top - 17 * u} width={34 * u} height={gh + 17 * u} fill="#ffffff" stroke={STYLE.outline} strokeWidth={6 * u} />
+			))}
+			<rect x={x0 - 17 * u} y={top - 17 * u} width={gw + 34 * u} height={34 * u} fill="#ffffff" stroke={STYLE.outline} strokeWidth={6 * u} />
+			{[x0, x1].map((x) => (
+				<rect key={`i${x}`} x={x - 11 * u} y={top - 11 * u} width={22 * u} height={gh + 5 * u} fill="#ffffff" />
+			))}
+			<rect x={x0 - 11 * u} y={top - 11 * u} width={gw + 22 * u} height={22 * u} fill="#ffffff" />
+			<rect x={x0 - 11 * u} y={top + 4 * u} width={gw + 22 * u} height={6 * u} fill="#c9d3db" />
+		</Layer>
+	);
+};
+
 const Back: React.FC<SetProps> = ({W, H, t, frame, opts}) => {
 	const P = SKY[tod(opts)];
 	const u = H / 1920;
@@ -176,10 +219,22 @@ const Back: React.FC<SetProps> = ({W, H, t, frame, opts}) => {
 					return bands;
 				})()}
 				<rect x={-M * 2} y={yP + 22 * u} width={W + 4 * M} height={7 * u} fill="#f4fff2" opacity={0.85} />
-				<ellipse cx={W / 2} cy={yP + 330 * u} rx={W * 0.62} ry={190 * u} fill="none" stroke="#f4fff2" strokeWidth={7 * u} opacity={0.7} />
-				<rect x={W / 2 - 3 * u} y={yP + 22 * u} width={6 * u} height={H} fill="#f4fff2" opacity={0.55} />
+				{!opts.goal && opts.area !== 'box' && (
+					<>
+						<ellipse cx={W / 2} cy={yP + 330 * u} rx={W * 0.62} ry={190 * u} fill="none" stroke="#f4fff2" strokeWidth={7 * u} opacity={0.7} />
+						<rect x={W / 2 - 3 * u} y={yP + 22 * u} width={6 * u} height={H} fill="#f4fff2" opacity={0.55} />
+					</>
+				)}
+				{opts.area === 'box' && !opts.goal && (
+					<>
+						<path d={`M ${-M},${yP + 230 * u} L ${W + M},${yP + 230 * u}`} stroke="#f4fff2" strokeWidth={7 * u} opacity={0.75} />
+						<path d={`M ${W * 0.18},${yP + 230 * u} Q ${W / 2},${yP + 420 * u} ${W * 0.82},${yP + 230 * u}`} fill="none" stroke="#f4fff2" strokeWidth={7 * u} opacity={0.75} />
+						<ellipse cx={W / 2} cy={yP + 120 * u} rx={9 * u} ry={5 * u} fill="#f4fff2" opacity={0.8} />
+					</>
+				)}
 				<ellipse cx={W / 2} cy={H * 0.86} rx={W * 0.75} ry={300 * u} fill="#ffffff" opacity={night ? 0.08 : 0.04} />
 			</Layer>
+			{opts.goal ? <GoalMouth W={W} H={H} u={u} t={t} hit={(opts.netHit as number) ?? -1} /> : null}
 		</>
 	);
 };

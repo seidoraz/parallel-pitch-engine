@@ -250,27 +250,28 @@ export const Ear: React.FC<{proj: HeadProj; s: -1 | 1; f: FaceDNA; light: Light;
 	const isFront = face >= 0.22;
 	if (isFront !== front) return null;
 	if (face < -0.55) return null;
-	const pos = proj.at(th, y, 2);
+	const pos = proj.at(th, y, -2);
 	const k = f.earSize;
 	// in front-ish views the ear is seen edge-on: narrow it, push it outward
 	const side = proj.p([s * 100, 0, 0])[0] >= proj.p([0, 0, 0])[0] ? 1 : -1;
-	const narrow = 0.5 + 0.5 * Math.abs(face);
-	const push = (1 - Math.abs(face)) * 5 * f.earOut;
+	const narrow = 0.78 + 0.22 * Math.abs(face);
+	const push = -(1 - Math.abs(face)) * 3 + (f.earOut - 1) * 3;
 	const skin = f.skin;
 	const outline: P[] = [
-		[0, -22],
-		[10, -27],
-		[17, -12],
-		[15, 6],
-		[7, 24],
-		[0, 21],
-	].map(([x, yy]) => [x * narrow * side * k, yy * k] as P);
+		[-7, -20],
+		[4, -27],
+		[16, -24],
+		[21, -9],
+		[18, 8],
+		[9, 25],
+		[-4, 22],
+	].map(([x, yy]) => [x * narrow * side * k * 1.1, yy * k * 1.1] as P);
 	const innerC: P[] = [
-		[5, -15],
-		[11, -9],
-		[9, 6],
-		[4, 12],
-	].map(([x, yy]) => [x * narrow * side * k, yy * k] as P);
+		[4, -16],
+		[13, -12],
+		[13, 4],
+		[6, 13],
+	].map(([x, yy]) => [x * narrow * side * k * 1.1, yy * k * 1.1] as P);
 	return (
 		<g transform={`translate(${pos[0] + side * push},${pos[1]})`}>
 			<path d={smooth(outline, true)} fill={skin} />

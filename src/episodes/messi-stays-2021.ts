@@ -13,11 +13,11 @@ export const messiStays2021: Episode = {
 		...contractSigning({who: 'messi@2021', kit: 'barca2021', witness: 'laporta', year: '2021', say: 'Messi signs. Half the salary.', say2: 'He never leaves home.'}),
 		tactics({
 			say: 'Messi and Pedri. Every weekend.',
+			home: {kit: 'barca2021', formation: '433'},
+			away: {kit: 'real2022', formation: '442'},
 			players: [
-				{who: 'messi@2021', kit: {shirt: '#a50044', shirt2: '#004d98', pattern: 'stripes', shorts: '#004d98', socks: '#a50044', number: 10, numberColor: '#edbb00'}, path: [{t: 0, at: [-20, 10]}, {t: 3.4, at: [18, -4]}]},
-				{who: 'pedri', kit: 'barca2021', path: [{t: 0, at: [-30, -12]}, {t: 3.4, at: [6, -16]}]},
-				{who: 'extra4', kit: 'real2022', path: [{t: 0, at: [5, 2]}, {t: 3.4, at: [20, 0]}]},
-				{who: 'extra5', kit: 'real2022', path: [{t: 0, at: [12, -10]}, {t: 3.4, at: [26, -8]}]},
+				{who: 'messi@2021', kit: 'barca2021', number: 10, path: [{t: 0, at: [-20, 10]}, {t: 3.4, at: [18, -4]}]},
+				{who: 'pedri', kit: 'barca2021', number: 8, path: [{t: 0, at: [-30, -12]}, {t: 3.4, at: [6, -16]}]},
 			],
 			ball: [
 				{t: 0, at: [-29, 0.11, -11]},

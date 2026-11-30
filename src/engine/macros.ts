@@ -111,9 +111,9 @@ export const goalSequence = (
 				cam: {type: 'follow', side: 0.45},
 				players: [
 					{who: o.scorer, kit: o.kit, number: o.number, path: [{t: 0, at: [-5, 8]}, {t: 2.6, at: [26, 2]}], pose: 'dribble', expr: 'determined'},
-					{who: 'extra2', kit: o.keeperKit ?? 'gkGreen', path: [{t: 0, at: [48, 0]}, {t: 2.6, at: [47, 1]}], pose: 'gk'},
-					{who: 'extra4', kit: o.oppKit ?? 'chelsea2005', path: [{t: 0, at: [8, 14]}, {t: 2.6, at: [24, 8]}]},
-					{who: 'extra6', kit: o.oppKit ?? 'chelsea2005', path: [{t: 0, at: [20, -6]}, {t: 2.6, at: [30, -2]}]},
+					...lineups({kit: o.kit, formation: '433', shift: 18}, {kit: o.oppKit ?? 'chelsea2005', formation: '442', keeperKit: o.keeperKit ?? 'gkGreen', shift: -2}, [], 2.6)
+						.filter((m) => !(m.path[0].at[0] < 2 && Math.abs(m.path[0].at[1] - 8) < 16))
+						.map((m) => ({...m, pose: m.who === 'keeper' ? 'gk' : undefined})),
 				],
 				ball: [
 					{t: 0, at: [-4, 0.11, 8]},
@@ -125,7 +125,7 @@ export const goalSequence = (
 		},
 		{
 			dur: 1.6,
-			set: st,
+			set: {...st, area: 'box'},
 			actors: [{who: o.scorer, kit: o.kit, number: o.number, x: 470, scale: 1.7, acts: [{t: 0, pose: 'shoot', expr: 'shout'}]}],
 			props: [
 				{
@@ -150,13 +150,13 @@ export const goalSequence = (
 			say: L[1],
 		},
 		{
-			dur: 1.5,
-			set: {...st, hype: 0.6},
-			actors: [{who: o.keeper ?? 'keeper', kit: o.keeperKit ?? 'gkGreen', x: 560, scale: 1.6, acts: [{t: 0, pose: 'gk', expr: 'focused'}, {t: 0.2, pose: 'dive', expr: 'scared'}]}],
-			props: [{type: 'ball', size: 34, path: [{t: 0, x: -100, y: 1100}, {t: 0.5, x: 1200, y: 1050, ease: 'linear'}]}],
+			dur: 1.7,
+			set: {...st, hype: 0.6, goal: true, netHit: 0.55},
+			actors: [{who: o.keeper ?? 'keeper', kit: o.keeperKit ?? 'gkGreen', x: 500, y: 1600, scale: 0.64, acts: [{t: 0, pose: 'gk', expr: 'focused'}, {t: 0.18, pose: 'dive', expr: 'scared'}]}],
+			props: [{type: 'ball', size: 46, path: [{t: 0, x: 420, y: 1900, scale: 1.6}, {t: 0.55, x: 1000, y: 1250, ease: 'out', scale: 0.55, arc: 120}, {t: 0.9, x: 990, y: 1540, ease: 'in', scale: 0.5}]}],
 			camera: [
-				{t: 0, x: 540, y: 1300, zoom: 1.2},
-				{t: 1.5, x: 600, y: 1300, zoom: 1.35},
+				{t: 0, x: 540, y: 1380, zoom: 0.95},
+				{t: 1.7, x: 590, y: 1380, zoom: 1.06},
 			],
 			fx: [{type: 'flash', t: 0.55, dur: 0.3}],
 			shake: [{t: 0.5, amt: 0.8}],
@@ -250,15 +250,80 @@ export const question = (o: Base & {who: string; kit: K; number?: number | strin
 	...o.patch,
 });
 
-/* 9. Tactics board: top-down 3D pitch with moving players */
-export const tactics = (o: Base & {stadium?: string; players: {who: string; kit: K; path: {t: number; at: [number, number]}[]}[]; ball?: {t: number; at: [number, number, number]}[]; dur?: number}): Shot => ({
-	dur: o.dur ?? 3.4,
-	set: STUDIO,
-	arena: {stadium: o.stadium ?? 'campnou', time: 'day', crowd: 0.7, cam: {type: 'topdown', height: 82, zoomTo: 0.88}, players: o.players.map((p) => ({...p, pose: undefined})), ball: o.ball},
-	transition: 'zoom',
-	say: o.say,
-	...o.patch,
-});
+/* Formations: [x, z] for a team attacking toward +x (own goal at x = -52.5). */
+export const FORMATIONS: Record<string, [number, number][]> = {
+	'433': [[-48, 0], [-34, -24], [-36, -8], [-36, 8], [-34, 24], [-18, -14], [-20, 0], [-18, 14], [-4, -22], [-2, 0], [-4, 22]],
+	'442': [[-48, 0], [-34, -24], [-36, -8], [-36, 8], [-34, 24], [-18, -24], [-20, -8], [-20, 8], [-18, 24], [-4, -8], [-4, 8]],
+	'4231': [[-48, 0], [-34, -24], [-36, -8], [-36, 8], [-34, 24], [-24, -8], [-24, 8], [-10, -20], [-10, 0], [-10, 20], [-2, 0]],
+	'352': [[-48, 0], [-36, -14], [-38, 0], [-36, 14], [-20, -28], [-22, -10], [-24, 0], [-22, 10], [-20, 28], [-4, -8], [-4, 8]],
+};
+const EXTRAS = ['extra1', 'extra2', 'extra3', 'extra4', 'extra5', 'extra6', 'extra7', 'extra8'];
+
+type TeamSpec = {kit: K; formation?: keyof typeof FORMATIONS | string; keeperKit?: K; shift?: number};
+type Mover = {who: string; kit: K; number?: number | string; path: {t: number; at: [number, number]}[]};
+
+/** Full 11 v 11 with drifting positions; named movers replace the nearest slot of their team. */
+export const lineups = (home: TeamSpec, away: TeamSpec | undefined, movers: Mover[], dur: number): Mover[] => {
+	const out: Mover[] = [...movers];
+	const team = (T: TeamSpec, side: 1 | -1, seed: number) => {
+		const pos = (FORMATIONS[T.formation ?? '433'] ?? FORMATIONS['433']).map(([x, z]) => [(x + (T.shift ?? 0)) * side, z * side] as [number, number]);
+		const taken = new Set<number>();
+		for (const m of movers) {
+			if (m.kit !== T.kit) continue;
+			const s0 = m.path[0].at;
+			let best = -1;
+			let bd = 1e9;
+			pos.forEach((p, i) => {
+				const d = Math.hypot(p[0] - s0[0], p[1] - s0[1]);
+				if (!taken.has(i) && i > 0 && d < bd) {
+					bd = d;
+					best = i;
+				}
+			});
+			if (best >= 0) taken.add(best);
+		}
+		const used = new Set(movers.filter((m) => m.kit === T.kit).map((m) => String(m.number)));
+		let nextNo = 2;
+		pos.forEach((p, i) => {
+			if (taken.has(i)) return;
+			let no = 1;
+			if (i > 0) {
+				while (used.has(String(nextNo))) nextNo++;
+				no = nextNo++;
+			}
+			const dx = Math.sin(seed + i * 1.7) * 3 + side * 4;
+			const dz = Math.cos(seed + i * 2.3) * 2;
+			out.push({
+				who: i === 0 ? 'keeper' : EXTRAS[(i + seed) % EXTRAS.length],
+				kit: i === 0 ? (T.keeperKit ?? (side > 0 ? 'gkYellow' : 'gkGreen')) : T.kit,
+				number: no,
+				path: [
+					{t: 0, at: p},
+					{t: dur, at: [p[0] + dx, p[1] + dz]},
+				],
+			});
+		});
+	};
+	team(home, 1, 1);
+	if (away) team(away, -1, 4);
+	return out;
+};
+
+/* 9. Tactics board: top-down 3D pitch, full teams as kit tokens, named movers + ball */
+export const tactics = (
+	o: Base & {stadium?: string; home?: TeamSpec; away?: TeamSpec; players: Mover[]; ball?: {t: number; at: [number, number, number]}[]; dur?: number},
+): Shot => {
+	const d = o.dur ?? 3.4;
+	const all = o.home ? lineups(o.home, o.away, o.players, d) : o.players;
+	return {
+		dur: d,
+		set: STUDIO,
+		arena: {stadium: o.stadium ?? 'campnou', time: 'day', crowd: 0.7, cam: {type: 'topdown', height: 82, zoomTo: 0.88}, players: all, ball: o.ball},
+		transition: 'zoom',
+		say: o.say,
+		...o.patch,
+	};
+};
 
 /* 10. Versus card: two players face off */
 export const versus = (o: Base & {left: {who: string; kit: K; number?: number | string}; right: {who: string; kit: K; number?: number | string}; leftName?: string; rightName?: string; color?: string}): Shot => ({
