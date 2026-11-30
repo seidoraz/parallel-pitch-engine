@@ -152,25 +152,25 @@ const base = (m: CamMove, t: number, d: number, f?: {pos: V; heading: number}): 
 			const ahead = (dd: number, lat: number, h: number): V => [P[0] + hx * dd - hz * lat, h, P[2] + hz * dd + hx * lat];
 			switch (m.style) {
 				case 'track':
-					return {pos: ahead(-0.5 + 1.5 * k, 5.6 * sd, 1.6), target: ahead(0.8, 0, 0.95), fov: m.fov ?? 42};
+					return {pos: ahead(-0.5 + 1.5 * k, 5.6 * sd, 1.5), target: ahead(2.5, 0, 1.6), fov: m.fov ?? 42};
 				case 'frontal':
-					return {pos: ahead(6 - 1.2 * k, 1.0 * sd, 1.8), target: ahead(0, 0, 0.95), fov: m.fov ?? 42};
+					return {pos: ahead(6 - 1.2 * k, 1.0 * sd, 1.6), target: ahead(-3, 0, 1.7), fov: m.fov ?? 42};
 				case 'lowChase':
-					return {pos: ahead(-4.2, 1.0 * sd, 0.75), target: ahead(3, 0, 1.0), fov: m.fov ?? 62};
+					return {pos: ahead(-4.2, 1.0 * sd, 0.75), target: ahead(4, 0, 1.25), fov: m.fov ?? 62};
 				case 'orbit': {
 					const a = (-150 + 130 * ease(k)) * D * sd;
 					const c = Math.cos(a);
 					const sn = Math.sin(a);
-					return {pos: [P[0] + (hx * c - hz * sn) * 5.4, 2.0, P[2] + (hz * c + hx * sn) * 5.4], target: ahead(0.5, 0, 0.95), fov: m.fov ?? 44, yawSpeed: 130 * sd};
+					return {pos: [P[0] + (hx * c - hz * sn) * 5.4, 1.9, P[2] + (hz * c + hx * sn) * 5.4], target: ahead(0.6, 0, 1.6), fov: m.fov ?? 44, yawSpeed: 130 * sd};
 				}
 				case 'high':
-					return {pos: ahead(-10, 4 * sd, 8), target: ahead(3, 0, 0.5), fov: m.fov ?? 46};
+					return {pos: ahead(-6.5, 2.5 * sd, 5.2), target: ahead(4, 0, 0.6), fov: m.fov ?? 44};
 				case 'goalCam': {
 					const gx = Math.sign(hx || 1) * 61;
-					return {pos: [gx, 4.2, -P[2] * 0.15 + 2], target: [P[0], -1.5, P[2]], fov: m.fov ?? 34};
+					return {pos: [gx, 5.5, -P[2] * 0.15 + 2], target: [P[0], -4, P[2]], fov: m.fov ?? 34};
 				}
 				default: {
-					return {pos: ahead(-5.2, -2.4 * sd, 2.1), target: ahead(1.5, 0, 0.9), fov: m.fov ?? 42};
+					return {pos: ahead(-5.2, -2.4 * sd, 1.9), target: ahead(4, 0, 1.55), fov: m.fov ?? 42};
 				}
 			}
 		}

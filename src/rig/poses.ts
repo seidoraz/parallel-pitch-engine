@@ -58,7 +58,7 @@ export const POSES3 = {
 	slump: p({l: {raise: 4, bend: 4}, r: {raise: 4, bend: 4}, spinePitch: 14, headPitch: -22, bob: 8}),
 	kick: p({yaw: 60, rl: {swing: 70, knee: 20, ankle: -25, spread: 6}, ll: {swing: -12, knee: 12}, lean: -10, l: {raise: 55, swing: -20, bend: 30, inward: 0}, r: {raise: 40, swing: 30, bend: 25, inward: 0}, spineYaw: -12, lh: 'open', rh: 'open'}),
 	gk: p({l: {raise: 48, swing: 30, bend: 40, inward: 0}, r: {raise: 48, swing: 30, bend: 40, inward: 0}, lh: 'spread', rh: 'spread', ll: {spread: 18, knee: 30, swing: 14}, rl: {spread: 18, knee: 30, swing: 14}, lean: 14, bob: 0}),
-	lift: p({l: {raise: 168, swing: 6, bend: 34, inward: 1}, r: {raise: 168, swing: 6, bend: 34, inward: 1}, lh: 'grip', rh: 'grip', headPitch: 16, ll: {spread: 8}, rl: {spread: 8}}),
+	lift: p({l: {raise: 172, swing: 4, bend: 12, inward: 0.6}, r: {raise: 172, swing: 4, bend: 12, inward: 0.6}, lh: 'grip', rh: 'grip', headPitch: 16, ll: {spread: 8}, rl: {spread: 8}}),
 	presenting: p({r: {swing: 45, raise: 30, bend: 50, inward: 0}, rh: 'open', l: {raise: 10, bend: 20}}),
 	thumbsUp: p({r: {swing: 35, raise: 10, bend: 100, inward: 0.1}, rh: 'thumbsUp', headRoll: 5}),
 	kneel: p({ll: {swing: 90, knee: 90, spread: 5}, rl: {swing: -5, knee: 115, spread: 5, ankle: 20}, l: {raise: 140, bend: 20, inward: 0}, r: {raise: 140, bend: 20, inward: 0}, lh: 'fist', rh: 'fist', headPitch: 30, lean: -8}),

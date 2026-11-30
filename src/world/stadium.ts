@@ -117,7 +117,17 @@ export const buildStadium = (p: StadiumPreset, o: BuildOpts): Poly[] => {
 		const g: V[] = [[gx, 0, -3.66], [gx, 2.44, -3.66], [gx, 2.44, 3.66], [gx, 0, 3.66]];
 		out.push({kind: 'line', pts: g, color: '#ffffff', layer: 5, w: 0.16});
 		out.push({kind: 'fill', pts: [[gx, 2.44, -3.66], [gx + s * 2, 1.6, -3.66], [gx + s * 2, 1.6, 3.66], [gx, 2.44, 3.66]], color: '#e9eef2', layer: 5, ink: false, alpha: 0.35});
-		out.push({kind: 'fill', pts: [[gx + s * 2, 0, -3.66], [gx + s * 2, 1.6, -3.66], [gx + s * 2, 1.6, 3.66], [gx + s * 2, 0, 3.66]], color: '#cfd6dc', layer: 5, ink: false, alpha: 0.3});
+		out.push({kind: 'fill', pts: [[gx + s * 2, 0, -3.66], [gx + s * 2, 1.6, -3.66], [gx + s * 2, 1.6, 3.66], [gx + s * 2, 0, 3.66]], color: '#cfd6dc', layer: 5, ink: false, alpha: 0.12});
+		// net mesh
+		for (let k = 0; k <= 10; k++) {
+			const z = -3.66 + (7.32 * k) / 10;
+			out.push({kind: 'line', pts: [[gx, 2.44, z], [gx + s * 2, 1.6, z], [gx + s * 2, 0, z]], color: '#e9eef2', layer: 5, w: 0.03});
+		}
+		for (let k = 1; k <= 4; k++) {
+			const hgt = (1.6 * k) / 5;
+			out.push({kind: 'line', pts: [[gx + s * 2, hgt, -3.66], [gx + s * 2, hgt, 3.66]], color: '#e9eef2', layer: 5, w: 0.03});
+		}
+		for (const z of [-3.66, 3.66]) out.push({kind: 'line', pts: [[gx, 0, z], [gx, 2.44, z], [gx + s * 2, 1.6, z], [gx + s * 2, 0, z], [gx, 0, z]], color: '#e9eef2', layer: 5, w: 0.035});
 	}
 	// LED boards
 	for (const [x0, z0, x1, z1] of [
@@ -299,14 +309,13 @@ export const buildStadium = (p: StadiumPreset, o: BuildOpts): Poly[] => {
 		const tp = c.map((v) => vadd(v, [0, h, 0]) as V);
 		for (let s = 0; s < 4; s++) out.push({kind: 'fill', pts: [c[s], c[(s + 1) % 4], tp[(s + 1) % 4], tp[s]], color: col, layer: 10});
 		out.push({kind: 'fill', pts: tp, color: shadeHex(col, 0.15), layer: 10});
-		if (o.night)
-			for (let s = 0; s < 4; s++)
+		for (let s = 0; s < 4; s++)
 				for (let fl = 1; fl < h / 3.5; fl++)
-					if (rnd(`w${key}${s}${fl}`) < 0.45) {
+					if (o.night ? rnd(`w${key}${s}${fl}`) < 0.45 : true) {
 						const a = c[s];
 						const b = c[(s + 1) % 4];
 						const m = vadd(vmul(a, 0.5), vmul(b, 0.5));
-						out.push({kind: 'line', pts: [vadd(vmul(a, 0.8), vmul(m, 0.2)).map((v, ii) => (ii === 1 ? fl * 3.5 : v)) as V, vadd(vmul(b, 0.8), vmul(m, 0.2)).map((v, ii) => (ii === 1 ? fl * 3.5 : v)) as V], color: '#ffd98a', layer: 11, w: 0.8});
+						out.push({kind: 'line', pts: [vadd(vmul(a, 0.8), vmul(m, 0.2)).map((v, ii) => (ii === 1 ? fl * 3.5 : v)) as V, vadd(vmul(b, 0.8), vmul(m, 0.2)).map((v, ii) => (ii === 1 ? fl * 3.5 : v)) as V], color: o.night ? '#ffd98a' : shadeHex(col, -0.28), layer: 11, w: o.night ? 0.8 : 0.9});
 					}
 	};
 	for (let k = 0; k < 26; k++) {
@@ -332,7 +341,11 @@ export const buildStadium = (p: StadiumPreset, o: BuildOpts): Poly[] => {
 	for (let k = 0; k < nT; k++) {
 		const ang = rnd(`ta${k}`) * Math.PI * 2;
 		const dist = clear + 6 + rnd(`td${k}`) * 70;
-		out.push({kind: 'blob', c: [Math.cos(ang) * dist, 3.2, Math.sin(ang) * dist], r: 3 + rnd(`tr${k}`) * 2, color: ['#3f7a3a', '#4f8a3f', '#2f6a35'][k % 3], layer: 10});
+		const tx = Math.cos(ang) * dist;
+		const tz = Math.sin(ang) * dist;
+		const tr = 3 + rnd(`tr${k}`) * 2;
+		for (let q = 0; q < 3; q++)
+			out.push({kind: 'blob', c: [tx + (q - 1) * tr * 0.9, 3 + (q % 2) * 1.6, tz + ((q * 7) % 3 - 1) * tr * 0.6], r: tr * (q === 1 ? 1.1 : 0.85), color: ['#3f7a3a', '#4f8a3f', '#2f6a35'][(k + q) % 3], layer: 10});
 	}
 	return out;
 };

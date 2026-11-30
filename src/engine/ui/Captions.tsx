@@ -2,7 +2,7 @@ import React from 'react';
 import {STYLE} from '../style';
 import {clamp, ease} from '../util';
 
-export type Word = {w: string; s: number; e: number};
+export type Word = {w: string; s: number; e: number; /** hard end (shot cut) */ until?: number};
 
 /** Spread a sentence over [start, end] seconds, weighting by word length. */
 export const timeWords = (text: string, start: number, end: number): Word[] => {
@@ -44,7 +44,8 @@ export const Captions: React.FC<{chunks: Word[][]; t: number; W: number; H: numb
 }) => {
 	const idx = chunks.findIndex((c, i) => {
 		const next = chunks[i + 1];
-		const end = next ? Math.min(next[0].s, c[c.length - 1].e + 0.35) : c[c.length - 1].e + 0.35;
+		const last = c[c.length - 1];
+		const end = Math.min(next ? next[0].s : 1e9, last.e + 0.35, last.until ?? 1e9);
 		return t >= c[0].s && t < end;
 	});
 	if (idx < 0) return null;

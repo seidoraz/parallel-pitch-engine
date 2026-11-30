@@ -14,10 +14,10 @@ const add = (c: Character) => (M[c.key] = c);
 
 add(
 	variant(C.messi, 'messi@2009', {
-		face: {jawW: 0.9, chinW: 0.95, cheekW: 0.98, bags: 0.1, nasolabial: 0.1, eyeW: 17.5, eyeH: 12},
+		face: {jawW: 0.96, chinW: 1.0, cheekW: 0.96, faceLen: 1.03, bags: 0.15, nasolabial: 0.2, eyeW: 17, eyeH: 11.5},
 		hair: {color: HAIR2.mid, length: 80, sides: 10, back: 12, front: 10, top: 12, fade: false, texture: 'wavy', hairline: -72, locks: [{th: -0.3, len: 26, dir: 0.4, w: 18}, {th: 0, len: 28, dir: 0.15, w: 18}, {th: 0.3, len: 24, dir: -0.2, w: 17}]},
-		beard: {style: 'none'},
-		body: {build: 0.9, tattoo: undefined},
+		beard: {style: 'stubble', color: '#5a3a22', thick: 1, top: 18, moustache: 0.3},
+		body: {build: 0.92, tattoo: undefined},
 	}),
 );
 add(variant(C.messi, 'messi@2021', {beard: {thick: 5, color: '#5e3c24'}, hair: {color: '#5a3a22'}}));

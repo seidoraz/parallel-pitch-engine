@@ -320,7 +320,7 @@ export const HairFront: React.FC<{g: HairGeo | null; h: HairDNA; f: FaceDNA; pro
 	}
 	const curls: {p: P; r: number; a: number}[] = [];
 	if (h.texture === 'curly' || h.texture === 'tight') {
-		for (let i = 0; i < 34; i++) {
+		for (let i = 0; i < 16; i++) {
 			const th = (random(`c${i}`) - 0.5) * 2 * 2.2;
 			const y = -125 + random(`cy${i}`) * (hairY(h, th) + 125);
 			if (proj.facing(th, y) < 0.05) continue;
@@ -367,9 +367,9 @@ export const HairFront: React.FC<{g: HairGeo | null; h: HairDNA; f: FaceDNA; pro
 							pts={resample(g.hullPts, 16)
 								.filter((p) => p[1] < crown[1] + 40)
 								.map((p) => lerp2(p, crown, 0.32))}
-							o={{w: 9, taper: 0.9}}
-							color={lighten(hc, 0.4)}
-							alpha={0.45}
+							o={{w: 6, taper: 0.95}}
+							color={lighten(hc, 0.3)}
+							alpha={0.18}
 						/>
 					)}
 					{strands.map((s, i) =>
@@ -389,7 +389,7 @@ export const HairFront: React.FC<{g: HairGeo | null; h: HairDNA; f: FaceDNA; pro
 							transform={`translate(${c.p[0]},${c.p[1]}) rotate(${c.a})`}
 							fill={i % 3 ? darken(hc, 0.35) : lighten(hc, 0.25)}
 							stroke="none"
-							opacity={0.55}
+							opacity={0.3}
 						/>
 					))}
 					{h.fade &&

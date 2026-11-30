@@ -39,8 +39,8 @@ export const pressConference = (o: Base & {who: string; kit?: K; expr?: ExprName
 	set: {type: 'press', color: o.color ?? '#14264f', logo: o.logo ?? 'PPTV'},
 	actors: [{who: o.who, kit: o.kit ?? 'auto', x: 540, hold: o.hold, acts: [{t: 0, pose: 'talk', expr: o.expr ?? 'smug'}, {t: 1.6, pose: 'presenting', expr: o.expr ?? 'happy'}]}],
 	camera: [
-		{t: 0, frame: 'ms', on: o.who},
-		{t: o.dur ?? 3.4, frame: 'mcu', on: o.who},
+		{t: 0, frame: 'mcu', on: o.who},
+		{t: o.dur ?? 3.4, frame: 'cu', on: o.who},
 	],
 	say: o.say,
 	speaker: o.who,
@@ -176,8 +176,8 @@ export const goalSequence = (
 			set: {type: 'bokeh', time: o.time === 'day' ? 'day' : 'night', crowd: o.crowdColors},
 			actors: [{who: o.scorer, kit: o.kit, number: o.number, x: 540, acts: [{t: 0, pose: o.celebrate ?? 'kneeSlide', expr: 'joy', look: [0, -0.4]}, {t: 1.5, expr: 'laugh'}]}],
 			camera: [
-				{t: 0, frame: 'full', on: o.scorer, zoom: 0.82},
-				{t: 2.8, frame: 'full', on: o.scorer, zoom: 1.12},
+				{t: 0, x: 540, y: 1180, zoom: 1.0},
+				{t: 2.8, x: 540, y: 1230, zoom: 1.22},
 			],
 			fx: [{type: 'confetti', t: 0, colors: o.crowdColors}, 'rays'],
 			ui: [{type: 'title', text: 'GOAL!', t: 0.1, dur: 1.4, y: 210}],

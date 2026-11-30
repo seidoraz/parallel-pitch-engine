@@ -164,8 +164,8 @@ const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number; floor:
 	};
 	return (
 		<g transform={`translate(${pos.x},${pos.y}) scale(${pos.scale * RIG_SCALE})`}>
-			{trail && ghost(0.09, 0.12)}
-			{trail && ghost(0.045, 0.22)}
+			{trail && ghost(0.07, 0.07)}
+			{trail && ghost(0.035, 0.13)}
 			<Body
 				ch={ch}
 				kit={kit}
@@ -177,7 +177,7 @@ const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number; floor:
 				t={t}
 				light={light}
 				hold={a.hold && !(a.hold === 'trophy' && cur.pose === 'lift') ? <g transform="scale(0.8) translate(0,30)"><PropShape kind={a.hold} /></g> : undefined}
-				holdBoth={a.hold === 'trophy' && cur.pose === 'lift' ? <g transform="scale(1.55) translate(0,40)"><PropShape kind="trophy" /></g> : undefined}
+				holdBoth={a.hold === 'trophy' && cur.pose === 'lift' ? <g transform="scale(1.35) translate(0,20)"><PropShape kind="trophy" /></g> : undefined}
 			/>
 		</g>
 	);
@@ -187,7 +187,7 @@ const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number; floor:
 /* shot                                                                 */
 /* ------------------------------------------------------------------ */
 
-export const ShotView: React.FC<{shot: Shot; words: Word[]}> = ({shot, words}) => {
+export const ShotView: React.FC<{shot: Shot; words: Word[]; first?: boolean}> = ({shot, words, first}) => {
 	const frame = useCurrentFrame();
 	const {width: W, height: H, fps} = useVideoConfig();
 	const t = (frame / fps) * (shot.speed ?? 1);
@@ -202,11 +202,12 @@ export const ShotView: React.FC<{shot: Shot; words: Word[]}> = ({shot, words}) =
 	const setProps = {W, H, t, frame, opts: shot.set};
 
 	// transition in
-	const tr = shot.transition ?? 'cut';
+	const tr = first && (shot.transition === 'fade' || shot.transition === 'whip' || shot.transition === 'zoom') ? 'cut' : (shot.transition ?? 'cut');
 	const k = clamp(frame / (fps * 0.3));
 	let wrapStyle: React.CSSProperties = {};
-	if (tr === 'whip') wrapStyle = {transform: `translateX(${(1 - ease('out', k)) * W * 0.6}px)`, filter: k < 1 ? `blur(${(1 - k) * 30}px)` : undefined};
-	if (tr === 'zoom') wrapStyle = {transform: `scale(${1 + (1 - ease('out', k)) * 0.35})`, filter: k < 1 ? `blur(${(1 - k) * 14}px)` : undefined};
+	// whip: overscaled so the frame edge never shows; zoom: light blur only
+	if (tr === 'whip') wrapStyle = {transform: `scale(${1 + (1 - k) * 0.35}) translateX(${(1 - ease('out', k)) * W * 0.12}px)`, filter: k < 1 ? `blur(${(1 - k) * 18}px)` : undefined};
+	if (tr === 'zoom') wrapStyle = {transform: `scale(${1 + (1 - ease('out', k)) * 0.25})`, filter: k < 0.8 ? `blur(${(1 - k) * 6}px)` : undefined};
 	if (tr === 'glitch' && frame < 6) wrapStyle = {transform: `translate(${(frame % 2 ? -1 : 1) * 30}px, ${(frame % 3) * 8}px)`, filter: 'hue-rotate(90deg) saturate(3)'};
 
 	return (
@@ -311,7 +312,7 @@ export const EpisodeView: React.FC<{ep: Episode}> = ({ep}) => {
 		let start = 0;
 		ep.shots.forEach((s, i) => {
 			const d = shotFrames(s, fps) / fps;
-			for (const c of chunkWords(perShot[i], 3)) out.push(c.map((w) => ({...w, s: w.s + start, e: w.e + start})));
+			for (const c of chunkWords(perShot[i], 3)) out.push(c.map((w) => ({...w, s: w.s + start, e: w.e + start, until: start + d - 0.03})));
 			start += d;
 		});
 		return out;
@@ -323,7 +324,7 @@ export const EpisodeView: React.FC<{ep: Episode}> = ({ep}) => {
 				const d = shotFrames(s, fps);
 				const el = (
 					<Sequence key={i} from={from} durationInFrames={d}>
-						<ShotView shot={s} words={perShot[i]} />
+						<ShotView shot={s} words={perShot[i]} first={i === 0} />
 					</Sequence>
 				);
 				from += d;

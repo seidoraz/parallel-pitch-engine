@@ -42,7 +42,7 @@ export const ronaldoBarca2003: Episode = {
 			who: 'ronaldo@2009',
 			kit: 'barca2009',
 			number: 7,
-			mates: [{who: 'messi@2009', number: 10}, {who: 'ronaldinho', number: 10}],
+			mates: [{who: 'messi@2009', number: 19}, {who: 'ronaldinho', number: 10}],
 			score: {home: 'BAR', away: 'MUN', hs: 2, as: 0, minute: "FT", homeColor: '#a50044', awayColor: '#d8121b'},
 			crowdColors: BARCA,
 			board: 'ROME 2009  •  ',

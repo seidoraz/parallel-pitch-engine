@@ -154,19 +154,17 @@ const UnionCel: React.FC<{ds: string[]; color: string; light: Light; children?: 
 						<path key={i} d={d} fill="#fff" />
 					))}
 					{ds.map((d, i) => (
-						<path key={`b${i}`} d={d} fill="#000" transform={`translate(${ld[0] * 3.5},${ld[1] * 3.5})`} />
+						<path key={`b${i}`} d={d} fill="#000" transform={`translate(${ld[0] * 2.2},${ld[1] * 2.2})`} />
 					))}
 				</mask>
 			</defs>
 			{ds.map((d, i) => (
 				<path key={i} d={d} fill="none" stroke={INK} strokeWidth={w} strokeLinejoin="round" transform={`translate(${sd[0] * 1.3},${sd[1] * 1.3})`} />
 			))}
-			{ds.map((d, i) => (
-				<path key={`f${i}`} d={d} fill={color} stroke={color} strokeWidth={0.8} />
-			))}
+			<path d={all} fill={color} stroke={color} strokeWidth={1.2} />
 			{children && <g clipPath={`url(#u${id})`}>{children}</g>}
 			<path d={all} fill={shadowTone(color, light.shadow, 0.55)} mask={`url(#m${id})`} opacity={0.62} />
-			<path d={all} fill={light.rim} mask={`url(#r${id})`} opacity={light.rimAlpha * 0.8} />
+			<path d={all} fill={light.rim} mask={`url(#r${id})`} opacity={light.rimAlpha * 0.55} />
 		</g>
 	);
 };
@@ -418,10 +416,10 @@ export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, 
 					</Limb>
 					{longSleeve ? (
 						<>
-							<Limb pts={limb3(S0, E, lerp2(E, W, 0.88), 33 * A, 26 * A, 20 * A, 3, 2)} color={sleeveColor} light={light} inkMask={`url(#tm${uidT})`} />
+							<Limb pts={limb3(lerp2(S, E, -0.08), E, lerp2(E, W, 0.88), 30 * A, 25 * A, 20 * A, 3, 2)} color={sleeveColor} light={light} inkMask={`url(#tm${uidT})`} />
 						</>
 					) : (
-						<Limb pts={capsule(lerp2(S0, P2(sk.neckBase), 0.25), lerp2(S, E, 0.62), 34 * A, 27 * A, 2, 0.4)} color={sleeveColor} light={light} inkMask={`url(#tm${uidT})`} />
+						<Limb pts={capsule(lerp2(S, E, -0.08), lerp2(S, E, 0.58), 30 * A, 26 * A, 2, 0.4)} color={sleeveColor} light={light} inkMask={`url(#tm${uidT})`} />
 					)}
 					{handEl}
 					{s === 'r' && hold && <g transform={`translate(${W[0]},${W[1]})`}>{hold}</g>}
