@@ -6,6 +6,12 @@ export type Section = {y: number; a: number; b: number; bb: number; c: number};
 const L = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** Horizontal cross-sections of the skull, top to bottom. */
+/** Section from absolute front/back z extents (back < front). Front-only offset `c0` keeps the old centre bias. */
+const fb = (y: number, a: number, front: number, back: number, c0: number): Section => {
+	const c = Math.max(c0, (front + back) / 2 - 20);
+	return {y, a, b: front - c, bb: Math.max(2, c - back), c};
+};
+
 export const skullSections = (f: FaceDNA, e?: Expr): Section[] => {
 	const cw = f.craniumW;
 	const fl = f.faceLen;
@@ -27,12 +33,14 @@ export const skullSections = (f: FaceDNA, e?: Expr): Section[] => {
 		{y: -14, a: 80 * L(cw, chk, 0.4), b: 87, bb: 90, c: -7}, // eye sockets
 		{y: 8, a: 78 * chk, b: 89, bb: 80, c: -5},
 		{y: 26 * fl, a: 75 * chk, b: 88, bb: 52, c: -4},
-		{y: (my - 6) * fl + drop * 0.1, a: 70 * L(chk, jaw, 0.6), b: 86 + lp, bb: 20, c: -2}, // upper lip
-		{y: (my + 6) * fl + drop * 0.5, a: 64 * L(chk, jaw, 0.8), b: 82 + ll - drop * 0.08, bb: 15, c: -1}, // lower lip
-		{y: (my + 16) * fl + drop * 0.7, a: 58 * jaw, b: 74, bb: 13, c: 0}, // fold under lip
-		{y: (my + 30) * fl + f.chinLen * 0.6 + drop * 0.9, a: 44 * L(jaw, chin, 0.5), b: 72 + cf * 10, bb: 10, c: 1}, // chin bump
-		{y: 92 * fl + f.chinLen + drop, a: 26 * chin, b: 60 + cf * 12, bb: 6, c: 2},
-		{y: 99 * fl + f.chinLen + drop, a: 11 * chin, b: 50 + cf * 12, bb: 4, c: 2},
+		// lower face: keep the front profile, but walk the BACK edge forward so the jaw line runs diagonally
+		// from under the ear to the chin (no vertical "box" jaw + flat underside in profile views).
+		fb((my - 6) * fl + drop * 0.1, 70 * L(chk, jaw, 0.6), 84 + lp, -30, -2), // upper lip
+		fb((my + 6) * fl + drop * 0.5, 64 * L(chk, jaw, 0.8), 81 + ll - drop * 0.08, -20, -1), // lower lip
+		fb((my + 16) * fl + drop * 0.7, 58 * jaw, 74, -8, 0), // fold under lip
+		fb((my + 30) * fl + f.chinLen * 0.6 + drop * 0.9, 44 * L(jaw, chin, 0.5), 73 + cf * 10, 10, 1), // chin bump
+		fb(92 * fl + f.chinLen + drop, 26 * chin, 62 + cf * 12, 26, 2),
+		fb(99 * fl + f.chinLen + drop, 11 * chin, 52 + cf * 12, 36, 2),
 	];
 };
 

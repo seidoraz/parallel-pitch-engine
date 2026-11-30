@@ -1,6 +1,6 @@
 import React from 'react';
 import {smooth, type P} from '../geom';
-import {Ink, darken, lightDir2, shadowTone, useUid} from '../ink';
+import {Ink, darken, lightDir2, shadowTone, tint, useUid} from '../ink';
 import type {Character, Expr, HeadPose, Light} from '../types';
 import {Brow, Ear, Eye, Mouth, Nose, SurfLine, faceLines} from './Face';
 import {HeadProj, refineSections, silhouette, skullBands, skullSections} from './geo';
@@ -56,8 +56,9 @@ export const Head: React.FC<HeadProps> = ({ch: ch0, pose, e, look, talk, blink, 
 					<path d={skullD} fill="#000" transform={`translate(${ld[0] * 3},${ld[1] * 3})`} />
 				</mask>
 				<radialGradient id={`so${uid}`}>
-					<stop offset="0" stopColor={shadowTone(skin, light.shadow, 0.8)} stopOpacity="0.45" />
-					<stop offset="1" stopColor={shadowTone(skin, light.shadow, 0.8)} stopOpacity="0" />
+					{/* warm, skin-based socket shading (scene shadow colour made pale faces look bruised) */}
+					<stop offset="0" stopColor={tint(skin, '#6b3324', 0.5)} stopOpacity="0.28" />
+					<stop offset="1" stopColor={tint(skin, '#6b3324', 0.5)} stopOpacity="0" />
 				</radialGradient>
 				<radialGradient id={`bl${uid}`}>
 					<stop offset="0" stopColor="#ff5a5a" stopOpacity="0.55" />

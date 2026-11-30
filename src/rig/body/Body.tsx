@@ -361,7 +361,8 @@ export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, 
 	})();
 	parts.push({
 		key: 'neck',
-		z: torsoZ + 0.2,
+		// behind the shirt: the collar/torso top covers the neck base, so the neck goes INTO the shirt instead of sitting on top of it
+		z: torsoZ - 0.05,
 		el: (
 			<UnionCel ds={[neckD]} color={skin} light={light} w={10}>
 				<path d={neckD} fill={shadowTone(skin, light.shadow, 0.7)} opacity={0.55} transform={`translate(0,${-d.neck * 0.55})`} />
