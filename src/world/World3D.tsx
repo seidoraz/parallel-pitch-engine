@@ -26,7 +26,7 @@ export type ArenaPlayer = {
 };
 
 const SKY: Record<TimeOfDay3, {top: string; mid: string; hor: string; fog: string; sun: V; night: boolean; light: Light}> = {
-	day: {top: '#4f93d8', mid: '#8cc0ec', hor: '#dcebf5', fog: '#cfdfeb', sun: vnorm([-0.45, 0.8, 0.35]), night: false, light: {dir: [-0.55, -0.6, 0.6], rim: '#fff6dc', rimAlpha: 0.5, shadow: '#2a1530', shadowAlpha: 0.25}},
+	day: {top: '#4f93d8', mid: '#8cc0ec', hor: '#dcebf5', fog: '#cfdfeb', sun: vnorm([0.55, 0.62, -0.55]), night: false, light: {dir: [-0.55, -0.6, 0.6], rim: '#fff6dc', rimAlpha: 0.5, shadow: '#2a1530', shadowAlpha: 0.25}},
 	dusk: {top: '#2a1b4d', mid: '#b4506a', hor: '#f6b26b', fog: '#e8a27c', sun: vnorm([0.7, 0.25, -0.4]), night: false, light: {dir: [0.6, -0.4, 0.5], rim: '#ffb46b', rimAlpha: 0.85, shadow: '#3a1530', shadowAlpha: 0.3}},
 	night: {top: '#050821', mid: '#121b45', hor: '#2a3570', fog: '#1b2550', sun: vnorm([-0.2, 0.9, 0.3]), night: true, light: {dir: [-0.5, -0.65, 0.6], rim: '#cfe6ff', rimAlpha: 0.8, shadow: '#1a1530', shadowAlpha: 0.32}},
 };
@@ -47,7 +47,7 @@ const getPolys = (stadium: string, time: TimeOfDay3, crowd: number, colors: stri
 	if (!p) {
 		const pre = STADIUMS[stadium];
 		if (!pre) throw new Error(`Unknown stadium "${stadium}". Known: ${Object.keys(STADIUMS).join(', ')}`);
-		p = buildStadium(pre, {crowd, crowdColors: colors, night: time === 'night'});
+		p = buildStadium(pre, {crowd, crowdColors: colors, night: time === 'night', sun: SKY[time].sun});
 		cache.set(key, p);
 	}
 	return p;
@@ -104,7 +104,13 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 			items.push({
 				z: pr.z,
 				layer: p.layer,
-				el: <path key={i} d={d} fill={c} stroke={p.ink === false || p.flat ? c : shade(c, -0.35)} strokeWidth={p.flat ? 0.6 : p.ink === false ? 0.5 : 0.9} strokeLinejoin="round" />,
+				el: p.beam ? (
+					<path key={i} d={d} fill="url(#w3beam)" style={{mixBlendMode: 'screen'}} />
+				) : p.alpha !== undefined ? (
+					<path key={i} d={d} fill={p.color} opacity={p.alpha} />
+				) : (
+					<path key={i} d={d} fill={c} stroke={p.ink === false || p.flat ? c : shade(c, -0.35)} strokeWidth={p.flat ? 0.6 : p.ink === false ? 0.5 : 0.9} strokeLinejoin="round" />
+				),
 			});
 		} else if (p.kind === 'line') {
 			const pts = p.pts.map((v) => P.p(v));
@@ -134,8 +140,8 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 				layer: 99,
 				el: (
 					<g key={i}>
-						<circle cx={q[0]} cy={q[1]} r={r * 4} fill="url(#w3glow)" />
-						<circle cx={q[0]} cy={q[1]} r={Math.max(1, r * 0.5)} fill="#fffdf2" />
+						<circle cx={q[0]} cy={q[1]} r={r * 2.2} fill="url(#w3glow)" />
+						<circle cx={q[0]} cy={q[1]} r={Math.max(1, r * 0.3)} fill="#fffdf2" />
 					</g>
 				),
 			});
@@ -209,6 +215,29 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 		}
 	}
 
+	/* volumetric-looking clouds in the world: the drone flies past / through them */
+	if (!S.night)
+		for (let i = 0; i < 26; i++) {
+			const a = random(`cw${stadium}${i}`) * Math.PI * 2;
+			const d = 120 + random(`cwd${i}`) * 380;
+			const c: V = [Math.cos(a) * d, 95 + random(`cwh${i}`) * 140, Math.sin(a) * d];
+			const q = P.p(c);
+			if (!q || q[2] < 8) continue;
+			const r = (30 + random(`cwr${i}`) * 40) * P.ppm(q[2]);
+			if (q[0] < -r || q[0] > W + r || q[1] < -r || q[1] > H + r) continue;
+			const near = Math.min(1, Math.max(0, (q[2] - 8) / 60));
+			items.push({
+				z: q[2],
+				layer: 40,
+				el: (
+					<g key={`cl${i}`} opacity={0.8 * near}>
+						<ellipse cx={q[0]} cy={q[1]} rx={r * 1.6} ry={r * 0.55} fill="url(#w3cloud)" />
+						<ellipse cx={q[0] - r * 0.5} cy={q[1] - r * 0.2} rx={r * 0.9} ry={r * 0.45} fill="url(#w3cloud)" />
+					</g>
+				),
+			});
+		}
+
 	// flat ground layers first in fixed order, then everything else back-to-front
 	const flat = items.filter((x) => x.layer < 10).sort((a, b) => a.layer - b.layer || b.z - a.z);
 	const solid = items.filter((x) => x.layer >= 10 && x.layer < 99).sort((a, b) => b.z - a.z);
@@ -224,6 +253,28 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 					<stop offset="0.55" stopColor={S.mid} />
 					<stop offset="1" stopColor={S.hor} />
 				</linearGradient>
+				<linearGradient id="w3beam" x1="0" y1="0" x2="0" y2="1">
+					<stop offset="0" stopColor="#fff8dc" stopOpacity="0.32" />
+					<stop offset="1" stopColor="#fff8dc" stopOpacity="0.02" />
+				</linearGradient>
+				<radialGradient id="w3dome">
+					<stop offset="0" stopColor="#ffe9b0" stopOpacity="0.45" />
+					<stop offset="1" stopColor="#ffe9b0" stopOpacity="0" />
+				</radialGradient>
+				<radialGradient id="w3sun">
+					<stop offset="0" stopColor="#fffbe8" stopOpacity="1" />
+					<stop offset="0.12" stopColor="#fff3c4" stopOpacity="0.9" />
+					<stop offset="1" stopColor="#fff3c4" stopOpacity="0" />
+				</radialGradient>
+				<linearGradient id="w3haze" x1="0" y1="0" x2="0" y2="1">
+					<stop offset="0" stopColor={S.fog} stopOpacity="0" />
+					<stop offset="1" stopColor={S.fog} stopOpacity="0.55" />
+				</linearGradient>
+				<radialGradient id="w3cloud">
+					<stop offset="0" stopColor={time === 'dusk' ? '#ffd8c2' : '#ffffff'} stopOpacity="0.95" />
+					<stop offset="0.6" stopColor={time === 'dusk' ? '#f2b8a0' : '#f2f7fb'} stopOpacity="0.6" />
+					<stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+				</radialGradient>
 				<radialGradient id="w3glow">
 					<stop offset="0" stopColor="#fffbe6" stopOpacity="0.9" />
 					<stop offset="0.3" stopColor="#fff3c4" stopOpacity="0.35" />
@@ -245,9 +296,46 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 						</g>
 					);
 				})}
+			{(() => {
+				const sp = P.p([cam.pos[0] + S.sun[0] * 3000, cam.pos[1] + S.sun[1] * 3000, cam.pos[2] + S.sun[2] * 3000]);
+				return !S.night && sp ? <circle cx={sp[0]} cy={sp[1]} r={W * 0.45} fill="url(#w3sun)" opacity={time === 'dusk' ? 0.95 : 0.6} /> : null;
+			})()}
+			{(() => {
+				const hz = P.p([cam.pos[0] + P.f[0] * 2000, 0, cam.pos[2] + P.f[2] * 2000]);
+				return hz ? <rect x={0} y={hz[1] - H * 0.12} width={W} height={H * 0.14} fill="url(#w3haze)" /> : null;
+			})()}
 			{flat.map((x) => x.el)}
 			{solid.map((x) => x.el)}
+			{S.night &&
+				(() => {
+					const c = P.p([0, 45, 0]);
+					return c ? <ellipse cx={c[0]} cy={c[1]} rx={P.ppm(c[2]) * 140} ry={P.ppm(c[2]) * 80} fill="url(#w3dome)" style={{mixBlendMode: 'screen'}} /> : null;
+				})()}
 			<g style={{mixBlendMode: 'screen'}}>{glows.map((x) => x.el)}</g>
+			{!S.night &&
+				(() => {
+					// a small flock crossing the frame
+					const n = 7;
+					const ph = (t * 0.09 + random(`fl${stadium}`)) % 1.4;
+					return Array.from({length: n}, (_, i) => {
+						const x = (ph - 0.2) * W * 1.1 + (i % 3) * 28 - i * 14;
+						const y = H * 0.18 + i * 13 + Math.sin(t * 3 + i) * 6;
+						const w = 11 + (i % 3) * 3;
+						const flap = Math.sin(t * 14 + i) * 4;
+						return <path key={`b${i}`} d={`M ${x - w},${y - flap} Q ${x - w / 2},${y - 5} ${x},${y} Q ${x + w / 2},${y - 5} ${x + w},${y - flap}`} fill="none" stroke="#2a2f3a" strokeWidth={2.2} strokeLinecap="round" opacity={0.75} />;
+					});
+				})()}
+			{(() => {
+				// lens flare when the sun is in frame
+				if (S.night) return null;
+				const sp = P.p([cam.pos[0] + S.sun[0] * 3000, cam.pos[1] + S.sun[1] * 3000, cam.pos[2] + S.sun[2] * 3000]);
+				if (!sp || sp[0] < -100 || sp[0] > W + 100 || sp[1] < -100 || sp[1] > H + 100) return null;
+				const cx = W / 2;
+				const cy = H / 2;
+				return [0.35, 0.6, 0.85, 1.25].map((k, i) => (
+					<circle key={`fl${i}`} cx={sp[0] + (cx - sp[0]) * k * 2} cy={sp[1] + (cy - sp[1]) * k * 2} r={[60, 26, 90, 40][i]} fill={['#fff3c4', '#cfe8ff', '#ffd9a0', '#ffffff'][i]} opacity={0.12} style={{mixBlendMode: 'screen'}} />
+				));
+			})()}
 		</svg>
 	);
 };

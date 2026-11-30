@@ -1,82 +1,143 @@
 import {vlerp, type Cam3, type V} from './math3d';
 
-const smooth = (t: number) => {
-	const x = Math.min(1, Math.max(0, t));
-	return x * x * (3 - 2 * x);
+const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+type EaseN = 'linear' | 'inOut' | 'out' | 'in' | 'expoOut' | 'whip';
+const ease = (t: number, e: EaseN = 'inOut') => {
+	const x = clamp01(t);
+	switch (e) {
+		case 'linear':
+			return x;
+		case 'out':
+			return 1 - Math.pow(1 - x, 3);
+		case 'in':
+			return x * x * x;
+		case 'expoOut':
+			return x === 1 ? 1 : 1 - Math.pow(2, -9 * x);
+		case 'whip':
+			return 1 - Math.pow(1 - x, 4.5);
+		default:
+			return x * x * (3 - 2 * x);
+	}
 };
-const ease = (t: number, e: 'linear' | 'inOut' | 'out' | 'in' = 'inOut') => {
-	const x = Math.min(1, Math.max(0, t));
-	if (e === 'linear') return x;
-	if (e === 'out') return 1 - Math.pow(1 - x, 3);
-	if (e === 'in') return x * x * x;
-	return smooth(x);
-};
+const D = Math.PI / 180;
+const smoothNoise = (seed: number, t: number) => Math.sin(t * 1.3 + seed) * 0.5 + Math.sin(t * 2.7 + seed * 2.1) * 0.3 + Math.sin(t * 5.1 + seed * 3.3) * 0.2;
 
 /**
- * Camera moves for 3D arena shots. All take shot-local time t and shot duration d.
- * Distances in metres; angles in degrees (0 = camera on the +z side, looking north).
+ * Camera moves for 3D arena shots. Distances in metres, angles in degrees
+ * (0° = camera on the +z / south side looking north). Every move accepts:
+ *  - `pace`: easing ('inOut' | 'out' | 'expoOut' | 'whip' | 'linear')
+ *  - `wobble`: drone hand-feel 0..2 (default 1), `bank`: roll on turns (default on)
  */
-export type CamMove =
-	| {type: 'orbit'; radius?: number; height?: number; from?: number; to?: number; fov?: number; target?: V; heightTo?: number; radiusTo?: number}
-	| {type: 'dive'; from?: number; fov?: number}
-	| {type: 'crane'; side?: number; fov?: number}
-	| {type: 'flyover'; height?: number; angle?: number; fov?: number}
-	| {type: 'topdown'; height?: number; rotate?: number; fov?: number; zoomTo?: number}
-	| {type: 'follow'; who?: string; dist?: number; height?: number; side?: number; fov?: number}
-	| {type: 'keys'; keys: {t: number; pos: V; target: V; fov?: number; ease?: 'linear' | 'inOut' | 'out' | 'in'}[]}
-	| {type: 'static'; pos: V; target: V; fov?: number};
+type Common = {fov?: number; pace?: EaseN; wobble?: number; bank?: boolean};
+export type CamMove = Common &
+	(
+		| {type: 'orbit'; radius?: number; height?: number; from?: number; to?: number; target?: V; heightTo?: number; radiusTo?: number}
+		| {type: 'dive'; from?: number}
+		| {type: 'crane'; side?: number}
+		| {type: 'flyover'; height?: number; angle?: number}
+		| {type: 'topdown'; height?: number; rotate?: number; zoomTo?: number}
+		| {type: 'follow'; who?: string; dist?: number; height?: number; side?: number}
+		| {type: 'spiral'; from?: number; turn?: number; height?: number; heightTo?: number; radius?: number; radiusTo?: number}
+		| {type: 'reveal'; angle?: number}
+		| {type: 'skim'; angle?: number}
+		| {type: 'rise'; angle?: number}
+		| {type: 'dolly'; angle?: number; height?: number}
+		| {type: 'swoop'; from?: number; to?: number}
+		| {type: 'keys'; keys: {t: number; pos: V; target: V; fov?: number; ease?: EaseN}[]}
+		| {type: 'static'; pos: V; target: V}
+	);
 
-export const camAt = (m: CamMove, t: number, d: number, followTarget?: {pos: V; heading: number}): Cam3 => {
+const around = (a: number, r: number, h: number): V => [Math.sin(a * D) * r, h, Math.cos(a * D) * r];
+
+const base = (m: CamMove, t: number, d: number, f?: {pos: V; heading: number}): Cam3 & {yawSpeed?: number} => {
 	const k = t / Math.max(0.01, d);
-	const D = Math.PI / 180;
 	switch (m.type) {
 		case 'orbit': {
-			const a = (m.from ?? -30) + ((m.to ?? 25) - (m.from ?? -30)) * ease(k, 'inOut');
-			const r = (m.radius ?? 170) + ((m.radiusTo ?? m.radius ?? 170) - (m.radius ?? 170)) * ease(k);
-			const h = (m.height ?? 95) + ((m.heightTo ?? m.height ?? 95) - (m.height ?? 95)) * ease(k);
+			const e = ease(k, m.pace ?? 'inOut');
+			const a0 = m.from ?? -30;
+			const a1 = m.to ?? 25;
+			const a = a0 + (a1 - a0) * e;
+			const r = (m.radius ?? 170) + ((m.radiusTo ?? m.radius ?? 170) - (m.radius ?? 170)) * e;
+			const h = (m.height ?? 95) + ((m.heightTo ?? m.height ?? 95) - (m.height ?? 95)) * e;
 			const tg = m.target ?? [0, 0, 0];
 			const pos: V = [tg[0] + Math.sin(a * D) * r, h, tg[2] + Math.cos(a * D) * r];
-			// look a bit past the centre so the bowl sits in the middle of a vertical frame
 			const look: V = [tg[0] - Math.sin(a * D) * 28, 0, tg[2] - Math.cos(a * D) * 28];
-			return {pos, target: look, fov: m.fov ?? 48};
+			const de = ease(k + 0.01, m.pace ?? 'inOut') - e;
+			return {pos, target: look, fov: m.fov ?? 48, yawSpeed: ((a1 - a0) * de) / 0.01 / Math.max(1, d)};
+		}
+		case 'spiral': {
+			const e = ease(k, m.pace ?? 'inOut');
+			const a = (m.from ?? 40) + (m.turn ?? 200) * e;
+			const r = (m.radius ?? 230) + ((m.radiusTo ?? 95) - (m.radius ?? 230)) * e;
+			const h = (m.height ?? 190) + ((m.heightTo ?? 34) - (m.height ?? 190)) * e;
+			return {pos: around(a, r, h), target: around(a + 180, 25 * (1 - e), 0), fov: m.fov ?? 50, yawSpeed: (m.turn ?? 200) / Math.max(1, d)};
 		}
 		case 'dive': {
 			const a = (m.from ?? 20) * D;
-			const e = ease(k, 'inOut');
+			const e = ease(k, m.pace ?? 'inOut');
 			const p0: V = [Math.sin(a) * 260, 240, Math.cos(a) * 260];
 			const p1: V = [Math.sin(a) * 40, 6, Math.cos(a) * 40];
-			const t0: V = [0, 0, 0];
-			const t1: V = [-Math.sin(a) * 20, 3, -Math.cos(a) * 20];
-			return {pos: vlerp(p0, p1, e), target: vlerp(t0, t1, e), fov: m.fov ?? 50};
+			return {pos: vlerp(p0, p1, e), target: vlerp([0, 0, 0], [-Math.sin(a) * 20, 3, -Math.cos(a) * 20], e), fov: m.fov ?? 50};
+		}
+		case 'reveal': {
+			const a = m.angle ?? 10;
+			const e = ease(k, m.pace ?? 'out');
+			const pos = around(a, 150 - 30 * e, 22 + 70 * e);
+			const tgt = vlerp(around(a, 60, 34), [0, 0, 0], ease(k * 1.2, 'inOut'));
+			return {pos, target: tgt, fov: m.fov ?? 52};
+		}
+		case 'skim': {
+			const a = m.angle ?? -15;
+			const e = ease(k, m.pace ?? 'whip');
+			const pos = vlerp(around(a, 105, 30), around(a, 25, 9), e);
+			return {pos, target: vlerp(around(a, 20, 0), around(a + 180, 40, 1), e), fov: m.fov ?? 62};
+		}
+		case 'rise': {
+			const a = m.angle ?? 0;
+			const e = ease(k, m.pace ?? 'expoOut');
+			return {pos: vlerp(around(a, 22, 2), around(a, 120, 520), e), target: [0, 0, 0], fov: m.fov ?? 55};
+		}
+		case 'dolly': {
+			const a = m.angle ?? 0;
+			const e = ease(k, m.pace ?? 'inOut');
+			const dist = 360 - 175 * e;
+			const fov = (2 * Math.atan(Math.tan((26 * D) / 2) * (360 / dist))) / D;
+			return {pos: around(a, dist, (m.height ?? 110) * (dist / 360) + 60), target: [0, 0, 0], fov};
+		}
+		case 'swoop': {
+			const e = ease(k, m.pace ?? 'inOut');
+			const a0 = m.from ?? -70;
+			const a1 = m.to ?? 70;
+			const a = a0 + (a1 - a0) * e;
+			const h = 120 - 90 * Math.sin(e * Math.PI);
+			const r = 190 - 70 * Math.sin(e * Math.PI);
+			return {pos: around(a, r, h), target: [0, 0, 0], fov: m.fov ?? 50, yawSpeed: (a1 - a0) / Math.max(1, d)};
 		}
 		case 'crane': {
 			const s = m.side ?? 1;
-			const e = ease(k, 'inOut');
+			const e = ease(k, m.pace ?? 'inOut');
 			return {pos: [0, 1.7 + 70 * e, s * (32 + 90 * e)], target: [0, 1.5 + 2 * (1 - e), 0], fov: m.fov ?? 55};
 		}
 		case 'flyover': {
 			const a = (m.angle ?? 0) * D;
-			const x = -220 + 440 * ease(k, 'linear');
+			const x = -220 + 440 * ease(k, m.pace ?? 'linear');
 			const h = m.height ?? 75;
 			const dir: V = [Math.cos(a), 0, Math.sin(a)];
-			const pos: V = [dir[0] * x, h, dir[2] * x + 30];
-			return {pos, target: [dir[0] * (x + 120), 0, dir[2] * (x + 120)], fov: m.fov ?? 55};
+			return {pos: [dir[0] * x, h, dir[2] * x + 30], target: [dir[0] * (x + 120), 0, dir[2] * (x + 120)], fov: m.fov ?? 55};
 		}
 		case 'topdown': {
 			const h = (m.height ?? 80) * (1 + ((m.zoomTo ?? 1) - 1) * ease(k));
-			// pitch length runs along the tall side of a vertical frame
-			const r = ((m.rotate ?? 0) * D) * k + Math.PI / 2;
+			const r = (m.rotate ?? 0) * D * k + Math.PI / 2;
 			return {pos: [Math.sin(r) * 0.01, h, Math.cos(r) * 0.01], target: [0, 0, 0], fov: m.fov ?? 50};
 		}
 		case 'follow': {
-			const f = followTarget ?? {pos: [0, 0, 0] as V, heading: 0};
+			const ft = f ?? {pos: [0, 0, 0] as V, heading: 0};
 			const dist = m.dist ?? 7.5;
 			const hh = m.height ?? 2.8;
-			const side = m.side ?? 0.35;
-			const hx = Math.cos(f.heading * D);
-			const hz = Math.sin(f.heading * D);
-			const pos: V = [f.pos[0] - hx * dist - hz * dist * side, hh, f.pos[2] - hz * dist + hx * dist * side];
-			return {pos, target: [f.pos[0] + hx * 4, 1.0, f.pos[2] + hz * 4], fov: m.fov ?? 46};
+			const side = m.side ?? 0.45;
+			const hx = Math.cos(ft.heading * D);
+			const hz = Math.sin(ft.heading * D);
+			return {pos: [ft.pos[0] - hx * dist - hz * dist * side, hh, ft.pos[2] - hz * dist + hx * dist * side], target: [ft.pos[0] + hx * 4, 1.0, ft.pos[2] + hz * 4], fov: m.fov ?? 46};
 		}
 		case 'keys': {
 			const ks = m.keys;
@@ -91,5 +152,58 @@ export const camAt = (m: CamMove, t: number, d: number, followTarget?: {pos: V; 
 		}
 		case 'static':
 			return {pos: m.pos, target: m.target, fov: m.fov ?? 50};
+	}
+};
+
+/** Camera at shot time t, with drone wobble and banking on turns. */
+export const camAt = (m: CamMove, t: number, d: number, followTarget?: {pos: V; heading: number}): Cam3 => {
+	const c = base(m, t, d, followTarget);
+	const w = m.wobble ?? (m.type === 'topdown' || m.type === 'static' ? 0 : 1);
+	const amp = w * (0.25 + Math.min(1.6, c.pos[1] / 90));
+	const pos: V = [c.pos[0] + smoothNoise(1, t) * amp, c.pos[1] + smoothNoise(2, t * 0.8) * amp * 0.6, c.pos[2] + smoothNoise(3, t) * amp];
+	const bank = m.bank === false ? 0 : Math.max(-9, Math.min(9, -(c.yawSpeed ?? 0) * 0.08));
+	return {pos, target: c.target, fov: c.fov, roll: bank + smoothNoise(4, t * 0.6) * 0.9 * w};
+};
+
+/* ------------------------- variety: seeded presets ------------------------- */
+
+const hash = (s: string) => {
+	let h = 2166136261;
+	for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+	return (h >>> 0) / 4294967295;
+};
+
+export type FlyStyle = 'auto' | 'orbit' | 'dive' | 'spiral' | 'reveal' | 'skim' | 'rise' | 'dolly' | 'swoop' | 'crane' | 'flyover';
+
+/** Pick a varied establishing move from a seed (e.g. the line of the shot). */
+export const pickFlyover = (style: FlyStyle, seed: string): CamMove => {
+	const r = (k: number) => hash(`${seed}#${k}`);
+	const styles: FlyStyle[] = ['orbit', 'spiral', 'reveal', 'dive', 'swoop', 'dolly', 'skim', 'orbit'];
+	const s = style === 'auto' ? styles[Math.floor(r(0) * styles.length)] : style;
+	const ang = Math.round(r(1) * 360) - 180;
+	const dir = r(2) > 0.5 ? 1 : -1;
+	switch (s) {
+		case 'orbit':
+			return {type: 'orbit', from: ang, to: ang + dir * (40 + r(3) * 40), height: 70 + r(4) * 50, heightTo: 45 + r(5) * 25, radius: 160 + r(6) * 40, radiusTo: 125 + r(7) * 30, pace: r(8) > 0.5 ? 'inOut' : 'out'};
+		case 'spiral':
+			return {type: 'spiral', from: ang, turn: dir * (150 + r(3) * 120), height: 170 + r(4) * 80, heightTo: 30 + r(5) * 25};
+		case 'reveal':
+			return {type: 'reveal', angle: ang};
+		case 'dive':
+			return {type: 'dive', from: ang, pace: r(3) > 0.5 ? 'inOut' : 'expoOut'};
+		case 'swoop':
+			return {type: 'swoop', from: ang - dir * 70, to: ang + dir * 70};
+		case 'dolly':
+			return {type: 'dolly', angle: ang, height: 45 + r(3) * 40};
+		case 'skim':
+			return {type: 'skim', angle: ang};
+		case 'rise':
+			return {type: 'rise', angle: ang};
+		case 'crane':
+			return {type: 'crane', side: dir};
+		case 'flyover':
+			return {type: 'flyover', angle: ang, height: 60 + r(3) * 40};
+		default:
+			return {type: 'orbit'};
 	}
 };

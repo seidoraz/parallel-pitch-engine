@@ -1,7 +1,7 @@
 import type {Kit} from './character/types';
 import type {ExprName} from '../rig/expressions';
 import {RIG_SCALE, headHeight, resolveChar} from '../rig/adapter';
-import type {CamMove} from '../world/camPaths';
+import {pickFlyover, type CamMove, type FlyStyle} from '../world/camPaths';
 import type {ActorSpec, Shot} from './types';
 import type {UiSpec} from './ui/Overlays';
 
@@ -16,11 +16,17 @@ type Base = {say?: string; patch?: Partial<Shot>};
 const STUDIO = {type: 'studio' as const};
 
 /* 1. Drone flyover / establishing shot over a 3D stadium */
-export const flyover = (o: Base & {stadium: string; time?: 'day' | 'dusk' | 'night'; crowd?: number; crowdColors?: string[]; move?: CamMove; dur?: number; title?: string; sub?: string; stamp?: string}): Shot => ({
+export const flyover = (
+	o: Base & {stadium: string; time?: 'day' | 'dusk' | 'night'; crowd?: number; crowdColors?: string[]; move?: CamMove; style?: FlyStyle; seed?: string; dur?: number; title?: string; sub?: string; stamp?: string; place?: string},
+): Shot => ({
 	dur: o.dur ?? 3.6,
 	set: STUDIO,
-	arena: {stadium: o.stadium, time: o.time ?? 'day', crowd: o.crowd ?? 0.85, crowdColors: o.crowdColors, cam: o.move ?? {type: 'orbit', from: -35, to: 20, height: 85, heightTo: 60, radius: 170, radiusTo: 140}},
-	ui: [...(o.title ? [{type: 'title', text: o.title, sub: o.sub, t: 0.3, y: 260} as UiSpec] : []), ...(o.stamp ? [{type: 'stamp', text: o.stamp, t: 0.2, y: 1200, x: 760} as UiSpec] : [])],
+	arena: {stadium: o.stadium, time: o.time ?? 'day', crowd: o.crowd ?? 0.85, crowdColors: o.crowdColors, cam: o.move ?? pickFlyover(o.style ?? 'auto', o.seed ?? `${o.stadium}|${o.say ?? ''}|${o.title ?? ''}`)},
+	ui: [
+		...(o.title ? [{type: 'title', text: o.title, sub: o.sub, t: 0.3, y: 260} as UiSpec] : []),
+		...(o.stamp ? [{type: 'stamp', text: o.stamp, t: 0.2, y: 1200, x: 760} as UiSpec] : []),
+		...(o.place ? [{type: 'lowerThird', text: o.place, t: 0.5, dur: 2.6} as UiSpec] : []),
+	],
 	say: o.say,
 	transition: 'fade',
 	fx: ['warm'],

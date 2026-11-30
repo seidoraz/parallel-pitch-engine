@@ -274,7 +274,18 @@ export const EpisodeView: React.FC<{ep: Episode}> = ({ep}) => {
 	const frame = useCurrentFrame();
 	const {fps, width: W, height: H} = useVideoConfig();
 	const {words, perShot} = episodeWords(ep);
-	const chunks = chunkWords(words, 3);
+	// chunk inside each shot only, so a caption never mixes the end of one line with the next
+	const chunks = (() => {
+		if (ep.words) return chunkWords(words, 3);
+		const out: Word[][] = [];
+		let start = 0;
+		ep.shots.forEach((s, i) => {
+			const d = shotFrames(s, fps) / fps;
+			for (const c of chunkWords(perShot[i], 3)) out.push(c.map((w) => ({...w, s: w.s + start, e: w.e + start})));
+			start += d;
+		});
+		return out;
+	})();
 	let from = 0;
 	return (
 		<AbsoluteFill style={{background: '#000'}}>

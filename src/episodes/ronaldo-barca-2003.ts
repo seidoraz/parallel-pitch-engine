@@ -8,7 +8,7 @@ export const ronaldoBarca2003: Episode = {
 	id: 'RonaldoBarca2003',
 	title: 'What if Ronaldo signed for Barça, not United?',
 	shots: [
-		flyover({stadium: 'campnou', time: 'day', crowdColors: BARCA, title: 'WHAT IF...', say: 'What if Ronaldo chose Barça over United?'}),
+		flyover({stadium: 'campnou', time: 'day', crowdColors: BARCA, place: 'BARCELONA · 2003', title: 'WHAT IF...', say: 'What if Ronaldo chose Barça over United?'}),
 		...contractSigning({who: 'ronaldo@2003', kit: 'barca2009', witness: 'rijkaard', year: '2003', say: 'Summer 2003. Ronaldo picks Barcelona.', say2: 'Eighteen. Braces. Pure talent.'}),
 		rivalReaction({who: 'ferguson', kit: 'coatBlack', say: 'Sir Alex is not amused.'}),
 		{

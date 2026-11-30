@@ -3,7 +3,7 @@ import {textMask} from './font5';
 import {vadd, vmul, type V} from './math3d';
 
 export type Poly =
-	| {kind: 'fill'; pts: V[]; color: string; layer: number; ink?: boolean; flat?: boolean; lit?: boolean}
+	| {kind: 'fill'; pts: V[]; color: string; layer: number; ink?: boolean; flat?: boolean; lit?: boolean; alpha?: number; beam?: boolean}
 	| {kind: 'line'; pts: V[]; color: string; layer: number; w: number}
 	| {kind: 'blob'; c: V; r: number; color: string; layer: number}
 	| {kind: 'glow'; c: V; r: number; color: string; layer: number};
@@ -69,7 +69,7 @@ const shadeHex = (hex: string, k: number) => {
 
 /* ------------------------------ builder ------------------------------ */
 
-export type BuildOpts = {crowd: number; crowdColors: string[]; night: boolean};
+export type BuildOpts = {crowd: number; crowdColors: string[]; night: boolean; sun?: V};
 
 export const buildStadium = (p: StadiumPreset, o: BuildOpts): Poly[] => {
 	const out: Poly[] = [];
@@ -89,6 +89,12 @@ export const buildStadium = (p: StadiumPreset, o: BuildOpts): Poly[] => {
 		const x1 = -PW - 3 + ((k + 1) * (2 * PW + 6)) / 14;
 		out.push({kind: 'fill', pts: [[x0, 0.04, -PH - 3], [x1, 0.04, -PH - 3], [x1, 0.04, PH + 3], [x0, 0.04, PH + 3]], color: k % 2 ? p.grass[0] : p.grass[1], layer: 2, flat: true});
 	}
+	for (let k = 0; k < 6; k++) {
+		const z0 = -PH - 3 + (k * (2 * PH + 6)) / 6;
+		const z1 = z0 + (2 * PH + 6) / 6;
+		if (k % 2) out.push({kind: 'fill', pts: [[-PW - 3, 0.045, z0], [PW + 3, 0.045, z0], [PW + 3, 0.045, z1], [-PW - 3, 0.045, z1]], color: '#ffffff', layer: 2.1, flat: true, alpha: 0.05});
+	}
+	for (const sg of [-1, 1]) out.push({kind: 'fill', pts: [[sg * PW, 0.05, -6], [sg * (PW - 6), 0.05, -5], [sg * (PW - 6), 0.05, 5], [sg * PW, 0.05, 6]], color: '#8a7a4a', layer: 2.2, flat: true, alpha: 0.35});
 	const L = (pts: V[], w = 0.14) => out.push({kind: 'line', pts, color: '#f4fbf2', layer: 3, w});
 	const y = 0.06;
 	L([[-PW, y, -PH], [PW, y, -PH], [PW, y, PH], [-PW, y, PH], [-PW, y, -PH]]);
@@ -156,12 +162,23 @@ export const buildStadium = (p: StadiumPreset, o: BuildOpts): Poly[] => {
 					const k = lf.idx.get(i);
 					if (k !== undefined && lf.mask(k, rows - 1 - r)) col = lf.l.color;
 				}
+				if (i % 12 === 0) col = shadeHex(p.concrete, -0.08); // stair aisle
+				// roof shadow on the seats: follow the sun ray up to roof height, see if it hits the roof span
+				if (!o.night && o.sun && pr.roof) {
+					const dm = tr.d0 + (tr.d1 - tr.d0) * ((a + b) / 2);
+					const hm = tr.h0 + (tr.h1 - tr.h0) * ((a + b) / 2);
+					const rise = pr.roof.h1 - hm;
+					const su = o.sun;
+					const reach = rise > 0 ? (rise / su[1]) * (su[0] * r0.N[0] + su[2] * r0.N[2]) : 0;
+					const dd = dm + reach;
+					if (rise > 0 && dd >= Math.min(pr.roof.d0, pr.roof.d1) && dd <= Math.max(pr.roof.d0, pr.roof.d1)) col = shadeHex(col, -0.42);
+				}
 				quad(tr.d0 + (tr.d1 - tr.d0) * a, tr.h0 + (tr.h1 - tr.h0) * a, tr.d0 + (tr.d1 - tr.d0) * b, tr.h0 + (tr.h1 - tr.h0) * b, r % 2 ? shadeHex(col, -0.07) : col, 10, {ink: false});
 			}
 			const next = pr.tiers[ti + 1];
 			if (next) {
 				quad(tr.d1, tr.h1, next.d0, tr.h1 + 0.4, p.concrete);
-				quad(next.d0, tr.h1 + 0.4, next.d0, next.h0, shadeHex(p.concrete, -0.25));
+				quad(next.d0, tr.h1 + 0.4, next.d0, next.h0, o.night ? '#ffd23f' : shadeHex(p.facade2 ?? p.seat, -0.35), 10, {lit: o.night});
 			}
 		});
 		const last = pr.tiers[pr.tiers.length - 1];
@@ -180,16 +197,36 @@ export const buildStadium = (p: StadiumPreset, o: BuildOpts): Poly[] => {
 			out.push({kind: 'line', pts: [at(r0, pr.outer + 0.2, up), at(r1, pr.outer + 0.2, pr.top - up)], color: p.facade2 ?? '#fff1c4', layer: 11, w: 0.5});
 		}
 		if (o.night && !pr.roof && i % 3 === 0) out.push({kind: 'glow', c: at(r0, pr.outer - 1, pr.top + 2), r: 2.4, color: '#fff8dc', layer: 14});
+		if (i % 4 === 0) out.push({kind: 'line', pts: [at(r0, pr.outer + 0.25, 0), at(r0, pr.outer + 0.25, pr.top)], color: shadeHex(fc, -0.3), layer: 11, w: 0.7});
+		if (p.facadeStyle !== 'mosaic' && p.facadeStyle !== 'triangles')
+			out.push({kind: 'fill', pts: [at(r0, pr.outer + 0.2, pr.top * 0.52), at(r1, pr.outer + 0.2, pr.top * 0.52), at(r1, pr.outer + 0.2, pr.top * 0.62), at(r0, pr.outer + 0.2, pr.top * 0.62)], color: o.night ? '#ffe4a0' : '#5d6f80', layer: 11, lit: o.night, ink: false});
 		// roof + truss
 		if (pr.roof && p.roof) {
 			const rf = pr.roof;
 			quad(rf.d0, rf.h0, rf.d1, rf.h1, p.roof, 12, {ink: true});
+			if (!o.night && o.sun) {
+				const su = o.sun;
+				const sh = (v: V): V => [v[0] - (su[0] / su[1]) * v[1], 0.08, v[2] - (su[2] / su[1]) * v[1]];
+				out.push({kind: 'fill', pts: [sh(at(r0, rf.d0, rf.h0)), sh(at(r1, rf.d0, rf.h0)), sh(at(r1, rf.d1, rf.h1)), sh(at(r0, rf.d1, rf.h1))], color: '#0b1020', layer: 2.6, flat: true, alpha: 0.22});
+			}
 			if (p.truss && i % 5 === 0)
 				out.push({kind: 'line', pts: [at(r0, rf.d0, rf.h0 + 0.3), at(r0, rf.d0 * 0.6 + rf.d1 * 0.4, rf.h0 + 3.2), at(r0, rf.d1 + 1, rf.h1 + 0.3)], color: p.truss, layer: 13, w: 0.35});
 			if (p.truss) out.push({kind: 'line', pts: [at(r0, rf.d0 * 0.6 + rf.d1 * 0.4, rf.h0 + 3.2), at(r1, rf.d0 * 0.6 + rf.d1 * 0.4, rf.h0 + 3.2)], color: p.truss, layer: 13, w: 0.3});
 			if (o.night && i % 2 === 0) out.push({kind: 'glow', c: at(r0, rf.d1 + 1, rf.h1 - 1), r: 2.2, color: '#fff8dc', layer: 14});
 		}
 	}
+
+	/* night: light beams from the roof edge onto the pitch */
+	if (o.night)
+		for (let k = 0; k < 8; k++) {
+			const th = (k / 8) * Math.PI * 2 + 0.2;
+			const r = ring(p, th);
+			const pr = p.profile(sideOf(th, p), th);
+			const src = at(r, pr.roof ? pr.roof.d1 + 1 : pr.outer - 2, (pr.roof ? pr.roof.h1 : pr.top + 16) - 1);
+			const tx = r.P[0] * 0.35;
+			const tz = r.P[2] * 0.35;
+			out.push({kind: 'fill', pts: [src, [tx - 9, 0.1, tz - 6], [tx + 9, 0.1, tz + 6]], color: '#fff6d0', layer: 60, alpha: 0.06, beam: true, ink: false, lit: true});
+		}
 
 	/* pylons (Dortmund-style masts) */
 	if (p.pylons)
@@ -262,6 +299,16 @@ export const buildStadium = (p: StadiumPreset, o: BuildOpts): Poly[] => {
 						out.push({kind: 'line', pts: [vadd(vmul(a, 0.8), vmul(m, 0.2)).map((v, ii) => (ii === 1 ? fl * 3.5 : v)) as V, vadd(vmul(b, 0.8), vmul(m, 0.2)).map((v, ii) => (ii === 1 ? fl * 3.5 : v)) as V], color: '#ffd98a', layer: 11, w: 0.8});
 					}
 	};
+	for (let k = 0; k < 26; k++) {
+		const ang = rnd(`g${k}`) * Math.PI * 2;
+		const dist = clear + 30 + rnd(`gd${k}`) * 300;
+		const cx = Math.cos(ang) * dist;
+		const cz = Math.sin(ang) * dist;
+		const w = 18 + rnd(`gw${k}`) * 40;
+		const d = 18 + rnd(`gh${k}`) * 40;
+		const col = ['#7f9a5e', '#6f8a52', '#a3a094', '#8e8a7e', '#9bb26e'][k % 5];
+		out.push({kind: 'fill', pts: [[cx - w, 0.01, cz - d], [cx + w, 0.01, cz - d], [cx + w, 0.01, cz + d], [cx - w, 0.01, cz + d]], color: col, layer: 0.3, flat: true});
+	}
 	const nB = Math.round(110 * p.city.density);
 	for (let k = 0; k < nB; k++) {
 		const ang = rnd(`a${k}`) * Math.PI * 2;

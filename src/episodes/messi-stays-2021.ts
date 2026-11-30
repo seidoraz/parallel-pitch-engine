@@ -8,7 +8,7 @@ export const messiStays2021: Episode = {
 	id: 'MessiStays2021',
 	title: 'What if Messi never left Barça?',
 	shots: [
-		flyover({stadium: 'campnou', time: 'dusk', crowdColors: BARCA, title: 'WHAT IF...', say: 'What if Messi never left Barça?', move: {type: 'dive', from: 25}}),
+		flyover({stadium: 'campnou', time: 'dusk', crowdColors: BARCA, title: 'WHAT IF...', say: 'What if Messi never left Barça?', style: 'spiral', place: 'BARCELONA · 2021'}),
 		pressConference({who: 'laporta', expr: 'joy', color: '#3a0f24', say: 'August 2021. Laporta finds the money.'}),
 		...contractSigning({who: 'messi@2021', kit: 'barca2021', witness: 'laporta', year: '2021', say: 'Messi signs. Half the salary.', say2: 'He never leaves home.'}),
 		tactics({
