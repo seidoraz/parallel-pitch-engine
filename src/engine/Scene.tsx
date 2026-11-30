@@ -12,6 +12,7 @@ import './fonts';
 import {ScreenFx} from './fx/Fx';
 import {PropShape, WorldProp} from './props';
 import {SETS} from './sets';
+import {ArenaView} from '../world/ArenaView';
 import {actorId, actorPos, headInfo, shotCamera} from './sceneMath';
 import {LightCtx} from './style';
 import type {ActorSpec, Episode, Shot} from './types';
@@ -144,8 +145,9 @@ export const ShotView: React.FC<{shot: Shot; words: Word[]}> = ({shot, words}) =
 	return (
 		<AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
 			<AbsoluteFill style={wrapStyle}>
-				<svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={{display: 'block'}}>
-					<CamCtx.Provider value={{cam, W, H}}>
+				{shot.arena && <AbsoluteFill><ArenaView a={shot.arena} t={t} dur={shot.dur} W={W} H={H} /></AbsoluteFill>}
+				<svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={{display: 'block', position: 'absolute'}}>
+					{!shot.arena && <CamCtx.Provider value={{cam, W, H}}>
 						<LightCtx.Provider value={light}>
 							<defs>
 								<filter id="dof" x="-10%" y="-10%" width="120%" height="120%">
@@ -185,7 +187,7 @@ export const ShotView: React.FC<{shot: Shot; words: Word[]}> = ({shot, words}) =
 							</Layer>
 							{set.Front && <set.Front {...setProps} />}
 						</LightCtx.Provider>
-					</CamCtx.Provider>
+					</CamCtx.Provider>}
 					<ScreenFx W={W} H={H} t={t} dur={shot.dur} frame={frame} fx={shot.fx ?? []} />
 					{(shot.ui ?? []).map((u, i) => (
 						<Overlay key={i} W={W} H={H} t={t} shotDur={shot.dur} u={u} />

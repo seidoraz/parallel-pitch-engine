@@ -6,6 +6,7 @@ import type {PropSpec} from './props';
 import type {SetName} from './sets';
 import type {UiSpec} from './ui/Overlays';
 import type {EaseName} from './util';
+import type {CamMove} from '../world/camPaths';
 
 /** A change of pose / expression / gaze at time t (seconds, shot-local). */
 export type Act = {
@@ -66,10 +67,24 @@ export type CamKey = {
 
 export type ShakeKey = {t: number; amt: number; dur?: number};
 
+export type ArenaSpec = {
+	stadium: string;
+	time?: 'day' | 'dusk' | 'night';
+	/** 0..1 seats filled */
+	crowd?: number;
+	crowdColors?: string[];
+	cam: CamMove;
+	players?: {who: string; kit: string | Kit; number?: number | string; path: {t: number; at: [number, number]}[]; pose?: string; expr?: string}[];
+	ball?: {t: number; at: [number, number, number]}[];
+};
+
 export type Shot = {
 	/** seconds */
 	dur: number;
+	/** 2D set (ignored when `arena` is given) */
 	set: {type: SetName; [k: string]: unknown};
+	/** 3D stadium shot with a flying camera (drone orbit, dive, flyover, top-down, follow) */
+	arena?: ArenaSpec;
 	actors?: ActorSpec[];
 	camera?: CamKey[];
 	/** constant shake amount, or timed hits */
