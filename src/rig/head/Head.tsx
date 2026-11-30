@@ -99,7 +99,18 @@ export const Head: React.FC<HeadProps> = ({ch: ch0, pose, e, look, talk, blink, 
 				{/* cel shadow */}
 				<path d={skullD} fill={shadowC} mask={`url(#sh${uid})`} />
 				{/* gloom */}
-				{e.gloom > 0.01 && <rect x={-300} y={-300} width={600} height={300 + proj.at(0, f.eyeY + 6)[1]} fill="#1d0f33" opacity={0.45 * e.gloom} />}
+				{e.gloom > 0.01 && (
+					<>
+						<defs>
+							<linearGradient id={`gl${uid}`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={proj.at(0, -110)[1]} y2={proj.at(0, f.eyeY + 14)[1]}>
+								<stop offset="0" stopColor="#1d0f33" stopOpacity={0.55 * e.gloom} />
+								<stop offset="0.7" stopColor="#1d0f33" stopOpacity={0.3 * e.gloom} />
+								<stop offset="1" stopColor="#1d0f33" stopOpacity="0" />
+							</linearGradient>
+						</defs>
+						<rect x={-300} y={-300} width={600} height={320 + proj.at(0, f.eyeY + 14)[1]} fill={`url(#gl${uid})`} />
+					</>
+				)}
 			</g>
 			{/* rim light */}
 			<path d={skullD} fill={light.rim} opacity={light.rimAlpha * 0.5} mask={`url(#rm${uid})`} transform={`translate(${-ld[0] * 2},${-ld[1] * 2})`} clipPath={`url(#sk${uid})`} />

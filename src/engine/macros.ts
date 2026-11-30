@@ -292,8 +292,12 @@ export const lineups = (home: TeamSpec, away: TeamSpec | undefined, movers: Move
 		}
 		const used = new Set(movers.filter((m) => m.kit === T.kit).map((m) => String(m.number)));
 		let nextNo = 2;
-		pos.forEach((p, i) => {
+		const near = (q: [number, number]) => movers.some((m) => m.path.some((k) => Math.hypot(k.at[0] - q[0], k.at[1] - q[1]) < 7));
+		pos.forEach((p0, i) => {
+			let p = p0;
 			if (taken.has(i)) return;
+			// keep generated players clear of the named movers' runs (no overlapping tokens)
+			for (let tries = 0; tries < 4 && near(p); tries++) p = [p[0] - side * 5, p[1] + (p[1] >= 0 ? 6 : -6)];
 			let no = 1;
 			if (i > 0) {
 				while (used.has(String(nextNo))) nextNo++;
