@@ -1,4 +1,4 @@
-import {I3, mm, mv, rx, ry, rz, v3add, type M3, type V3} from '../geom';
+import {I3, mm, mv, rx, ry, rz, v3add, v3lerp, v3mul, v3sub, type M3, type V3} from '../geom';
 import type {BodyDNA} from '../types';
 
 /**
@@ -11,6 +11,10 @@ export type ArmPose = {
 	bend: number; // elbow 0..150
 	inward: number; // 0..1 elbow bends across the body instead of forward
 	twist?: number; // upper-arm twist
+	/** IK: where the hand should be, relative to the top of the neck in the chest frame (x screen, y DOWN, z forward) */
+	ik?: [number, number, number];
+	/** 0..1 blend between FK angles and the IK target (pose transitions) */
+	ikW?: number;
 };
 export type LegPose = {
 	swing: number; // + thigh forward
@@ -40,6 +44,8 @@ export type Pose3 = {
 	rh: HandShape;
 	/** lift off the ground (jumps), px */
 	air?: number;
+	/** arm length multiplier for overhead reaches (trophy lift) */
+	reach?: number;
 };
 
 export const DIM = (b: BodyDNA) => {
@@ -52,8 +58,9 @@ export const DIM = (b: BodyDNA) => {
 		hipW: 44 * b.build,
 		torso: 300 * H,
 		shW: 92 * b.build,
-		upper: 158 * H,
-		fore: 146 * H,
+		// arms scale only half with height: short players can still reach above their (cartoon-big) heads
+		upper: 158 * (0.5 + 0.5 * H),
+		fore: 146 * (0.5 + 0.5 * H),
 		neck: 46 * b.neck,
 		neckR: 36 * b.neck,
 	};
@@ -98,16 +105,39 @@ export const solve = (p: Pose3, b: BodyDNA): Skeleton => {
 	const neckBase = at(Rc, waist, [0, -d.torso * 0.7, 0]);
 	const Rn = mm(Rc, rx(-p.headPitch * 0.3));
 	const neckTop = at(Rn, neckBase, [0, -d.neck, 4]);
+	const neckTop0 = at(Rc, neckBase, [0, -d.neck, 4]);
 	const Rh = mm(Rn, mm(ry(p.headYaw), mm(rz(p.headRoll), rx(p.headPitch * 0.7))));
 	const headC = at(Rh, neckTop, [0, -84 * (b.headScale ?? 1.15), -8]);
 
 	const arm = (side: 1 | -1, a: ArmPose) => {
 		// side 1 = screen-left (x negative)
 		const S = at(Rc, neckBase, [-side * d.shW, 26, -4]);
+		const fk = armFK(side, a, S);
+		const w = a.ik ? (a.ikW ?? 1) : 0;
+		if (!a.ik || w <= 0) return fk;
+		// two-bone IK with a pole that keeps the elbow out and down
+		const L1 = d.upper * (p.reach ?? 1);
+		const L2 = d.fore * (p.reach ?? 1);
+		const T = at(Rc, neckTop0, a.ik);
+		const v = v3sub(T, S);
+		const dist = Math.max(1, Math.min(L1 + L2 - 1, Math.hypot(v[0], v[1], v[2])));
+		const dir: V3 = v3mul(v, 1 / Math.max(1e-6, Math.hypot(v[0], v[1], v[2])));
+		const ca = (L1 * L1 + dist * dist - L2 * L2) / (2 * dist);
+		const hh = Math.sqrt(Math.max(0, L1 * L1 - ca * ca));
+		let pole = mv(Rc, [-side * 1, 0.7, -0.35]);
+		const pd = pole[0] * dir[0] + pole[1] * dir[1] + pole[2] * dir[2];
+		pole = v3add(pole, v3mul(dir, -pd));
+		const pl = Math.hypot(pole[0], pole[1], pole[2]) || 1;
+		pole = v3mul(pole, 1 / pl);
+		const Eik = v3add(S, v3add(v3mul(dir, ca), v3mul(pole, hh)));
+		const Wik = v3add(S, v3mul(dir, dist));
+		return {S, E: v3lerp(fk.E, Eik, w), W: v3lerp(fk.W, Wik, w), Rf: fk.Rf};
+	};
+	const armFK = (side: 1 | -1, a: ArmPose, S: V3) => {
 		const Ra = mm(Rc, mm(rz(side * a.raise), mm(rx(a.swing), ry(a.twist ?? 0))));
-		const E = at(Ra, S, [0, d.upper, 0]);
+		const E = at(Ra, S, [0, d.upper * (p.reach ?? 1), 0]);
 		const Rf = mm(Ra, mm(ry(side * a.inward * 90), rx(a.bend)));
-		const W = at(Rf, E, [0, d.fore, 0]);
+		const W = at(Rf, E, [0, d.fore * (p.reach ?? 1), 0]);
 		return {S, E, W, Rf};
 	};
 	const leg = (side: 1 | -1, l: LegPose) => {

@@ -454,11 +454,10 @@ export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, 
 						const a = P2(sk.wr.l);
 						const b = P2(sk.wr.r);
 						// gripped by the base: scale so the base spans the two fists, base centred between them
+						// gripped by the base: the base spans the two fists and sits exactly between them
 						const dx = Math.abs(a[0] - b[0]);
-						const s = Math.max(0.75, Math.min(1.7, (dx + 30) / 104));
-						const headTop = sk.headC[1] - 140 * (ch.body.headScale ?? 1.15);
-						const y = Math.min((a[1] + b[1]) / 2, headTop - 30 * s);
-						return <g transform={`translate(${(a[0] + b[0]) / 2},${y}) scale(${s}) translate(0,-14)`}>{holdBoth}</g>;
+						const s = Math.max(0.8, Math.min(1.5, (dx + 34) / 104));
+						return <g transform={`translate(${(a[0] + b[0]) / 2},${(a[1] + b[1]) / 2}) scale(${s}) translate(0,-16)`}>{holdBoth}</g>;
 					})()}
 			</g>
 		</g>

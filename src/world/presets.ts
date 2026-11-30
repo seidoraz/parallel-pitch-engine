@@ -26,7 +26,7 @@ const three = (a: number, b: number, c: number, roof?: Profile['roof']): Profile
 	roof,
 });
 
-const cityWarm = ['#b9a48a', '#c8bca8', '#9a8670', '#d7cdbd', '#8c7a66'];
+const cityWarm = ['#9c8a74', '#a89c88', '#857360', '#b3a894', '#766654'];
 const cityGrey = ['#9aa3ad', '#b8bec6', '#7d858f', '#c9ced5', '#6f7680'];
 const cityBrick = ['#8a4a3a', '#a65f48', '#7a3f33', '#b9a48a', '#6f5a4a'];
 
@@ -61,7 +61,7 @@ export const STADIUMS: Record<string, StadiumPreset> = {
 		seatStripe: 6,
 		letters: [{side: 'E', text: 'MES QUE UN CLUB', color: '#edbb00', tier: 0}],
 		concrete: '#d9d2c4',
-		facade: '#cfc6b4',
+		facade: '#b3a996',
 		facadeStyle: 'plain',
 		roof: '#c9ccd0',
 		ground: '#6f7364',

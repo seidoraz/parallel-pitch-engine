@@ -51,20 +51,20 @@ export const POSES3 = {
 	shrug: p({l: {raise: 20, bend: 105, inward: -0.4}, r: {raise: 20, bend: 105, inward: -0.4}, lh: 'open', rh: 'open', headRoll: 8, spinePitch: -3}),
 	crossed: p({l: {swing: 15, raise: 12, bend: 112, inward: 1}, r: {swing: 22, raise: 12, bend: 104, inward: 1}, lh: 'fist', rh: 'fist', headPitch: 3}),
 	hips: p({l: {raise: 38, bend: 100, inward: 0.85, swing: -10}, r: {raise: 38, bend: 100, inward: 0.85, swing: -10}, lh: 'fist', rh: 'fist', ll: {spread: 10}, rl: {spread: 10}, headPitch: 4}),
-	handsOnHead: p({l: {raise: 130, bend: 125, inward: 0.9}, r: {raise: 130, bend: 125, inward: 0.9}, lh: 'open', rh: 'open', headPitch: 8}),
-	facepalm: p({r: {swing: 40, raise: 28, bend: 140, inward: 0.85}, rh: 'open', headPitch: -14, headRoll: -6, spinePitch: 6}),
-	thinking: p({r: {swing: 30, raise: 10, bend: 145, inward: 0.55}, rh: 'fist', l: {swing: 15, raise: 10, bend: 100, inward: 1}, lh: 'relaxed', headRoll: -6, headYaw: -8}),
+	handsOnHead: p({l: {raise: 140, bend: 90, inward: 1, ik: [-78, -205, 18]}, r: {raise: 140, bend: 90, inward: 1, ik: [78, -205, 18]}, lh: 'open', rh: 'open', headPitch: 8}),
+	facepalm: p({r: {swing: 60, raise: 25, bend: 120, inward: 0.6, ik: [12, -112, 118]}, rh: 'open', headPitch: -14, headRoll: -6, spinePitch: 6}),
+	thinking: p({r: {swing: 30, raise: 10, bend: 145, inward: 0.55, ik: [18, -30, 105]}, rh: 'fist', l: {swing: 15, raise: 10, bend: 100, inward: 1}, lh: 'relaxed', headRoll: -6, headYaw: -8}),
 	heart: p({r: {swing: 30, raise: 8, bend: 120, inward: 1}, rh: 'open', headPitch: 6}),
 	slump: p({l: {raise: 4, bend: 4}, r: {raise: 4, bend: 4}, spinePitch: 14, headPitch: -22, bob: 8}),
 	kick: p({yaw: 60, rl: {swing: 70, knee: 20, ankle: -25, spread: 6}, ll: {swing: -12, knee: 12}, lean: -10, l: {raise: 55, swing: -20, bend: 30, inward: 0}, r: {raise: 40, swing: 30, bend: 25, inward: 0}, spineYaw: -12, lh: 'open', rh: 'open'}),
 	gk: p({l: {raise: 48, swing: 30, bend: 40, inward: 0}, r: {raise: 48, swing: 30, bend: 40, inward: 0}, lh: 'spread', rh: 'spread', ll: {spread: 18, knee: 30, swing: 14}, rl: {spread: 18, knee: 30, swing: 14}, lean: 14, bob: 0}),
-	lift: p({l: {raise: 165, swing: 6, bend: 42, inward: 1}, r: {raise: 165, swing: 6, bend: 42, inward: 1}, lh: 'grip', rh: 'grip', headPitch: 16, ll: {spread: 8}, rl: {spread: 8}}),
+	lift: p({reach: 1.12, l: {raise: 175, swing: 6, bend: 8, inward: 0, ik: [-52, -345, 12]}, r: {raise: 175, swing: 6, bend: 8, inward: 0, ik: [52, -345, 12]}, lh: 'grip', rh: 'grip', headPitch: 16, ll: {spread: 8}, rl: {spread: 8}}),
 	presenting: p({r: {swing: 45, raise: 30, bend: 50, inward: 0}, rh: 'open', l: {raise: 10, bend: 20}}),
 	thumbsUp: p({r: {swing: 35, raise: 10, bend: 100, inward: 0.1}, rh: 'thumbsUp', headRoll: 5}),
 	kneel: p({ll: {swing: 90, knee: 90, spread: 5}, rl: {swing: -5, knee: 115, spread: 5, ankle: 20}, l: {raise: 140, bend: 20, inward: 0}, r: {raise: 140, bend: 20, inward: 0}, lh: 'fist', rh: 'fist', headPitch: 30, lean: -8}),
 	pray: p({l: {swing: 40, raise: 5, bend: 120, inward: 1}, r: {swing: 40, raise: 5, bend: 120, inward: 1}, lh: 'open', rh: 'open', headPitch: -10}),
 	salute: p({r: {raise: 80, swing: 30, bend: 135, inward: 0.7}, rh: 'open'}),
-	shush: p({r: {swing: 35, raise: 6, bend: 150, inward: 0.55}, rh: 'point', headPitch: 4, headRoll: -4}),
+	shush: p({r: {swing: 35, raise: 6, bend: 150, inward: 0.55, ik: [6, -52, 120]}, rh: 'point', headPitch: 4, headRoll: -4}),
 	pointSky: p({l: {raise: 165, bend: 5, inward: 0}, r: {raise: 165, bend: 5, inward: 0}, lh: 'point', rh: 'point', headPitch: 26}),
 	badgeKiss: p({r: {swing: 35, raise: 6, bend: 140, inward: 1}, rh: 'grip', headPitch: -18, spinePitch: 6}),
 	handshake: p({r: {swing: 62, raise: 6, bend: 25, inward: 0.1}, rh: 'open', lean: 4, headPitch: 2}),
@@ -248,7 +248,12 @@ export const getPose3 = (name: string, t: number): Pose3 => {
 };
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const lerpArm = (a: ArmPose, b: ArmPose, t: number): ArmPose => ({swing: lerp(a.swing, b.swing, t), raise: lerp(a.raise, b.raise, t), bend: lerp(a.bend, b.bend, t), inward: lerp(a.inward, b.inward, t), twist: lerp(a.twist ?? 0, b.twist ?? 0, t)});
+const lerpArm = (a: ArmPose, b: ArmPose, t: number): ArmPose => {
+	const wa = a.ik ? (a.ikW ?? 1) : 0;
+	const wb = b.ik ? (b.ikW ?? 1) : 0;
+	const ik = a.ik && b.ik ? ([0, 1, 2].map((i) => a.ik![i] + (b.ik![i] - a.ik![i]) * t) as [number, number, number]) : (b.ik ?? a.ik);
+	return {swing: lerp(a.swing, b.swing, t), raise: lerp(a.raise, b.raise, t), bend: lerp(a.bend, b.bend, t), inward: lerp(a.inward, b.inward, t), twist: lerp(a.twist ?? 0, b.twist ?? 0, t), ik, ikW: lerp(wa, wb, Math.max(0, Math.min(1, t)))};
+};
 const lerpLeg = (a: LegPose, b: LegPose, t: number): LegPose => ({swing: lerp(a.swing, b.swing, t), spread: lerp(a.spread, b.spread, t), knee: lerp(a.knee, b.knee, t), ankle: lerp(a.ankle, b.ankle, t), turn: lerp(a.turn ?? 8, b.turn ?? 8, t)});
 
 export const lerpPose = (a: Pose3, b: Pose3, t: number): Pose3 => ({
@@ -269,4 +274,5 @@ export const lerpPose = (a: Pose3, b: Pose3, t: number): Pose3 => ({
 	lh: t < 0.5 ? a.lh : b.lh,
 	rh: t < 0.5 ? a.rh : b.rh,
 	air: lerp(a.air ?? 0, b.air ?? 0, t),
+	reach: lerp(a.reach ?? 1, b.reach ?? 1, t),
 });

@@ -112,8 +112,8 @@ const base = (m: CamMove, t: number, d: number, f?: {pos: V; heading: number}): 
 			const a0 = m.from ?? -70;
 			const a1 = m.to ?? 70;
 			const a = a0 + (a1 - a0) * e;
-			const h = 120 - 90 * Math.sin(e * Math.PI);
-			const r = 190 - 70 * Math.sin(e * Math.PI);
+			const h = 150 - 65 * Math.sin(e * Math.PI);
+			const r = 205 - 45 * Math.sin(e * Math.PI);
 			return {pos: around(a, r, h), target: [0, 0, 0], fov: m.fov ?? 50, yawSpeed: (a1 - a0) / Math.max(1, d)};
 		}
 		case 'crane': {
@@ -168,7 +168,7 @@ const base = (m: CamMove, t: number, d: number, f?: {pos: V; heading: number}): 
 					return {pos: ahead(-6.5, 2.5 * sd, 5.2), target: ahead(0.5, 0, 0.6), fov: m.fov ?? 44};
 				case 'goalCam': {
 					const gx = Math.sign(hx || 1) * 61;
-					return {pos: [gx + Math.sign(gx) * 4, 9, -P[2] * 0.15 + 2], target: [P[0] + Math.sign(gx) * 10, -3, P[2]], fov: m.fov ?? 40};
+					return {pos: [gx + Math.sign(gx) * 3, 5.5, -P[2] * 0.15 + 2], target: [Math.sign(gx) * 46, 0.4, P[2] * 0.3], fov: m.fov ?? 44};
 				}
 				default: {
 					return {pos: ahead(-5.2, -2.4 * sd, 1.9), target: ahead(0.6, 0, 0.85), fov: m.fov ?? 42};
@@ -227,7 +227,7 @@ export const pickFlyover = (style: FlyStyle, seed: string): CamMove => {
 	const dir = r(2) > 0.5 ? 1 : -1;
 	switch (s) {
 		case 'orbit':
-			return {type: 'orbit', from: ang, to: ang + dir * (40 + r(3) * 40), height: 95 + r(4) * 45, heightTo: 70 + r(5) * 25, radius: 165 + r(6) * 35, radiusTo: 135 + r(7) * 25, pace: r(8) > 0.5 ? 'inOut' : 'out'};
+			return {type: 'orbit', from: ang, to: ang + dir * (40 + r(3) * 40), height: 125 + r(4) * 40, heightTo: 100 + r(5) * 25, radius: 175 + r(6) * 30, radiusTo: 150 + r(7) * 20, pace: r(8) > 0.5 ? 'inOut' : 'out'};
 		case 'spiral':
 			return {type: 'spiral', from: ang, turn: dir * (150 + r(3) * 120), height: 170 + r(4) * 80, heightTo: 30 + r(5) * 25};
 		case 'reveal':

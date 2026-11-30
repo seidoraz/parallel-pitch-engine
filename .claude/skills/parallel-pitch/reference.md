@@ -148,6 +148,10 @@ Static: `idle confident armsUp armsOut fistPump point pointViewer pointUp shrug 
 Looping: `run walk dribble celebrateRun wave jump celebrate spin talk angryTalk laugh cry breathe`
 One-shot actions (start them at the beat, they get motion trails): `shoot header dive signContract`
 Pose changes blend with overshoot + anticipation dip; a blink fires on every expression change.
+Contact poses use arm IK (`ik: [x, y, z]` on an arm = hand target relative to the top of the neck, chest frame,
+y down, z forward): `facepalm handsOnHead thinking shush lift` always land the hand on the face/head/chin/lips
+or above the head, whatever the character's height. Use the same field for new contact poses.
+`lift` + `hold: 'trophy'` = trophy gripped by its base between both fists above the head.
 
 ## Expressions (`acts[].expr`)
 `neutral calm happy joy laugh grin smug sly smirk angry furious shock scared sad cry worried determined focused confused thinking dread bored shout love embarrassed disgust`
