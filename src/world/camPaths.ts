@@ -119,7 +119,8 @@ const base = (m: CamMove, t: number, d: number, f?: {pos: V; heading: number}): 
 		case 'crane': {
 			const s = m.side ?? 1;
 			const e = ease(k, m.pace ?? 'inOut');
-			return {pos: [0, 1.7 + 70 * e, s * (32 + 90 * e)], target: [0, 1.5 + 2 * (1 - e), 0], fov: m.fov ?? 55};
+			// rises inside the bowl: from pitch level up over the lower tier, stands stay in frame
+			return {pos: [0, 1.7 + 34 * e, s * (30 + 26 * e)], target: [0, 1.5 + 4 * e, -s * 18 * e], fov: m.fov ?? 58};
 		}
 		case 'flyover': {
 			const a = (m.angle ?? 0) * D;
@@ -167,7 +168,7 @@ const base = (m: CamMove, t: number, d: number, f?: {pos: V; heading: number}): 
 					return {pos: ahead(-6.5, 2.5 * sd, 5.2), target: ahead(0.5, 0, 0.6), fov: m.fov ?? 44};
 				case 'goalCam': {
 					const gx = Math.sign(hx || 1) * 61;
-					return {pos: [gx, 6.5, -P[2] * 0.15 + 2], target: [P[0] + Math.sign(gx) * 6, -2.5, P[2]], fov: m.fov ?? 38};
+					return {pos: [gx + Math.sign(gx) * 4, 9, -P[2] * 0.15 + 2], target: [P[0] + Math.sign(gx) * 10, -3, P[2]], fov: m.fov ?? 40};
 				}
 				default: {
 					return {pos: ahead(-5.2, -2.4 * sd, 1.9), target: ahead(0.6, 0, 0.85), fov: m.fov ?? 42};

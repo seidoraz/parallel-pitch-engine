@@ -307,8 +307,8 @@ export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, 
 	const backDec = torso.decal(Math.PI, 0.6);
 	const collarPts: P[] = [];
 	for (let k = -10; k <= 10; k++) {
-		const th = (k / 10) * 1.25;
-		if (torso.facing(th, 0.99) > -0.1) collarPts.push(P2(torso.pt(th, 0.995, 1)));
+		const th = (k / 10) * 0.85;
+		if (torso.facing(th, 0.99) > 0.05) collarPts.push(P2(torso.pt(th, 0.995, 1)));
 	}
 	parts.push({
 		key: 'torso',
@@ -453,10 +453,12 @@ export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, 
 					(() => {
 						const a = P2(sk.wr.l);
 						const b = P2(sk.wr.r);
-						// rest the object on the hands but never lower than just above the head top
+						// gripped by the base: scale so the base spans the two fists, base centred between them
+						const dx = Math.abs(a[0] - b[0]);
+						const s = Math.max(0.75, Math.min(1.7, (dx + 30) / 104));
 						const headTop = sk.headC[1] - 140 * (ch.body.headScale ?? 1.15);
-						const y = Math.min((a[1] + b[1]) / 2, headTop - 8);
-						return <g transform={`translate(${(a[0] + b[0]) / 2},${y})`}>{holdBoth}</g>;
+						const y = Math.min((a[1] + b[1]) / 2, headTop - 30 * s);
+						return <g transform={`translate(${(a[0] + b[0]) / 2},${y}) scale(${s}) translate(0,-14)`}>{holdBoth}</g>;
 					})()}
 			</g>
 		</g>

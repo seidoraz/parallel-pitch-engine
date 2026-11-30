@@ -177,7 +177,7 @@ const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number; floor:
 				t={t}
 				light={light}
 				hold={a.hold && !(a.hold === 'trophy' && cur.pose === 'lift') ? <g transform="scale(0.8) translate(0,30)"><PropShape kind={a.hold} /></g> : undefined}
-				holdBoth={a.hold === 'trophy' && cur.pose === 'lift' ? <g transform="scale(1.3) translate(0,-30)"><PropShape kind="trophy" /></g> : undefined}
+				holdBoth={a.hold === 'trophy' && cur.pose === 'lift' ? <PropShape kind="trophy" /> : undefined}
 			/>
 		</g>
 	);

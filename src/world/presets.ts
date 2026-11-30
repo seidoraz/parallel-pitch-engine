@@ -64,10 +64,10 @@ export const STADIUMS: Record<string, StadiumPreset> = {
 		facade: '#cfc6b4',
 		facadeStyle: 'plain',
 		roof: '#c9ccd0',
-		ground: '#8a8472',
+		ground: '#6f7364',
 		apron: '#3f7d3a',
 		grass: ['#3c963d', '#47a245'],
-		city: {density: 1.2, palette: cityWarm, parking: false, trees: 30},
+		city: {density: 1.2, palette: cityWarm, parking: false, trees: 60},
 	},
 	bernabeu: {
 		name: 'bernabeu',

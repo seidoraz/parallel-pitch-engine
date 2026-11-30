@@ -130,7 +130,7 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 				c = l > 0.6 ? shade(c, 0.07) : l > 0.28 ? c : shade(c, -0.2);
 			}
 			const isPitch = p.layer === 2 || p.layer === 1;
-			c = S.night ? (isPitch ? shade(c, -0.12) : night(c, p.lit)) : c;
+			c = S.night ? (isPitch ? shade(c, -0.12) : p.seat ? shade(c, -0.2) : night(c, p.lit)) : c;
 			c = fog(c, pr.z);
 			const d = pr.s.map((q, k) => `${k ? 'L' : 'M'}${q[0].toFixed(1)},${q[1].toFixed(1)}`).join('') + 'Z';
 			items.push({
@@ -356,7 +356,8 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 				})}
 			{(() => {
 				const sp = P.p([cam.pos[0] + S.sun[0] * 3000, cam.pos[1] + S.sun[1] * 3000, cam.pos[2] + S.sun[2] * 3000]);
-				return !S.night && sp ? <circle cx={sp[0]} cy={sp[1]} r={W * 0.45} fill="url(#w3sun)" opacity={time === 'dusk' ? 0.95 : 0.6} /> : null;
+				const hz0 = P.p([cam.pos[0] + P.f[0] * 2000, 0, cam.pos[2] + P.f[2] * 2000]);
+				return !S.night && sp && (!hz0 || sp[1] < hz0[1] - 40) ? <circle cx={sp[0]} cy={sp[1]} r={W * 0.22} fill="url(#w3sun)" opacity={time === 'dusk' ? 0.8 : 0.4} /> : null;
 			})()}
 			{(() => {
 				const hz = P.p([cam.pos[0] + P.f[0] * 2000, 0, cam.pos[2] + P.f[2] * 2000]);
