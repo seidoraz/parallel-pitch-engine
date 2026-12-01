@@ -87,6 +87,8 @@ const heroIn = (s: StorySpec, kit = kitOf(s)) => ({who: s.hero.who, kit, number:
 const name = (w?: Who) => (w ? (w.name ?? w.who.split('@')[0].toUpperCase()) : '');
 const crowd = (s: StorySpec) => s.crowdColors ?? ['#ffd23f', '#ffffff', '#e63946'];
 const tod = (s: StorySpec) => s.time ?? 'night';
+/** both line-ups waiting for kick-off in stadium flyovers */
+const teamsOf = (s: StorySpec) => (s.oppKit ? {home: s.hero.kit, away: s.oppKit, hero: {who: s.hero.who, number: s.hero.number}} : undefined);
 
 /* ----------------------------------- library ----------------------------------- */
 
@@ -101,7 +103,7 @@ export const VARIANTS: Record<Beat, V[]> = {
 				return [{...strike, dur: 1.6, speed: 0.5, beat: undefined, fx: [{type: 'flash', t: 0, dur: 0.12}, {type: 'impact', t: 0.15}], ui: [{type: 'stamp', text: `WHAT IF · ${s.year}`, t: 0.2}], transition: 'whip'}];
 			},
 		},
-		{id: 'flyTitle', slow: true, brief: '3D drone flyover of the stadium, WHAT IF title', kind: 'fly', build: (s, sd) => [flyover({stadium: s.stadium, time: tod(s), crowdColors: s.crowdColors, seed: sd, title: 'WHAT IF...', sub: `${s.place} · ${s.year}`})]},
+		{id: 'flyTitle', slow: true, brief: '3D drone flyover of the stadium, WHAT IF title', kind: 'fly', build: (s, sd) => [flyover({stadium: s.stadium, time: tod(s), crowdColors: s.crowdColors, seed: sd, title: 'WHAT IF...', sub: `${s.place} · ${s.year}`, teams: teamsOf(s)})]},
 		{id: 'headlineReal', brief: 'newspaper headline of the REAL event over the hero looking crushed', kind: 'headline', needs: (s) => !!s.realHeadline, build: (s) => [headlineInsert({text: s.realHeadline!, kicker: s.paper ?? s.year, who: s.hero.who, kit: s.hero.kit, expr: 'dread', pose: 'slump'})]},
 		{id: 'clockCold', brief: 'match clock ticking over a tense hero close-up', kind: 'clock', types: ['moment'], needs: (s) => !!s.clock, build: (s) => [clockShot({...heroIn(s, s.hero.kit), ...s.clock!, time: tod(s), crowdColors: s.crowdColors, label: s.clock!.label ?? `${s.place} · ${s.year}`})]},
 		{
@@ -317,7 +319,7 @@ export const VARIANTS: Record<Beat, V[]> = {
 				},
 			],
 		},
-		{id: 'flyOut', brief: '3D rise over the stadium, YOUR CALL?', kind: 'fly', build: (s, sd) => [{...flyover({stadium: s.stadium, time: tod(s), crowdColors: s.crowdColors, style: 'rise', seed: `${sd}|out`, title: 'YOUR CALL?', dur: 3.2}), fx: [{type: 'fadeOut', dur: 0.4}]}]},
+		{id: 'flyOut', brief: '3D rise over the stadium, YOUR CALL?', kind: 'fly', build: (s, sd) => [{...flyover({stadium: s.stadium, time: tod(s), crowdColors: s.crowdColors, style: 'rise', seed: `${sd}|out`, title: 'YOUR CALL?', dur: 3.2, teams: teamsOf(s)}), fx: [{type: 'fadeOut', dur: 0.4}]}]},
 		{
 			id: 'mirror', brief: 'hero shrugs then points at the viewer, studio',
 			build: (s) => [

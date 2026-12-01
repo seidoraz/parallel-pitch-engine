@@ -17,12 +17,31 @@ type Base = {say?: string; patch?: Partial<Shot>};
 const STUDIO = {type: 'studio' as const};
 
 /* 1. Drone flyover / establishing shot over a 3D stadium */
+/** Both teams lined up for kick-off (each in its own half, centre forwards on the circle), standing still. */
+export const kickoff = (homeKit: K, awayKit: K, o: {homeForm?: string; awayForm?: string; hero?: {who: string; number?: number | string}; homeKeeper?: K; awayKeeper?: K} = {}): NonNullable<NonNullable<Shot['arena']>['players']> => {
+	const team = (kit: K, form: string, side: 1 | -1, keeper: K, seed: number) =>
+		(FORMATIONS[form] ?? FORMATIONS['433']).map(([x, z], i) => {
+			// pull the shape into the own half: forwards stand on the halfway line / centre circle
+			const u = i === 0 ? -50 : Math.min(side === 1 ? -1.5 : -10.5, x * 0.92 - 1.5); // only the kicking side stands in the circle
+			const zz = i > 0 && x > -8 ? Math.sign(z || (i % 2 ? 1 : -1)) * Math.max(Math.abs(z) * 0.8, 4) : z;
+			const isHero = side === 1 && o.hero && i === (FORMATIONS[form] ?? FORMATIONS['433']).length - 2;
+			return {
+				who: i === 0 ? 'keeper' : isHero ? o.hero!.who : EXTRAS[(i + seed) % EXTRAS.length],
+				kit: i === 0 ? keeper : kit,
+				number: i === 0 ? 1 : isHero ? (o.hero!.number ?? 9) : i + 1,
+				pose: i === 0 ? 'gk' : 'idle',
+				path: [{t: 0, at: [u * side, zz * side] as [number, number]}],
+			};
+		});
+	return [...team(homeKit, o.homeForm ?? '433', 1, o.homeKeeper ?? 'gkYellow', 1), ...team(awayKit, o.awayForm ?? '442', -1, o.awayKeeper ?? 'gkGreen', 4)];
+};
+
 export const flyover = (
-	o: Base & {stadium: string; time?: 'day' | 'dusk' | 'night'; crowd?: number; crowdColors?: string[]; move?: CamMove; style?: FlyStyle; seed?: string; dur?: number; title?: string; sub?: string; stamp?: string; place?: string},
+	o: Base & {stadium: string; time?: 'day' | 'dusk' | 'night'; crowd?: number; crowdColors?: string[]; move?: CamMove; style?: FlyStyle; seed?: string; dur?: number; title?: string; sub?: string; stamp?: string; place?: string; /** both teams waiting for kick-off on the pitch */ teams?: {home: K; away: K; hero?: {who: string; number?: number | string}}},
 ): Shot => ({
 	dur: o.dur ?? 3.6,
 	set: STUDIO,
-	arena: {stadium: o.stadium, time: o.time ?? 'day', crowd: o.crowd ?? 0.85, crowdColors: o.crowdColors, cam: o.move ?? pickFlyover(o.style ?? 'auto', o.seed ?? `${o.stadium}|${o.say ?? ''}|${o.title ?? ''}`)},
+	arena: {stadium: o.stadium, time: o.time ?? 'day', crowd: o.crowd ?? 0.85, crowdColors: o.crowdColors, cam: o.move ?? pickFlyover(o.style ?? 'auto', o.seed ?? `${o.stadium}|${o.say ?? ''}|${o.title ?? ''}`), ...(o.teams ? {players: kickoff(o.teams.home, o.teams.away, {hero: o.teams.hero}), ball: [{t: 0, at: [0, 0.11, 0] as [number, number, number]}], ballAtFeet: false} : {})},
 	ui: [
 		...(o.title ? [{type: 'title', text: o.title, sub: o.sub, t: 0.3, y: 260} as UiSpec] : []),
 		...(o.stamp ? [{type: 'stamp', text: o.stamp, t: 0.2, y: 1200, x: 760} as UiSpec] : []),

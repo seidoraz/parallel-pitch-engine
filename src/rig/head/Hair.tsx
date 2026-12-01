@@ -349,6 +349,11 @@ export const HairFront: React.FC<{g: HairGeo | null; h: HairDNA; f: FaceDNA; pro
 				<clipPath id={`ch${uid}`}>
 					<path d={g.hullD} />
 				</clipPath>
+				{/* headband stays on the head: hair hull + skull (it overshot long hair in profile) */}
+				<clipPath id={`hb${uid}`}>
+					<path d={g.hullD} />
+					{skullD && <path d={skullD} />}
+				</clipPath>
 				<linearGradient id={`fd${uid}`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={proj.at(0, -70)[1]} y2={proj.at(Math.PI / 2, -25)[1]}>
 					<stop offset="0" stopColor={f.skin} stopOpacity="0" />
 					<stop offset="1" stopColor={f.skin} stopOpacity="0.7" />
@@ -442,7 +447,7 @@ export const HairFront: React.FC<{g: HairGeo | null; h: HairDNA; f: FaceDNA; pro
 				(() => {
 					const band = surfMesh(proj, S, () => h.hairline - 20, () => h.hairline - 9, (th, y) => vol(h, th, y) + 2.5, 48, 1);
 					return band.d ? (
-						<g>
+						<g clipPath={`url(#hb${uid})`}>
 							<path d={band.d} fill={h.headband} stroke={h.headband} strokeWidth={1.2} />
 							<path d={band.d} fill="none" stroke={darken(h.headband, 0.35)} strokeWidth={0.8} opacity={0.5} />
 						</g>
