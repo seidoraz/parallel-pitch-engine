@@ -34,7 +34,8 @@ names throw at render time.
    or competition logos.**
 
 3. **Write** `src/episodes/<slug>.ts` (export an `Episode`), add it to `src/episodes/index.ts`.
-   Build mostly from macros (`src/engine/macros.ts`), hand-write the special shots.
+   Build with the story engine (`src/engine/story.ts`, example `src/episodes/story-demo.ts`): spec → `buildWeek` →
+   `planText` → write lines to match the shots. Hand-write only special shots (macros in `src/engine/macros.ts`).
    Reference episodes: `ronaldo-barca-2003.ts`, `messi-stays-2021.ts` (macros + 3D), `messi-spain.ts` (hand-written 2D).
 
 4. **Check** — always, in this order:

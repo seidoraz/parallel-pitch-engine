@@ -18,6 +18,20 @@ export const myEpisode: Episode = {
 ```
 Register it in `src/episodes/index.ts`.
 
+## Story engine (`src/engine/story.ts`) — default way to build a Short
+
+A Short = a `StorySpec` (type `moment | transfer | legend`, hero, rival, coach, mates, keeper, kits, stadium,
+time, year, place, `realHeadline`, `altHeadline`, `clock`, `score`, `stats`, `lines`). The engine tells it in
+six beats `hook → setup → turn → consequence → stats → question`; each beat has 4–6 variants in `VARIANTS`
+and the seed picks one. Rules: no shot kind (3D fly, split, headline, crowd, clock, versus) twice in a Short,
+neighbouring Shorts never open the same way, and `buildWeek(specs)` throws if two Shorts share a beat sequence.
+Each Short of a week gets its own palette (grade + caption accent); rooms (locker, tunnel, press) keep their own look.
+
+1. Write the spec without `lines`, run `buildWeek`, print `planText(spec, ep.beats)` to see what each shot shows.
+2. Write `lines` per beat in shot order (the `turn` goal variants have 4 shots, `signing` has 2).
+   Words must match the picture; pin a variant with `force: {turn: 'goalReplay'}` if needed.
+Example: `src/episodes/story-demo.ts`.
+
 ## Scene macros (`src/engine/macros.ts`) — use these first
 
 Every macro takes `say` (caption line) and `patch` (override any field of its main shot).
@@ -34,6 +48,11 @@ Every macro takes `say` (caption line) and `patch` (override any field of its ma
 | `question({who, kit, number})` | 1 | CTA: points at the viewer, shrugs, fade out |
 | `tactics({stadium, home:{kit, formation}, away:{kit, formation}, players:[{who,kit,number,path}], ball})` | 1 | top-down tactics board: full 11 v 11 kit tokens (formations `433 442 4231 352`), named movers take a formation slot |
 | `versus({left:{who,kit,number}, right:{…}, leftName, rightName, color})` | 1 | face-off two-shot with VS card |
+| `headlineInsert({text, kicker, who, kit, expr, pose})` | 1 | newspaper slammed in, subject reacting below |
+| `clockShot({who, kit, from, to, label})` | 1 | match clock ticking (89 → 93) over a tense close-up |
+| `crowdCutaway({colors, mood: 'joy'|'despair'})` | 1 | supporters in club colours celebrating / in despair |
+| `replay(shot, {speed, label})` | 1 | TV replay of any shot: slower, desaturated, REPLAY badge |
+| `splitScreen({a, b, labels, colors, dir: 'v'|'h'})` + `portrait({who, kit, pose, expr, set})` | 1 | two takes side by side (`v`) or stacked (`h`) with a slanted divider |
 
 `celebrate`: `kneeSlide airplane shush pointSky badgeKiss armsUp jump celebrate`.
 `kit: 'auto'` (or omitted for press/witness) = the character's own outfit (coaches: coat/suit/jacket).
@@ -163,8 +182,9 @@ Keys interpolate (`ease`: `linear in out inOut back elastic snap`). Framing pres
 ## Props, FX, UI
 Props: `{type:'ball', path:[{t,x,y,scale?,arc?}], size, spin, trail}` (`arc` = parabola height in px for that flight) ·
 `{type:'trophy'|'ballondor'|'contract'|'phone'|'medal'|'boot', x, y, scale, t, pop, float, glow}`
+Grade: `shot.grade` / `ep.grade` = `auto none day night dusk warm cool studio retro teal gold` (auto = from set + time). Shot `filter` = CSS filter.
 FX: `rays warm cool drama sepia letterbox novignette nograin` · `{type:'flash'|'impact'|'confetti'|'speedLines'|'fadeIn'|'fadeOut', t, dur, colors}`
-UI: `title stamp stat score headline lowerThird counter versus` (see `src/engine/ui/Overlays.tsx`).
+UI: `title stamp stat score headline lowerThird counter versus replay clock splitLabel` (see `src/engine/ui/Overlays.tsx`).
 
 ## Tools
 - `node scripts/qa.mjs [Id]` — static QA (seconds): UI/captions over faces = ERROR; cut faces, overlapping heads, same framing twice, fast lines = WARN.

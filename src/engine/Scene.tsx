@@ -14,7 +14,7 @@ import {PropShape, WorldProp} from './props';
 import {SETS} from './sets';
 import {ArenaView} from '../world/ArenaView';
 import {actorId, actorPos, headInfo, shotCamera} from './sceneMath';
-import {LightCtx} from './style';
+import {LightCtx, STYLE} from './style';
 import type {ActorSpec, Episode, GradeName, Shot} from './types';
 import {Captions, chunkWords, timeWords, type Word} from './ui/Captions';
 import {NameTag, Overlay} from './ui/Overlays';
@@ -187,7 +187,54 @@ const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number; floor:
 /* shot                                                                 */
 /* ------------------------------------------------------------------ */
 
+/** Split screen: each half is a full sub-shot, slid so its centre sits in the middle of its half, with a slanted divider. */
+const SplitView: React.FC<{shot: Shot; words: Word[]; epGrade?: GradeName}> = ({shot, words, epGrade}) => {
+	const frame = useCurrentFrame();
+	const {width: W, height: H, fps} = useVideoConfig();
+	const sp = shot.split!;
+	const h = sp.dir === 'h';
+	const k = ease('out', clamp(frame / (fps * 0.35)));
+	const sl = 60; // slant of the divider (px)
+	const clipA = h ? `polygon(0 0, 100% 0, 100% ${50 - (sl / H) * 50}%, 0 ${50 + (sl / H) * 50}%)` : `polygon(0 0, ${50 + (sl / W) * 50}% 0, ${50 - (sl / W) * 50}% 100%, 0 100%)`;
+	const clipB = h ? `polygon(0 ${50 + (sl / H) * 50}%, 100% ${50 - (sl / H) * 50}%, 100% 100%, 0 100%)` : `polygon(${50 + (sl / W) * 50}% 0, 100% 0, 100% 100%, ${50 - (sl / W) * 50}% 100%)`;
+	// stacked halves show the upper-middle band of each sub-shot (where faces sit), not its centre
+	const off = (side: -1 | 1) => (h ? `translateY(${(side < 0 ? -0.22 : 0.56) * H + (1 - k) * side * H * 0.5}px)` : `translateX(${side * (W / 4) + (1 - k) * side * W * 0.5}px)`);
+	const sub = (x: Shot): Shot => ({...x, dur: shot.dur, transition: 'cut', say: undefined});
+	return (
+		<AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
+			<AbsoluteFill style={{clipPath: clipA}}>
+				<AbsoluteFill style={{transform: off(-1)}}>
+					<ShotView shot={sub(sp.a)} words={shot.speaker && sp.a.speaker === shot.speaker ? words : []} epGrade={epGrade} />
+				</AbsoluteFill>
+			</AbsoluteFill>
+			<AbsoluteFill style={{clipPath: clipB}}>
+				<AbsoluteFill style={{transform: off(1)}}>
+					<ShotView shot={sub(sp.b)} words={shot.speaker && sp.b.speaker === shot.speaker ? words : []} epGrade={epGrade} />
+				</AbsoluteFill>
+			</AbsoluteFill>
+			<svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={{position: 'absolute'}}>
+				{h ? (
+					<line x1={0} y1={H / 2 + sl} x2={W * k} y2={H / 2 + sl - 2 * sl * k} stroke={STYLE.accent} strokeWidth={14} strokeLinecap="round" />
+				) : (
+					<line x1={W / 2 + sl} y1={0} x2={W / 2 + sl - 2 * sl * k} y2={H * k} stroke={STYLE.accent} strokeWidth={14} strokeLinecap="round" />
+				)}
+				{(sp.labels ?? []).map((txt, i) =>
+					txt ? <Overlay key={i} W={W} H={H} t={frame / fps} shotDur={shot.dur} u={{type: 'splitLabel', text: txt, side: i ? 'b' : 'a', dir: sp.dir, color: sp.colors?.[i], t: 0.25}} /> : null,
+				)}
+				{(shot.ui ?? []).map((u, i) => (
+					<Overlay key={`u${i}`} W={W} H={H} t={frame / fps} shotDur={shot.dur} u={u} />
+				))}
+			</svg>
+		</AbsoluteFill>
+	);
+};
+
 export const ShotView: React.FC<{shot: Shot; words: Word[]; first?: boolean; epGrade?: GradeName}> = ({shot, words, first, epGrade}) => {
+	if (shot.split) return <SplitView shot={shot} words={words} epGrade={epGrade} />;
+	return <ShotBody shot={shot} words={words} first={first} epGrade={epGrade} />;
+};
+
+const ShotBody: React.FC<{shot: Shot; words: Word[]; first?: boolean; epGrade?: GradeName}> = ({shot, words, first, epGrade}) => {
 	const frame = useCurrentFrame();
 	const {width: W, height: H, fps} = useVideoConfig();
 	const t = (frame / fps) * (shot.speed ?? 1);
@@ -208,6 +255,7 @@ export const ShotView: React.FC<{shot: Shot; words: Word[]; first?: boolean; epG
 	// whip: overscaled so the frame edge never shows; zoom: light blur only
 	if (tr === 'whip') wrapStyle = {transform: `scale(${1 + (1 - k) * 0.35}) translateX(${(1 - ease('out', k)) * W * 0.12}px)`, filter: k < 1 ? `blur(${(1 - k) * 18}px)` : undefined};
 	if (tr === 'zoom') wrapStyle = {transform: `scale(${1 + (1 - ease('out', k)) * 0.25})`, filter: k < 0.8 ? `blur(${(1 - k) * 6}px)` : undefined};
+	if (shot.filter) wrapStyle = {...wrapStyle, filter: [wrapStyle.filter, shot.filter].filter(Boolean).join(' ')};
 	if (tr === 'glitch' && frame < 6) wrapStyle = {transform: `translate(${(frame % 2 ? -1 : 1) * 30}px, ${(frame % 3) * 8}px)`, filter: 'hue-rotate(90deg) saturate(3)'};
 
 	return (

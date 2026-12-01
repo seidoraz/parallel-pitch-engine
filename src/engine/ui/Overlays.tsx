@@ -10,7 +10,13 @@ export type UiSpec =
 	| {type: 'headline'; text: string; kicker?: string; t?: number; dur?: number}
 	| {type: 'lowerThird'; text: string; sub?: string; t?: number; dur?: number; color?: string}
 	| {type: 'counter'; from?: number; to: number; label: string; t?: number; dur?: number; prefix?: string; suffix?: string; y?: number}
-	| {type: 'versus'; left: string; right: string; t?: number; dur?: number; leftColor?: string; rightColor?: string};
+	| {type: 'versus'; left: string; right: string; t?: number; dur?: number; leftColor?: string; rightColor?: string}
+	/** TV replay bug: blinking REPLAY badge + frame corners */
+	| {type: 'replay'; t?: number; dur?: number; label?: string}
+	/** match clock ticking from `from` to `to` minutes (e.g. 89 → 93) */
+	| {type: 'clock'; from: number; to: number; t?: number; dur?: number; label?: string; y?: number}
+	/** big label in one half of a split screen */
+	| {type: 'splitLabel'; text: string; side: 'a' | 'b'; dir?: 'v' | 'h'; color?: string; t?: number; dur?: number};
 
 type P = {W: number; H: number; t: number; shotDur: number};
 
@@ -135,17 +141,20 @@ export const Overlay: React.FC<P & {u: UiSpec}> = ({W, H, t, shotDur, u}) => {
 		}
 		case 'headline': {
 			const k = ease('out', L.i);
-			const w = W * 0.9;
-			const y = H * 0.08;
+			const w = W * 0.94;
+			const y = H * 0.07;
+			const lines = wrap(u.text, 14);
+			const hh = (110 + lines.length * 108) * s;
 			return (
-				<g opacity={vis} transform={`translate(${W / 2},${y}) rotate(${-4 + 4 * k}) scale(${0.6 + 0.4 * k})`}>
-					<rect x={-w / 2} y={0} width={w} height={300 * s} fill="#f5efe0" stroke={STYLE.outline} strokeWidth={6} />
+				<g opacity={vis} transform={`translate(${W / 2},${y}) rotate(${-7 + 5 * k}) scale(${1.6 - 0.6 * k})`}>
+					<rect x={-w / 2 + 14} y={14} width={w} height={hh} fill="#000" opacity={0.35} />
+					<rect x={-w / 2} y={0} width={w} height={hh} fill="#f5efe0" stroke={STYLE.outline} strokeWidth={6} />
 					<text x={0} y={52 * s} textAnchor="middle" fontFamily="Georgia, serif" fontWeight={700} fontSize={36 * s} fill="#1d1412">
 						{u.kicker ?? 'THE DAILY PITCH'}
 					</text>
 					<line x1={-w / 2 + 20} x2={w / 2 - 20} y1={70 * s} y2={70 * s} stroke="#1d1412" strokeWidth={4} />
-					{wrap(u.text, 18).map((line, i) => (
-						<text key={i} x={0} y={(150 + i * 80) * s} textAnchor="middle" fontFamily={STYLE.titleFont} fontSize={72 * s} fill="#1d1412">
+					{lines.map((line, i) => (
+						<text key={i} x={0} y={(168 + i * 108) * s} textAnchor="middle" fontFamily={STYLE.titleFont} fontSize={100 * s} fill="#1d1412">
 							{line}
 						</text>
 					))}
@@ -185,6 +194,64 @@ export const Overlay: React.FC<P & {u: UiSpec}> = ({W, H, t, shotDur, u}) => {
 					</text>
 					<text y={90 * s} textAnchor="middle" {...txt(66 * s)}>
 						{u.label}
+					</text>
+				</g>
+			);
+		}
+		case 'replay': {
+			const k = ease('back', L.i);
+			const blink = Math.floor(t * 2.2) % 2 === 0;
+			const m = 46 * s;
+			const c = 70 * s;
+			const corner = (x: number, y: number, sx: number, sy: number) => <path d={`M ${x},${y + sy * c} L ${x},${y} L ${x + sx * c},${y}`} fill="none" stroke="#fff" strokeWidth={7 * s} strokeLinecap="round" opacity={0.85} />;
+			return (
+				<g opacity={vis}>
+					{corner(m, m + 120 * s, 1, 1)}
+					{corner(W - m, m + 120 * s, -1, 1)}
+					{corner(m, H - m - 260 * s, 1, -1)}
+					{corner(W - m, H - m - 260 * s, -1, -1)}
+					<g transform={`translate(${W - 70 * s},${110 * s}) scale(${k})`}>
+						<rect x={-250 * s} y={-44 * s} width={250 * s} height={88 * s} rx={14 * s} fill="#0e1224" stroke={STYLE.outline} strokeWidth={5} />
+						<circle cx={-210 * s} cy={0} r={15 * s} fill="#ff2d3a" opacity={blink ? 1 : 0.25} />
+						<text x={-110 * s} y={18 * s} textAnchor="middle" {...txt(50 * s, '#fff', 'none', 0)}>
+							{u.label ?? 'REPLAY'}
+						</text>
+					</g>
+				</g>
+			);
+		}
+		case 'clock': {
+			const k = ease('back', L.i);
+			const p = clamp((t - t0) / Math.max(0.1, dur * 0.85));
+			const mins = u.from + (u.to - u.from) * p;
+			const mm = Math.floor(mins);
+			const ss = Math.floor((mins - mm) * 60);
+			const str = `${mm}:${String(ss).padStart(2, '0')}`;
+			const y = u.y ?? H * 0.1;
+			return (
+				<g opacity={vis} transform={`translate(${W / 2},${y}) scale(${k})`}>
+					<rect x={-230 * s} y={-80 * s} width={460 * s} height={160 * s} rx={22 * s} fill="#0b0e18" stroke={STYLE.outline} strokeWidth={7} />
+					<rect x={-214 * s} y={-64 * s} width={428 * s} height={128 * s} rx={14 * s} fill="none" stroke={STYLE.accent} strokeWidth={3} opacity={0.6} />
+					<text x={0} y={38 * s} textAnchor="middle" fontFamily="'Courier New', monospace" fontWeight={700} fontSize={112 * s} fill="#ff4d3a" style={{filter: 'drop-shadow(0 0 10px #ff4d3a)'}}>
+						{str}
+					</text>
+					{u.label && (
+						<text x={0} y={128 * s} textAnchor="middle" {...txt(44 * s, '#fff')}>
+							{u.label}
+						</text>
+					)}
+				</g>
+			);
+		}
+		case 'splitLabel': {
+			const k = ease('back', L.i);
+			const h = (u.dir ?? 'v') === 'h';
+			const x = h ? W * 0.5 : u.side === 'a' ? W * 0.27 : W * 0.73;
+			const y = h ? (u.side === 'a' ? H * 0.08 : H * 0.53) : H * 0.2;
+			return (
+				<g opacity={vis} transform={`translate(${x},${y}) scale(${k}) rotate(${u.side === 'a' ? -3 : 3})`}>
+					<text textAnchor="middle" {...txt(78 * s, u.color ?? '#fff')}>
+						{u.text}
 					</text>
 				</g>
 			);

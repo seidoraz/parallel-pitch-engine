@@ -1,0 +1,409 @@
+/**
+ * Story engine: a Short is a story TYPE (moment / transfer / legend) told in six BEATS
+ * (hook → setup → turn → consequence → stats → question). Each beat has a library of
+ * 4–6 directed variants; a seed picks one per beat, so Shorts stop sharing the same shot chain.
+ * `buildWeek` guarantees no two Shorts of a week share the same beat sequence.
+ */
+import type {ExprName} from '../rig/expressions';
+import {
+	clockShot,
+	contractSigning,
+	crowdCutaway,
+	flyover,
+	goalSequence,
+	headlineInsert,
+	portrait,
+	pressConference,
+	question,
+	replay,
+	rivalReaction,
+	splitScreen,
+	statReveal,
+	tactics,
+	trophyLift,
+	versus,
+} from './macros';
+import type {Episode, GradeName, Shot} from './types';
+import type {PlayerCam} from '../world/camPaths';
+
+export type StoryType = 'moment' | 'transfer' | 'legend';
+export const BEATS = ['hook', 'setup', 'turn', 'consequence', 'stats', 'question'] as const;
+export type Beat = (typeof BEATS)[number];
+
+type Who = {who: string; kit: string; number?: number | string; name?: string};
+
+export type StorySpec = {
+	id: string;
+	title: string;
+	type: StoryType;
+	seed?: string;
+	hero: Who;
+	/** rival / foil (the keeper beaten, the club left behind, the GOAT compared to) */
+	rival?: Who;
+	coach?: Who;
+	mates?: Who[];
+	keeper?: Who;
+	/** transfer: kit of the new club (hero.kit is the old one) */
+	newKit?: string;
+	oppKit?: string;
+	stadium: string;
+	time?: 'day' | 'dusk' | 'night';
+	crowdColors?: string[];
+	year: string;
+	place: string;
+	/** headline of the real event (hook) and of the alternate one (consequence) */
+	realHeadline?: string;
+	altHeadline?: string;
+	paper?: string;
+	clock?: {from: number; to: number; label?: string};
+	score?: {home: string; away: string; hs: number; as: number; homeColor?: string; awayColor?: string};
+	stats: [string, string | number][];
+	labels?: [string, string];
+	celebrate?: Parameters<typeof goalSequence>[0]['celebrate'];
+	/** spoken lines per beat; assigned in order to the beat's shots */
+	lines?: Partial<Record<Beat, string[]>>;
+	grade?: GradeName;
+	accent?: string;
+	/** pin a variant for a beat (id from VARIANTS) */
+	force?: Partial<Record<Beat, string>>;
+};
+
+/** kind: shots of the same kind (fly = 3D flyover, split, headline, crowd) appear at most once per Short */
+type V = {id: string; brief?: string; kind?: 'fly' | 'split' | 'headline' | 'crowd' | 'clock' | 'versus'; types?: StoryType[]; needs?: (s: StorySpec) => boolean; build: (s: StorySpec, seed: string) => Shot[]};
+
+const kitOf = (s: StorySpec) => (s.type === 'transfer' && s.newKit ? s.newKit : s.hero.kit);
+const heroIn = (s: StorySpec, kit = kitOf(s)) => ({who: s.hero.who, kit, number: s.hero.number});
+const name = (w?: Who) => (w ? (w.name ?? w.who.split('@')[0].toUpperCase()) : '');
+const crowd = (s: StorySpec) => s.crowdColors ?? ['#ffd23f', '#ffffff', '#e63946'];
+const tod = (s: StorySpec) => s.time ?? 'night';
+
+/* ----------------------------------- library ----------------------------------- */
+
+export const VARIANTS: Record<Beat, V[]> = {
+	hook: [
+		{id: 'flyTitle', brief: '3D drone flyover of the stadium, WHAT IF title', kind: 'fly', build: (s, sd) => [flyover({stadium: s.stadium, time: tod(s), crowdColors: s.crowdColors, seed: sd, title: 'WHAT IF...', sub: `${s.place} · ${s.year}`})]},
+		{id: 'headlineReal', brief: 'newspaper headline of the REAL event over the hero looking crushed', kind: 'headline', needs: (s) => !!s.realHeadline, build: (s) => [headlineInsert({text: s.realHeadline!, kicker: s.paper ?? s.year, who: s.hero.who, kit: s.hero.kit, expr: 'dread', pose: 'slump'})]},
+		{id: 'clockCold', brief: 'match clock ticking over a tense hero close-up', kind: 'clock', types: ['moment'], needs: (s) => !!s.clock, build: (s) => [clockShot({...heroIn(s, s.hero.kit), ...s.clock!, time: tod(s), crowdColors: s.crowdColors, label: s.clock!.label ?? `${s.place} · ${s.year}`})]},
+		{
+			id: 'splitRealAlt', brief: 'split screen: REAL (hero sad) | WHAT IF (hero celebrating)', kind: 'split',
+			build: (s) => [
+				splitScreen({
+					a: portrait({...heroIn(s, s.hero.kit), pose: 'slump', expr: 'sad', set: {type: 'bokeh', time: 'dusk'}}),
+					b: portrait({...heroIn(s), pose: 'fistPump', expr: 'joy', set: {type: 'bokeh', time: 'night'}}),
+					labels: s.labels ?? ['REAL', 'WHAT IF'],
+					colors: ['#9fb3c8', '#ffd23f'],
+				}),
+			],
+		},
+		{id: 'crowdYear', brief: 'fans in the stands + WHAT IF title', kind: 'crowd', build: (s) => [crowdCutaway({colors: crowd(s), time: tod(s), patch: {ui: [{type: 'title', text: 'WHAT IF...', sub: s.year, t: 0.2, y: 260}]}})]},
+		{
+			id: 'coldClose', brief: 'hero close-up in the stadium, year stamp + name strap',
+			build: (s) => [
+				{
+					...portrait({...heroIn(s, s.hero.kit), pose: 'breathe', expr: 'focused', expr2: 'determined', frame: 'cu', dur: 2.2, set: {type: 'stadium', time: tod(s), crowd: s.crowdColors, blur: 6, hype: 0.3}}),
+					ui: [{type: 'stamp', text: s.year, t: 0.1}],
+					transition: 'zoom',
+				},
+			],
+		},
+	],
+	setup: [
+		{
+			id: 'locker', brief: 'locker room: hero worried, team-mate reassures',
+			build: (s) => {
+				const m = s.mates?.[0];
+				return [
+					{
+						dur: 2.6,
+						set: {type: 'locker', color: '#2a1d16'},
+						actors: [
+							{who: s.hero.who, kit: s.hero.kit, number: s.hero.number, x: m ? 360 : 540, y: 1700, turn: m ? 0.35 : 0, acts: [{t: 0, pose: 'thinking', expr: 'worried', look: [0.4, 0.2]}, {t: 1.4, pose: 'confident', expr: 'determined'}]},
+							...(m ? [{who: m.who, kit: m.kit, number: m.number, x: 770, y: 1690, turn: -0.4, acts: [{t: 0, pose: 'idle' as const, expr: 'worried' as ExprName, look: [-0.8, 0.2] as [number, number]}, {t: 1.0, pose: 'thumbsUp' as const, expr: 'grin' as ExprName}]}] : []),
+						],
+						camera: m ? [{t: 0, frame: 'two', on: [s.hero.who, m.who], zoom: 1.15}, {t: 2.6, frame: 'two', on: [s.hero.who, m.who], zoom: 1.3}] : [{t: 0, frame: 'ms', on: s.hero.who}, {t: 2.6, frame: 'mcu', on: s.hero.who}],
+						ui: [{type: 'stamp', text: s.year, t: 0.1, dur: 2.2}],
+						transition: 'whip',
+					},
+				];
+			},
+		},
+		{id: 'press', brief: 'coach at a press conference', needs: (s) => !!s.coach, build: (s) => [pressConference({who: s.coach!.who, kit: s.coach!.kit, expr: 'smug'})]},
+		{
+			id: 'tunnel', brief: 'hero and mates walk out of the tunnel (from behind)',
+			build: (s) => {
+				const ms = (s.mates ?? []).slice(0, 2);
+				const xs = ms.length === 2 ? [280, 540, 800] : ms.length === 1 ? [380, 700] : [540];
+				const all = [s.hero, ...ms];
+				const order = ms.length === 2 ? [ms[0], s.hero, ms[1]] : all;
+				return [
+					{
+						dur: 2.8,
+						set: {type: 'tunnel'},
+						actors: order.map((w, i) => ({who: w.who, kit: w === s.hero ? kitOf(s) : w.kit, number: w.number, x: xs[i], y: w === s.hero ? 1720 : 1660, turn: 1.64, acts: [{t: 0, pose: 'walk' as const, expr: 'focused' as ExprName}]})),
+						camera: [{t: 0, x: 540, y: 1300, zoom: 1.12}, {t: 2.8, x: 540, y: 1260, zoom: 1.04, ease: 'out'}],
+						transition: 'whip',
+					},
+				];
+			},
+		},
+		{
+			id: 'tactics', brief: 'tactics board, hero’s run drawn on the pitch',
+			types: ['moment', 'transfer'],
+			build: (s) => [
+				tactics({
+					stadium: s.stadium,
+					home: {kit: kitOf(s), formation: '433'},
+					away: {kit: s.oppKit ?? 'chelsea2005', formation: '442'},
+					players: [{who: s.hero.who, kit: kitOf(s), number: s.hero.number, path: [{t: 0, at: [-6, 6]}, {t: 3.4, at: [18, -2]}]}],
+					ball: [{t: 0, at: [-5, 0.11, 6]}, {t: 3.4, at: [19, 0.11, -2]}],
+				}),
+			],
+		},
+		{id: 'versus', brief: 'VS card: hero vs rival', kind: 'versus', needs: (s) => !!s.rival, build: (s) => [versus({left: heroIn(s), right: {who: s.rival!.who, kit: s.rival!.kit, number: s.rival!.number}, leftName: name(s.hero), rightName: name(s.rival)})]},
+		{id: 'signing', brief: '2 shots: signs the contract (with coach) / grin close-up', types: ['transfer'], build: (s) => contractSigning({who: s.hero.who, kit: kitOf(s), witness: s.coach?.who, witnessKit: s.coach?.kit, year: s.year})},
+	],
+	turn: [
+		{id: 'goal', brief: '4 shots: run (3D) / strike / keeper beaten / celebration', build: (s, sd) => goalSeq(s, sd)},
+		{
+			id: 'goalReplay', brief: '4 shots: run / strike / keeper beaten / TV replay of the strike',
+			build: (s, sd) => {
+				const g = goalSeq(s, sd);
+				return [g[0], g[1], g[2], replay(g[1], {label: 'REPLAY'})];
+			},
+		},
+		{
+			id: 'clockGoal', brief: '4 shots: match clock / strike / keeper beaten / celebration', kind: 'clock',
+			needs: (s) => !!s.clock,
+			build: (s, sd) => {
+				const g = goalSeq(s, sd);
+				return [clockShot({...heroIn(s), ...s.clock!, time: tod(s), crowdColors: s.crowdColors, dur: 2.0}), g[1], g[2], g[3]];
+			},
+		},
+		{
+			id: 'goalCrowd', brief: '4 shots: run / strike / keeper beaten / fans go wild', kind: 'crowd',
+			build: (s, sd) => {
+				const g = goalSeq(s, sd);
+				return [g[0], g[1], g[2], crowdCutaway({colors: crowd(s), time: tod(s)})];
+			},
+		},
+		{
+			id: 'goalSplit', brief: '4 shots: run / strike / keeper beaten / split: hero celebrates | rival shocked', kind: 'split',
+			needs: (s) => !!s.rival,
+			build: (s, sd) => {
+				const g = goalSeq(s, sd);
+				return [
+					g[0],
+					g[1],
+					g[2],
+					splitScreen({
+						a: portrait({...heroIn(s), pose: s.celebrate ?? 'armsUp', expr: 'joy', set: {type: 'bokeh', time: 'night', crowd: s.crowdColors}}),
+						b: portrait({who: s.rival!.who, kit: s.rival!.kit, number: s.rival!.number, pose: 'slump', expr: 'shock', set: {type: 'bokeh', time: 'dusk'}}),
+						dir: 'h',
+						dur: 2.4,
+					}),
+				];
+			},
+		},
+	],
+	consequence: [
+		{id: 'trophy', brief: 'trophy lift with team-mates, final score', build: (s) => [trophyLift({who: s.hero.who, kit: kitOf(s), number: s.hero.number, mates: s.mates?.map((m) => ({who: m.who, number: m.number})), score: s.score ? {...s.score, minute: 'FT'} : undefined, crowdColors: s.crowdColors, time: tod(s), board: `${s.place} ${s.year}  •  `})]},
+		{id: 'rival', brief: 'rival close-up, upset', needs: (s) => !!s.rival, build: (s) => [rivalReaction({who: s.rival!.who, kit: s.rival!.kit, expr: 'sad'})]},
+		{id: 'headlineAlt', brief: 'newspaper headline of the NEW timeline, hero grins', kind: 'headline', needs: (s) => !!s.altHeadline, build: (s) => [headlineInsert({text: s.altHeadline!, kicker: s.paper ?? s.year, who: s.hero.who, kit: kitOf(s), expr: 'grin', pose: 'thumbsUp', time: 'night'})]},
+		{id: 'fans', brief: 'fans celebrating in the stands', kind: 'crowd', build: (s) => [crowdCutaway({colors: crowd(s), time: tod(s), dur: 2.2})]},
+		{id: 'pressGrin', brief: 'hero grinning at a press conference', build: (s) => [pressConference({who: s.hero.who, kit: kitOf(s), expr: 'grin'})]},
+		{
+			id: 'splitFates', brief: 'split: hero lifts the trophy | rival slumps', kind: 'split',
+			needs: (s) => !!s.rival,
+			build: (s) => [
+				splitScreen({
+					a: portrait({...heroIn(s), pose: 'lift', expr: 'laugh', hold: 'trophy', set: {type: 'bokeh', time: 'night', crowd: s.crowdColors}}),
+					b: portrait({who: s.rival!.who, kit: s.rival!.kit, number: s.rival!.number, pose: 'slump', expr: 'sad', set: {type: 'bokeh', time: 'dusk'}}),
+					labels: [name(s.hero), name(s.rival)],
+				}),
+			],
+		},
+	],
+	stats: [
+		{id: 'card', brief: 'stat card next to the hero', build: (s) => [statReveal({who: s.hero.who, kit: kitOf(s), number: s.hero.number, rows: s.stats})]},
+		{
+			id: 'orbitCounter', brief: '3D orbit of the stadium with a counting number + stats', kind: 'fly',
+			build: (s, sd) => {
+				const [label, val] = s.stats[0];
+				const n = typeof val === 'number' ? val : parseInt(String(val), 10);
+				return [
+					{
+						...flyover({stadium: s.stadium, time: tod(s), crowdColors: s.crowdColors, style: 'orbit', seed: `${sd}|stats`, dur: 3.0}),
+						ui: [{type: 'stat', title: 'ALT TIMELINE', rows: s.stats, t: 0.3, y: 330}],
+						transition: 'whip',
+						fx: [],
+					},
+				];
+			},
+		},
+		{
+			id: 'versusStats', brief: 'VS card with the stat table', kind: 'versus',
+			needs: (s) => !!s.rival,
+			build: (s) => [{...versus({left: heroIn(s), right: {who: s.rival!.who, kit: s.rival!.kit, number: s.rival!.number}, leftName: name(s.hero), rightName: name(s.rival)}), ui: [{type: 'stat', title: 'ALT TIMELINE', rows: s.stats, t: 0.15, y: 150}]}],
+		},
+		{
+			id: 'headlineStats', brief: 'stat card, cool studio',
+			build: (s) => [{...statReveal({who: s.hero.who, kit: kitOf(s), number: s.hero.number, rows: s.stats, color: '#10324a', rim: '#7ee0ff'}), transition: 'zoom'}],
+		},
+	],
+	question: [
+		{id: 'point', brief: 'hero points at the viewer (CTA)', build: (s) => [question({who: s.hero.who, kit: kitOf(s), number: s.hero.number})]},
+		{
+			id: 'splitWho', brief: 'split hero | rival, YOUR CALL?', kind: 'split',
+			needs: (s) => !!s.rival,
+			build: (s) => [
+				{
+					...splitScreen({
+						a: portrait({...heroIn(s), pose: 'pointViewer', expr: 'sly'}),
+						b: portrait({who: s.rival!.who, kit: s.rival!.kit, number: s.rival!.number, pose: 'crossed', expr: 'smug'}),
+						labels: [name(s.hero), name(s.rival)],
+						dur: 3.2,
+					}),
+					ui: [{type: 'title', text: 'YOUR CALL?', t: 0.6, y: 1000}],
+				},
+			],
+		},
+		{id: 'flyOut', brief: '3D rise over the stadium, YOUR CALL?', kind: 'fly', build: (s, sd) => [{...flyover({stadium: s.stadium, time: tod(s), crowdColors: s.crowdColors, style: 'rise', seed: `${sd}|out`, title: 'YOUR CALL?', dur: 3.2}), fx: [{type: 'fadeOut', dur: 0.4}]}]},
+		{
+			id: 'mirror', brief: 'hero shrugs then points at the viewer, studio',
+			build: (s) => [
+				{
+					...portrait({...heroIn(s), pose: 'shrug', expr: 'happy', pose2: 'pointViewer', expr2: 'sly', frame: 'mcu', dur: 3.2, set: {type: 'studio', color: '#20123a', rim: '#ffd23f'}}),
+					speaker: s.hero.who,
+					transition: 'zoom',
+				},
+			],
+		},
+	],
+};
+
+const CAMS: PlayerCam[] = ['follow', 'track', 'frontal', 'lowChase', 'orbit', 'high', 'goalCam'];
+
+const goalSeq = (s: StorySpec, sd: string) =>
+	goalSequence({
+		scorer: s.hero.who,
+		kit: kitOf(s),
+		number: s.hero.number,
+		keeper: s.keeper?.who,
+		keeperKit: s.keeper?.kit,
+		oppKit: s.oppKit,
+		stadium: s.stadium,
+		time: tod(s),
+		crowdColors: s.crowdColors,
+		celebrate: s.celebrate,
+		runCam: CAMS[hash(`${sd}|cam`) % CAMS.length],
+		finish: (['shoot', 'header'] as const)[hash(`${sd}|finish`) % 2],
+		mirror: hash(`${sd}|side`) % 2 === 1,
+		lines: ['', '', '', ''],
+	});
+
+/* ---------------------------------- picking ---------------------------------- */
+
+const hash = (str: string) => {
+	let h = 2166136261;
+	for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+	return h >>> 0;
+};
+
+const PALETTES: {grade: GradeName; accent: string}[] = [
+	// alternating cold / warm so neighbouring Shorts of a week never look alike
+	{grade: 'teal', accent: '#2fe6d6'},
+	{grade: 'gold', accent: '#ffd23f'},
+	{grade: 'cool', accent: '#7ec8ff'},
+	{grade: 'dusk', accent: '#ff8a5c'},
+	{grade: 'night', accent: '#b8f05a'},
+	{grade: 'retro', accent: '#ffb347'},
+];
+
+/** Usable variants of a beat for this story, in a seeded order. */
+const options = (s: StorySpec, beat: Beat, seed: string) => {
+	const ok = VARIANTS[beat].filter((v) => (!v.types || v.types.includes(s.type)) && (!v.needs || v.needs(s)));
+	return ok.map((v) => ({v, k: hash(`${seed}|${beat}|${v.id}`)})).sort((a, b) => a.k - b.k).map((x) => x.v);
+};
+
+export const signature = (ids: string[]) => ids.join('>');
+
+/**
+ * Pick one variant per beat (seeded order). Constraints: the sequence is unused this week, no shot kind
+ * twice in one Short; hook, turn and question avoid every earlier Short of the week (relaxed to
+ * just the previous Short when the library runs out).
+ */
+export const pickBeats = (s: StorySpec, used: Set<string> = new Set(), earlier: string[][] = []): string[] => {
+	const seed = s.seed ?? s.id;
+	const opts = BEATS.map((b) => (s.force?.[b] ? VARIANTS[b].filter((v) => v.id === s.force![b]) : options(s, b, seed)));
+	const pick: V[] = [];
+	const ok = (): boolean => {
+		const kinds = pick.map((v) => v.kind).filter(Boolean);
+		return new Set(kinds).size === kinds.length;
+	};
+	let avoid = earlier;
+	const walk = (i: number): string[] | null => {
+		if (i === BEATS.length) {
+			const ids = pick.map((v) => v.id);
+			return used.has(signature(ids)) ? null : ids;
+		}
+		for (const v of opts[i]) {
+			if ((i === 0 || i === 2 || i === 5) && opts[i].length > 1 && avoid.some((b) => b[i] === v.id)) continue;
+			pick.push(v);
+			const r = ok() ? walk(i + 1) : null;
+			pick.pop();
+			if (r) return r;
+		}
+		return null;
+	};
+	let r = walk(0);
+	if (!r) {
+		avoid = earlier.slice(-1);
+		r = walk(0);
+	}
+	if (!r) throw new Error(`story ${s.id}: no valid beat sequence left`);
+	return r;
+};
+
+const assignLines = (shots: Shot[], lines: string[] | undefined) => shots.map((sh, i) => ({...sh, say: lines?.[i] ?? sh.say ?? ''}));
+
+/** Build an episode from a story spec. */
+export const buildStory = (s: StorySpec, used?: Set<string>, earlier?: string[][], palIndex?: number): Episode & {beats: string[]} => {
+	const seed = s.seed ?? s.id;
+	const ids = pickBeats(s, used, earlier);
+	const pal = PALETTES[(palIndex ?? hash(`${seed}|palette`)) % PALETTES.length];
+	const grade = s.grade ?? pal.grade;
+	const shots: Shot[] = [];
+	BEATS.forEach((b, i) => {
+		const v = VARIANTS[b].find((x) => x.id === ids[i])!;
+		const built = assignLines(v.build(s, `${seed}|${b}`), s.lines?.[b]);
+		shots.push(...built);
+	});
+	// episode palette on neutral sets; rooms (locker, tunnel, press) keep their own warm/cool look
+	const graded = shots.map((sh) => (sh.grade || ['locker', 'tunnel', 'press'].includes(sh.set.type) ? sh : {...sh, grade}));
+	if (graded[0]) graded[0] = {...graded[0], transition: 'cut'};
+	return {id: s.id, title: s.title, shots: graded, accent: s.accent ?? pal.accent, beats: ids};
+};
+
+/** Build a week's Shorts: unique beat sequences, alternating hooks, a different palette for each Short. */
+export const buildWeek = (specs: StorySpec[]) => {
+	const used = new Set<string>();
+	const earlier: string[][] = [];
+	const p0 = hash(specs.map((x) => x.id).join('|'));
+	return specs.map((s, i) => {
+		const ep = buildStory(s, used, earlier, p0 + i);
+		const sig = signature(ep.beats);
+		if (used.has(sig)) throw new Error(`duplicate beat sequence in week: ${s.id}`);
+		used.add(sig);
+		earlier.push(ep.beats);
+		return ep;
+	});
+};
+
+/** Human-readable plan: which variant each beat got and what its shots show (write the lines from this). */
+export const planText = (s: StorySpec, beats: string[]) =>
+	BEATS.map((b, i) => {
+		const v = VARIANTS[b].find((x) => x.id === beats[i])!;
+		const sd = `${s.seed ?? s.id}|${b}`;
+		const fin = b === 'turn' && v.id.startsWith('goal') ? ` [finish: ${(['shoot', 'header'] as const)[hash(`${sd}|finish`) % 2]}]` : '';
+		return `${b.padEnd(12)} ${v.id.padEnd(14)} ${v.brief ?? ''}${fin}`;
+	}).join(String.fromCharCode(10));

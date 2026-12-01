@@ -55,6 +55,8 @@ export type Framing = 'wide' | 'full' | 'ms' | 'mcu' | 'cu' | 'ecu' | 'two';
 
 export type CamKey = {
 	t: number;
+	/** multiplies the preset/explicit zoom (replays push in) */
+	zoomMul?: number;
 	/** framing preset relative to actor `on` (or two actors for 'two') */
 	frame?: Framing;
 	on?: string | [string, string];
@@ -111,6 +113,10 @@ export type Shot = {
 	twos?: boolean;
 	/** time-warp: 0.5 = slow motion for the whole shot */
 	speed?: number;
+	/** split screen: two sub-shots side by side ('v', default) or stacked ('h'); this shot's set/actors are ignored */
+	split?: {a: Shot; b: Shot; dir?: 'v' | 'h'; labels?: [string, string]; colors?: [string, string]};
+	/** CSS filter on the whole shot (replays: 'saturate(0.55) contrast(1.1)') */
+	filter?: string;
 };
 
 export type GradeName = 'auto' | 'none' | 'day' | 'night' | 'dusk' | 'warm' | 'cool' | 'studio' | 'retro' | 'teal' | 'gold';

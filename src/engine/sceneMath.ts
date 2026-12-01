@@ -80,7 +80,7 @@ export const frameKey = (k: CamKey, shot: Shot, W: number, H: number, floor: num
 		...r,
 		x: k.x ?? r.x,
 		y: k.y ?? r.y,
-		zoom: k.zoom ?? r.zoom,
+		zoom: (k.zoom ?? r.zoom) * (k.zoomMul ?? 1),
 	};
 };
 

@@ -102,6 +102,10 @@ export const goalSequence = (
 		celebrate?: 'kneeSlide' | 'airplane' | 'shush' | 'pointSky' | 'badgeKiss' | 'armsUp' | 'jump' | 'celebrate';
 		/** camera for the 3D run: follow | track | frontal | lowChase | orbit | high | goalCam | auto (seeded) */
 		runCam?: PlayerCam | 'auto';
+		/** strike pose of the finish */
+		finish?: 'shoot' | 'header' | 'bicycle';
+		/** keeper dives the other way (ball into the left corner) */
+		mirror?: boolean;
 		lines?: [string?, string?, string?, string?];
 	},
 ): Shot[] => {
@@ -134,7 +138,7 @@ export const goalSequence = (
 		{
 			dur: 1.6,
 			set: {...st, area: 'box'},
-			actors: [{who: o.scorer, kit: o.kit, number: o.number, x: 470, scale: 1.7, acts: [{t: 0, pose: 'shoot', expr: 'shout'}]}],
+			actors: [{who: o.scorer, kit: o.kit, number: o.number, x: 470, scale: 1.7, acts: [{t: 0, pose: o.finish ?? 'shoot', expr: 'shout'}]}],
 			props: [
 				{
 					type: 'ball',
@@ -146,11 +150,19 @@ export const goalSequence = (
 					],
 				},
 			],
-			camera: [
-				{t: 0, frame: 'full', on: o.scorer},
-				{t: 0.4, frame: 'ms', on: o.scorer, ease: 'snap'},
-				{t: 1.6, frame: 'mcu', on: o.scorer},
-			],
+			// acrobatic finishes need the whole body in frame
+			camera:
+				o.finish === 'bicycle' || o.finish === 'header'
+					? [
+							{t: 0, frame: 'wide', on: o.scorer},
+							{t: 0.4, frame: 'full', on: o.scorer, ease: 'snap'},
+							{t: 1.6, frame: 'full', on: o.scorer, zoom: 0.95},
+						]
+					: [
+							{t: 0, frame: 'full', on: o.scorer},
+							{t: 0.4, frame: 'ms', on: o.scorer, ease: 'snap'},
+							{t: 1.6, frame: 'mcu', on: o.scorer},
+						],
 			shake: [{t: 0.4, amt: 1.3}],
 			fx: [{type: 'speedLines', t: 0.36, dur: 0.8}, {type: 'impact', t: 0.4}],
 			speed: 0.8,
@@ -160,8 +172,8 @@ export const goalSequence = (
 		{
 			dur: 1.7,
 			set: {...st, hype: 0.6, goal: true, netHit: 0.55},
-			actors: [{who: o.keeper ?? 'keeper', kit: o.keeperKit ?? 'gkGreen', x: 500, y: 1600, scale: 0.64, acts: [{t: 0, pose: 'gk', expr: 'focused'}, {t: 0.18, pose: 'dive', expr: 'scared'}]}],
-			props: [{type: 'ball', size: 46, path: [{t: 0, x: 420, y: 1900, scale: 1.6}, {t: 0.55, x: 1000, y: 1250, ease: 'out', scale: 0.55, arc: 120}, {t: 0.9, x: 990, y: 1540, ease: 'in', scale: 0.5}]}],
+			actors: [{who: o.keeper ?? 'keeper', kit: o.keeperKit ?? 'gkGreen', x: o.mirror ? 580 : 500, y: 1600, scale: 0.64, acts: [{t: 0, pose: 'gk', expr: 'focused'}, {t: 0.18, pose: 'dive', expr: 'scared'}]}],
+			props: [{type: 'ball', size: 46, path: o.mirror ? [{t: 0, x: 660, y: 1900, scale: 1.6}, {t: 0.55, x: 80, y: 1250, ease: 'out', scale: 0.55, arc: 120}, {t: 0.9, x: 90, y: 1540, ease: 'in', scale: 0.5}] : [{t: 0, x: 420, y: 1900, scale: 1.6}, {t: 0.55, x: 1000, y: 1250, ease: 'out', scale: 0.55, arc: 120}, {t: 0.9, x: 990, y: 1540, ease: 'in', scale: 0.5}]}],
 			camera: [
 				{t: 0, x: 540, y: 1330, zoom: 1.12},
 				{t: 1.7, x: 600, y: 1330, zoom: 1.24},
@@ -353,4 +365,109 @@ export const versus = (o: Base & {left: {who: string; kit: K; number?: number | 
 	transition: 'flash',
 	say: o.say,
 	...o.patch,
+});
+
+/* ------------------------------ inserts (variety) ------------------------------ */
+
+type Who = {who: string; kit: K; number?: number | string};
+
+/* 11. Newspaper headline slammed over a blurred scene with the subject reacting below */
+export const headlineInsert = (o: Base & {text: string; kicker?: string; who?: string; kit?: K; expr?: ExprName; pose?: string; time?: 'day' | 'dusk' | 'night'; dur?: number}): Shot => ({
+	dur: o.dur ?? 2.6,
+	set: {type: 'bokeh', time: o.time ?? 'dusk'},
+	actors: o.who ? [{who: o.who, kit: o.kit ?? 'auto', x: 540, y: 1960, acts: [{t: 0, pose: (o.pose ?? 'thinking') as never, expr: o.expr ?? 'shock', look: [0, -0.5]}]}] : [],
+	camera: o.who ? [{t: 0, x: 540, y: 1250, zoom: 1.35}, {t: o.dur ?? 2.6, x: 540, y: 1230, zoom: 1.5}] : undefined,
+	ui: [{type: 'headline', text: o.text, kicker: o.kicker, t: 0.05}],
+	fx: [{type: 'flash', t: 0.05, dur: 0.18}],
+	shake: [{t: 0.12, amt: 0.7}],
+	transition: 'zoom',
+	say: o.say,
+	...o.patch,
+});
+
+/* 12. Match clock ticking over a tense close-up */
+export const clockShot = (o: Base & Who & {from: number; to: number; label?: string; expr?: ExprName; time?: 'day' | 'dusk' | 'night'; crowdColors?: string[]; dur?: number}): Shot => ({
+	dur: o.dur ?? 2.4,
+	set: {type: 'stadium', time: o.time ?? 'night', crowd: o.crowdColors, hype: 0.4, blur: 5},
+	actors: [{who: o.who, kit: o.kit, number: o.number, x: 540, acts: [{t: 0, pose: 'breathe' as never, expr: o.expr ?? 'focused', look: [0.3, -0.2]}, {t: 1.4, expr: 'determined', look: [0, 0]}]}],
+	camera: [
+		{t: 0, frame: 'mcu', on: o.who},
+		{t: o.dur ?? 2.4, frame: 'cu', on: o.who, ease: 'in'},
+	],
+	ui: [{type: 'clock', from: o.from, to: o.to, label: o.label, t: 0.05, y: 230}],
+	transition: 'cut',
+	say: o.say,
+	...o.patch,
+});
+
+/* 13. Crowd cutaway: fans in the stands (extras in scarves = club colours), flashes, bounce */
+export const crowdCutaway = (o: Base & {colors: string[]; time?: 'day' | 'dusk' | 'night'; mood?: 'joy' | 'despair'; dur?: number}): Shot => {
+	const joy = (o.mood ?? 'joy') === 'joy';
+	const c = o.colors;
+	// supporters, not players: hoodies/jackets in club colours, packed close, behind a blurred-stands backdrop
+	const fan = (i: number): Kit => ({shirt: c[i % c.length], shirt2: c[(i + 1) % c.length], shorts: '#1c2230', socks: '#1c2230', trim: c[(i + 1) % c.length], style: i % 2 ? 'hoodie' : 'jacket'});
+	const fans: ActorSpec[] = [0, 1, 2, 3].map((i) => ({
+		id: `fan${i}`,
+		who: `extra${((i * 3 + c.join('').length) % 8) + 1}`,
+		kit: fan(i),
+		x: [170, 420, 680, 920][i],
+		y: [1760, 1700, 1740, 1690][i],
+		scale: [1.25, 1.05, 1.2, 1.0][i],
+		turn: [0.2, -0.1, 0.15, -0.25][i],
+		acts: joy
+			? [{t: 0, pose: (['armsUp', 'jump', 'fistPump', 'armsUp'] as const)[i], expr: (['joy', 'laugh', 'shout', 'joy'] as const)[i]}, {t: 0.9 + i * 0.15, pose: (['jump', 'armsUp', 'jump', 'fistPump'] as const)[i]}]
+			: [{t: 0, pose: (['handsOnHead', 'slump', 'facepalm', 'handsOnHead'] as const)[i], expr: (['dread', 'sad', 'shock', 'cry'] as const)[i]}],
+	}));
+	return {
+		dur: o.dur ?? 2.0,
+		set: {type: 'bokeh', time: o.time ?? 'night', crowd: c},
+		actors: fans,
+		camera: [
+			{t: 0, x: 540, y: 1300, zoom: 1.45},
+			{t: o.dur ?? 2.0, x: 560, y: 1280, zoom: 1.6},
+		],
+		fx: joy ? [{type: 'confetti', t: 0, colors: c, count: 90}] : ['cool'],
+		shake: joy ? 0.5 : 0,
+		transition: 'whip',
+		say: o.say,
+		...o.patch,
+	};
+};
+
+/* 14. TV replay of any shot: slower, desaturated, REPLAY bug */
+export const replay = (s: Shot, o: {speed?: number; say?: string; label?: string} = {}): Shot => {
+	const k = o.speed ?? 0.5;
+	return {
+		...s,
+		dur: s.dur / k,
+		speed: (s.speed ?? 1) * k,
+		filter: 'saturate(0.2) sepia(0.35) contrast(1.18) brightness(1.05)',
+		// push in for a tighter 'second angle'
+		camera: s.camera?.map((c) => ({...c, zoomMul: 1.3})),
+		ui: [...(s.ui ?? []).filter((u) => u.type !== 'title'), {type: 'replay', t: 0, label: o.label}],
+		fx: [...(s.fx ?? []).filter((f) => typeof f === 'string'), 'cool'],
+		transition: 'flash',
+		say: o.say,
+	};
+};
+
+/* 15. Split screen: two takes side by side (or stacked) */
+export const splitScreen = (o: Base & {a: Shot; b: Shot; labels?: [string, string]; colors?: [string, string]; dir?: 'v' | 'h'; dur?: number}): Shot => ({
+	dur: o.dur ?? 2.8,
+	set: STUDIO,
+	split: {a: o.a, b: o.b, dir: o.dir ?? 'v', labels: o.labels, colors: o.colors},
+	transition: 'cut',
+	say: o.say,
+	...o.patch,
+});
+
+/** One actor posed in a plain close shot, for split-screen halves. */
+export const portrait = (o: Who & {pose: string; expr: ExprName; pose2?: string; expr2?: ExprName; set?: Shot['set']; frame?: 'cu' | 'mcu' | 'ms'; dur?: number; hold?: ActorSpec['hold']}): Shot => ({
+	dur: o.dur ?? 2.8,
+	set: o.set ?? {type: 'bokeh', time: 'night'},
+	actors: [{who: o.who, kit: o.kit, number: o.number, x: 540, hold: o.hold, acts: [{t: 0, pose: o.pose as never, expr: o.expr}, ...(o.pose2 || o.expr2 ? [{t: 1.2, pose: (o.pose2 ?? o.pose) as never, expr: o.expr2 ?? o.expr}] : [])]}],
+	camera: [
+		{t: 0, frame: o.frame ?? 'ms', on: o.who},
+		{t: o.dur ?? 2.8, frame: o.frame === 'cu' ? 'cu' : 'mcu', on: o.who},
+	],
 });
