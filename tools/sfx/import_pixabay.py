@@ -135,7 +135,7 @@ F = {
     'kick': 'freesound_community-soccer-ball-kick-37625.mp3',
     'kicks': 'freesound_community-soccer-kicks-65164.mp3',
     'net': 'forza1903-a-football-hits-the-net-goal-313216.mp3',
-    'whistle': 'framptones-referee-whistle-coach-whistle-sports-whistle-291816.mp3',
+    'whistle': 'freesound_community-referee-whistle-blow-gymnasium-6320.mp3',
     'grass': 'freesound_community-running-on-grass-26845.mp3',
     'concrete': 'freesound_community-concrete-footsteps-6752.mp3',
     'room': 'freesound_community-room-tone-42-74466.mp3',
@@ -172,30 +172,26 @@ if __name__ == '__main__':
 
     save('net', fade(level(trim(load(F['net'])), peak_db=-1), 0.002, 0.3))
 
-    # whistle: segment the blasts; short = a clean single blast, final = short, short, long
+    # whistle: one ordinary short blast (the owner rejected multi-blast / coach whistles); final = the same blast
     w = load(F['whistle'])
     r, n = rms_curve(w, 0.01)
-    on = 20 * np.log10(r) > 20 * np.log10(r.max()) - 20
-    blasts, i = [], 0
-    while i < len(on):
-        if on[i]:
-            j = i
-            while j < len(on) and on[j]:
-                j += 1
-            if (j - i) * 0.01 > 0.12:
-                blasts.append((i * n, j * n))
-            i = j
-        else:
-            i += 1
-    print('whistle blasts:', [(round(a / SR, 2), round((b - a) / SR, 2)) for a, b in blasts])
-    by_len = sorted(blasts, key=lambda ab: ab[1] - ab[0])
-    short = by_len[len(by_len) // 2]
-    long_ = by_len[-1]
-    tail = int(0.35 * SR)
-    blast = lambda ab: fade(w[max(0, ab[0] - 240): ab[1] + tail], 0.003, 0.25)
-    save('whistle_short', level(blast(short), peak_db=-1))
-    gap = np.zeros((int(0.18 * SR), 2))
-    save('whistle_final', level(np.concatenate([blast(short), gap, blast(short), gap, blast(long_)]), peak_db=-1))
+    db = 20 * np.log10(r)
+    on = np.where(db > db.max() - 18)[0]
+    a = on[0] * n
+    # end of the first blast: first gap of 60 ms below the threshold
+    b = a
+    quiet = 0
+    for k in range(on[0], len(db)):
+        quiet = quiet + 1 if db[k] < db.max() - 18 else 0
+        if quiet >= 6:
+            b = (k - 5) * n
+            break
+    else:
+        b = len(w)
+    print(f'whistle blast {a / SR:.2f}s +{(b - a) / SR:.2f}s')
+    blast = fade(w[max(0, a - 240): b + int(0.25 * SR)], 0.003, 0.2)
+    save('whistle_short', level(blast, peak_db=-1))
+    save('whistle_final', level(blast, peak_db=-1))
 
     save('shutter', fade(level(trim(load(F['shutter'])), peak_db=-2), 0.001, 0.05))
     save('whoosh', fade(level(trim(load(F['whoosh'])), peak_db=-3), 0.005, 0.08))

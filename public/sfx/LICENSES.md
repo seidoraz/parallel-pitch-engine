@@ -25,8 +25,8 @@ Freesound (filter "Creative Commons 0"), Pixabay Sound Effects, Sonniss GDC Game
 | `header.wav` | real | ball off a head | [soccer kicks 65164 (soft hit)](https://pixabay.com/sound-effects/film-special-effects-soccer-kicks-65164/) | Pixabay Content License |
 | `net.wav` | real | ball hitting the net (swish + rattle) | [forza1903, a football hits the net](https://pixabay.com/sound-effects/film-special-effects-a-football-hits-the-net-goal-313216/) | Pixabay Content License |
 | `post.wav` | synthetic | ball off the post (metal clang) | | |
-| `whistle_short.wav` | real | single referee whistle blast | [Framptones, referee whistle (one blast)](https://pixabay.com/sound-effects/film-special-effects-referee-whistle-coach-whistle-sports-whistle-291816/) | Pixabay Content License |
-| `whistle_final.wav` | real | final whistle: three blasts, long last one | [Framptones, referee whistle (3 blasts edited)](https://pixabay.com/sound-effects/film-special-effects-referee-whistle-coach-whistle-sports-whistle-291816/) | Pixabay Content License |
+| `whistle_short.wav` | real | one ordinary short referee whistle blast | [referee whistle blow, gymnasium (one blast)](https://pixabay.com/sound-effects/film-special-effects-referee-whistle-blow-gymnasium-6320/) | Pixabay Content License |
+| `whistle_final.wav` | real | same single short blast (owner prefers one plain whistle) | [referee whistle blow, gymnasium (one blast)](https://pixabay.com/sound-effects/film-special-effects-referee-whistle-blow-gymnasium-6320/) | Pixabay Content License |
 | `boots_run.wav` | real | boots sprinting on grass, ~3 s | [running on grass 26845](https://pixabay.com/sound-effects/film-special-effects-running-on-grass-26845/) | Pixabay Content License |
 | `tunnel_steps.wav` | real | studs on concrete in a tunnel, reverb, several players | [concrete footsteps 6752 + added reverb](https://pixabay.com/sound-effects/film-special-effects-concrete-footsteps-6752/) | Pixabay Content License |
 | `room_tone.wav` | real | quiet locker room tone, loopable | [room tone 42](https://pixabay.com/sound-effects/film-special-effects-room-tone-42-74466/) | Pixabay Content License |
