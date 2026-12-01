@@ -88,7 +88,7 @@ export const contractSigning = (o: Base & {who: string; kit?: K; witness?: strin
 ];
 
 
-export type Beaten = 'front' | 'net' | 'chip' | 'post' | 'arena';
+export type Beaten = 'front' | 'net' | 'chip' | 'post' | 'arena' | 'saved' | 'wide';
 
 /** Shot 3 of a goal: the keeper is beaten, five ways. */
 const beatenShot = (o: {keeper?: string; keeperKit?: K; mirror?: boolean; beaten?: Beaten; scorer: string; kit: K; number?: number | string; stadium?: string; time?: 'day' | 'dusk' | 'night'; crowdColors?: string[]; oppKit?: K}, st: Shot['set']): Shot => {
@@ -135,6 +135,26 @@ const beatenShot = (o: {keeper?: string; keeperKit?: K; mirror?: boolean; beaten
 				camera: [{t: 0, x: mx(700), y: 1380, zoom: 1.1}, {t: 0.5, x: mx(720), y: 1380, zoom: 1.16, ease: 'out'}, {t: 1.9, x: mx(720), y: 1380, zoom: 1.2}],
 				shake: [{t: 0.5, amt: 1.5}],
 				fx: [{type: 'flash', t: 0.5, dur: 0.1}, {type: 'impact', t: 0.5}],
+			};
+		case 'saved':
+			// the keeper gets there: full-stretch dive, ball held at his hands
+			return {
+				dur: 1.8,
+				set: {...st, hype: 0.5, goal: true},
+				actors: [{...gk, x: mx(560), y: 1600, scale: 0.7, acts: [{t: 0, pose: 'gk', expr: 'focused'}, {t: 0.15, pose: 'dive', expr: 'determined'}, {t: 1.0, pose: 'fistPump', expr: 'shout'}]}],
+				props: [{type: 'ball', size: 60, path: [{t: 0, x: mx(560), y: 1900, scale: 1.6}, {t: 0.5, x: mx(850), y: 1380, ease: 'out', scale: 0.6}, {t: 0.62, x: mx(820), y: 1440, scale: 0.55}, {t: 1.0, x: mx(640), y: 1520, ease: 'in', scale: 0.5}]}],
+				camera: [{t: 0, x: mx(640), y: 1400, zoom: 1.15}, {t: 1.8, x: mx(620), y: 1400, zoom: 1.3}],
+				shake: [{t: 0.5, amt: 0.8}],
+			};
+		case 'wide':
+			// the shot flashes past the post, keeper beaten but the ball goes out
+			return {
+				dur: 1.9,
+				set: {...st, hype: 0.4, goal: true},
+				actors: [{...gk, x: mx(520), y: 1600, scale: 0.64, acts: [{t: 0, pose: 'gk', expr: 'focused'}, {t: 0.15, pose: 'dive', expr: 'scared'}, {t: 1.0, pose: 'armsUp', expr: 'joy'}]}],
+				props: [{type: 'ball', size: 60, path: [{t: 0, x: mx(560), y: 1900, scale: 1.6}, {t: 0.55, x: mx(1100), y: 1300, ease: 'out', scale: 0.5}, {t: 0.9, x: mx(1300), y: 1250, scale: 0.4}]}],
+				camera: [{t: 0, x: mx(640), y: 1380, zoom: 1.1}, {t: 1.9, x: mx(660), y: 1380, zoom: 1.18}],
+				shake: [{t: 0.55, amt: 0.5}],
 			};
 		case 'arena': {
 			// 3D: camera behind the net, keeper dives across, ball into the far corner
@@ -283,7 +303,9 @@ export const goalSequence = (
 			// the net / post moment drives the sound: ball hits, crowd erupts
 			const hit = o.beaten === 'post' ? 0.5 : ((b.set.netHit as number) ?? 0.55);
 			const cues: ShotCue[] =
-				o.beaten === 'post'
+				o.beaten === 'saved' || o.beaten === 'wide'
+					? [{t: 0.55, id: 'crowd_despair', gain: -6}]
+					: o.beaten === 'post'
 					? [{t: 0.5, id: 'post', gain: -4}, {t: 0.85, id: 'net', gain: -8}, {t: 0.9, id: 'crowd_swell', gain: -5}]
 					: o.beaten === 'arena'
 						? [{t: 0.7, id: 'net', gain: -7}, {t: 0.75, id: 'crowd_swell', gain: -5}]
@@ -581,3 +603,30 @@ export const portrait = (o: Who & {pose: string; expr: ExprName; pose2?: string;
 		{t: o.dur ?? 2.8, frame: o.frame === 'cu' ? 'cu' : 'mcu', on: o.who},
 	],
 });
+
+/* 16. Referee decision: whistle, card or pointing, then the player's reaction */
+export const refereeCall = (o: Base & Who & {ref?: string; card?: 'yellow' | 'red'; point?: 'spot' | 'away'; reaction?: ExprName; reactionPose?: string; time?: 'day' | 'dusk' | 'night'; crowdColors?: string[]}): Shot[] => {
+	const ref = o.ref ?? 'referee';
+	return [
+		{
+			dur: 2.0,
+			set: {type: 'stadium', time: o.time ?? 'night', crowd: o.crowdColors, hype: 0.3, blur: 5},
+			actors: [{who: ref, kit: 'ref', x: 540, acts: [{t: 0, pose: 'idle', expr: 'focused', look: [0.3, 0]}, {t: 0.45, pose: o.card ? 'pointUp' : 'point', expr: 'determined', look: [0, 0]}]}],
+			props: o.card ? [{type: 'card', x: 640, y: 905, scale: 1.0, t: 0.5, pop: true, color: o.card === 'red' ? '#e0161e' : '#ffd400'}] : [],
+			camera: [{t: 0, frame: 'mcu', on: ref}, {t: 2.0, frame: 'cu', on: ref, ease: 'in'}],
+			cues: [{t: 0.4, id: 'whistle_short', gain: -4}],
+			fx: [{type: 'impact', t: 0.45}],
+			transition: 'whip',
+			say: o.say,
+		},
+		{
+			dur: 2.0,
+			set: {type: 'bokeh', time: o.time ?? 'night', crowd: o.crowdColors},
+			actors: [{who: o.who, kit: o.kit, number: o.number, x: 540, acts: [{t: 0, pose: (o.reactionPose ?? 'handsOnHead') as never, expr: o.reaction ?? 'shock'}]}],
+			camera: [{t: 0, frame: 'mcu', on: o.who}, {t: 2.0, frame: 'cu', on: o.who}],
+			cues: [{t: 0.1, id: o.card === 'red' ? 'crowd_swell' : 'crowd_despair', gain: -9}],
+			transition: 'cut',
+			...o.patch,
+		},
+	];
+};

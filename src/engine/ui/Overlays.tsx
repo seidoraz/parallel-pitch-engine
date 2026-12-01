@@ -259,12 +259,14 @@ export const Overlay: React.FC<P & {u: UiSpec}> = ({W, H, t, shotDur, u}) => {
 		case 'versus': {
 			const k = ease('back', L.i);
 			const y = H * 0.18;
+			// long names shrink so they never run into the VS badge (each side has ~40% of the width)
+			const fit = (t: string) => 96 * s * Math.min(1, 5.5 / Math.max(1, t.length));
 			return (
 				<g opacity={vis}>
-					<text x={W * 0.27 - (1 - k) * W} y={y} textAnchor="middle" {...txt(96 * s, u.leftColor ?? '#fff')}>
+					<text x={W * 0.24 - (1 - k) * W} y={y} textAnchor="middle" {...txt(fit(u.left), u.leftColor ?? '#fff')}>
 						{u.left}
 					</text>
-					<text x={W * 0.73 + (1 - k) * W} y={y} textAnchor="middle" {...txt(96 * s, u.rightColor ?? '#fff')}>
+					<text x={W * 0.76 + (1 - k) * W} y={y} textAnchor="middle" {...txt(fit(u.right), u.rightColor ?? '#fff')}>
 						{u.right}
 					</text>
 					<g transform={`translate(${W / 2},${y - 30 * s}) scale(${k}) rotate(-8)`}>

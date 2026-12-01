@@ -1,0 +1,39 @@
+{
+ "week": "turn-test",
+ "stadium": "lusail",
+ "time": "night",
+ "id": "TestRamos",
+ "title": "test",
+ "type": "moment",
+ "turn": "miss",
+ "hero": {
+  "who": "ramos@2014",
+  "kit": "real2014",
+  "number": 4,
+  "name": "RAMOS"
+ },
+ "rival": {
+  "who": "simeone",
+  "kit": "auto",
+  "name": "SIMEONE"
+ },
+ "keeper": {
+  "who": "courtois",
+  "kit": "gkYellow"
+ },
+ "oppKit": "atletico2014",
+ "crowdColors": [
+  "#cb3524",
+  "#ffffff",
+  "#1b2a6b"
+ ],
+ "year": "2014",
+ "place": "LISBON",
+ "stats": [
+  [
+   "Champions Leagues",
+   4
+  ]
+ ],
+ "heroWins": false
+}

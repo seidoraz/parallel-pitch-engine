@@ -6,7 +6,7 @@ export type PathKey = {t: number; x: number; y: number; ease?: EaseName; scale?:
 
 export type PropSpec =
 	| {type: 'ball'; path: PathKey[]; size?: number; trail?: boolean; spin?: number}
-	| {type: 'trophy' | 'ballondor' | 'boot' | 'contract' | 'phone' | 'medal'; x: number; y: number; scale?: number; t?: number; pop?: boolean; float?: boolean; glow?: boolean; color?: string; text?: string};
+	| {type: 'trophy' | 'ballondor' | 'boot' | 'contract' | 'phone' | 'medal' | 'card'; x: number; y: number; scale?: number; t?: number; pop?: boolean; float?: boolean; glow?: boolean; color?: string; text?: string};
 
 const O = {stroke: STYLE.outline, strokeWidth: STYLE.outlineWidth, strokeLinejoin: 'round' as const};
 
@@ -95,6 +95,9 @@ export const PropShape: React.FC<{kind: string; color?: string; text?: string}> 
 			return <Phone />;
 		case 'medal':
 			return <Medal color={color} />;
+		case 'card':
+			// referee's card held up (yellow / red)
+			return <rect x={-34} y={-48} width={68} height={96} rx={8} fill={color ?? '#ffd400'} stroke={STYLE.outline} strokeWidth={6} transform="rotate(-8)" />;
 		case 'ball':
 			return <Ball />;
 		default:

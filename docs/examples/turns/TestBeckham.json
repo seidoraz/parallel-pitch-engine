@@ -1,0 +1,37 @@
+{
+ "week": "turn-test",
+ "stadium": "stadedefrance",
+ "time": "night",
+ "id": "TestBeckham",
+ "title": "test",
+ "type": "moment",
+ "turn": "ref",
+ "call": {
+  "card": "yellow",
+  "reaction": "worried"
+ },
+ "hero": {
+  "who": "beckham@1998",
+  "kit": "england1998",
+  "number": 7,
+  "name": "BECKHAM"
+ },
+ "rival": {
+  "who": "simeone@1998",
+  "kit": "argentina1998",
+  "name": "SIMEONE"
+ },
+ "oppKit": "argentina1998",
+ "crowdColors": [
+  "#ffffff",
+  "#c8102e"
+ ],
+ "year": "1998",
+ "place": "SAINT-ETIENNE",
+ "stats": [
+  [
+   "World Cups",
+   2
+  ]
+ ]
+}

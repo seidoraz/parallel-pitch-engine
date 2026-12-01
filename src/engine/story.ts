@@ -12,6 +12,7 @@ import {
 	flyover,
 	goalSequence,
 	headlineInsert,
+	refereeCall,
 	portrait,
 	pressConference,
 	question,
@@ -27,6 +28,8 @@ import type {Episode, GradeName, Shot} from './types';
 import type {PlayerCam} from '../world/camPaths';
 
 export type StoryType = 'moment' | 'transfer' | 'legend';
+/** what the turning point is: a goal (default), a miss, a save, a referee's call or an off-pitch verdict */
+export type TurnKind = 'goal' | 'miss' | 'save' | 'ref' | 'verdict';
 export const BEATS = ['hook', 'setup', 'turn', 'consequence', 'stats', 'question'] as const;
 export type Beat = (typeof BEATS)[number];
 
@@ -66,12 +69,18 @@ export type StorySpec = {
 	accent?: string;
 	/** position in the week (set by buildWeek; rotates run camera, finish and keeper shot) */
 	slot?: number;
+	/** false = in the new timeline the hero LOSES (consequence shows the rival winning) */
+	heroWins?: boolean;
+	/** kind of turning point (default goal) */
+	turn?: TurnKind;
+	/** referee decision for turn 'ref' */
+	call?: {card?: 'yellow' | 'red'; point?: 'spot' | 'away'; reaction?: ExprName};
 	/** pin a variant for a beat (id from VARIANTS) */
 	force?: Partial<Record<Beat, string>>;
 };
 
 /** kind: shots of the same kind (fly = 3D flyover, split, headline, crowd) appear at most once per Short */
-type V = {id: string; brief?: string; kind?: 'fly' | 'split' | 'headline' | 'crowd' | 'clock' | 'versus'; types?: StoryType[]; needs?: (s: StorySpec) => boolean; build: (s: StorySpec, seed: string) => Shot[]};
+type V = {id: string; brief?: string; turnKind?: TurnKind; heroWin?: boolean; kind?: 'fly' | 'split' | 'headline' | 'crowd' | 'clock' | 'versus' | 'press'; types?: StoryType[]; needs?: (s: StorySpec) => boolean; build: (s: StorySpec, seed: string) => Shot[]};
 
 const kitOf = (s: StorySpec) => (s.type === 'transfer' && s.newKit ? s.newKit : s.hero.kit);
 const heroIn = (s: StorySpec, kit = kitOf(s)) => ({who: s.hero.who, kit, number: s.hero.number});
@@ -129,7 +138,7 @@ export const VARIANTS: Record<Beat, V[]> = {
 				];
 			},
 		},
-		{id: 'press', brief: 'coach at a press conference', needs: (s) => !!s.coach, build: (s) => [pressConference({who: s.coach!.who, kit: s.coach!.kit, expr: 'smug'})]},
+		{id: 'press', kind: 'press', brief: 'coach at a press conference', needs: (s) => !!s.coach, build: (s) => [pressConference({who: s.coach!.who, kit: s.coach!.kit, expr: 'smug'})]},
 		{
 			id: 'tunnel', brief: 'hero and mates walk out of the tunnel (from behind)',
 			build: (s) => {
@@ -206,15 +215,42 @@ export const VARIANTS: Record<Beat, V[]> = {
 				];
 			},
 		},
+		// ---- turning points that are not goals
+		{id: 'missWide', turnKind: 'miss', kind: 'crowd', brief: '4 shots: run / strike / ball flashes wide (keeper relieved) / fans in despair', build: (s, sd) => {
+			const g = goalSeq({...s, beat: 'wide'} as StorySpec, sd);
+			return [g[0], g[1], g[2], crowdCutaway({colors: crowd(s), time: tod(s), mood: 'despair'})];
+		}},
+		{id: 'missReplay', turnKind: 'miss', brief: '4 shots: run / strike / ball wide / TV replay of the strike', build: (s, sd) => {
+			const g = goalSeq({...s, beat: 'wide'} as StorySpec, sd);
+			return [g[0], g[1], g[2], replay(g[1], {label: 'REPLAY'})];
+		}},
+		{id: 'saveHero', turnKind: 'save', brief: '4 shots: run / strike / keeper saves / hero hands on head', build: (s, sd) => {
+			const g = goalSeq({...s, beat: 'saved'} as StorySpec, sd);
+			return [g[0], g[1], g[2], portrait({...heroIn(s), pose: 'handsOnHead', expr: 'dread', dur: 2.2})];
+		}},
+		{id: 'saveCrowd', turnKind: 'save', kind: 'crowd', brief: '4 shots: run / strike / keeper saves / fans groan', build: (s, sd) => {
+			const g = goalSeq({...s, beat: 'saved'} as StorySpec, sd);
+			return [g[0], g[1], g[2], crowdCutaway({colors: crowd(s), time: tod(s), mood: 'despair'})];
+		}},
+		{id: 'refCall', turnKind: 'ref', brief: '2 shots: referee whistles (card / points) / hero reacts', build: (s) => refereeCall({...heroIn(s), card: s.call?.card, point: s.call?.point, reaction: s.call?.reaction, time: tod(s), crowdColors: s.crowdColors})},
+		{id: 'refClock', turnKind: 'ref', kind: 'clock', needs: (s) => !!s.clock, brief: '3 shots: match clock / referee whistles (card / points) / hero reacts', build: (s) => [clockShot({...heroIn(s), ...s.clock!, time: tod(s), crowdColors: s.crowdColors, dur: 2.0}), ...refereeCall({...heroIn(s), card: s.call?.card, point: s.call?.point, reaction: s.call?.reaction, time: tod(s), crowdColors: s.crowdColors})]},
+		{id: 'verdictPaper', turnKind: 'verdict', kind: 'headline', needs: (s) => !!s.altHeadline, brief: '2 shots: newspaper with the new verdict / hero celebrates in the locker room', build: (s) => [
+			headlineInsert({text: s.altHeadline!, kicker: s.paper ?? s.year, who: s.hero.who, kit: s.hero.kit, expr: 'shock', pose: 'thinking', time: 'night'}),
+			{...portrait({...heroIn(s, s.hero.kit), pose: 'fistPump', expr: 'joy', set: {type: 'locker', color: '#2a1d16'}, dur: 2.2}), transition: 'whip'},
+		]},
+		{id: 'verdictPress', turnKind: 'verdict', kind: 'press', needs: (s) => !!s.coach, brief: '2 shots: coach announces at the press table / hero relieved', build: (s) => [
+			pressConference({who: s.coach!.who, kit: s.coach!.kit, expr: 'happy'}),
+			{...portrait({...heroIn(s, s.hero.kit), pose: 'armsUp', expr: 'joy', dur: 2.2}), transition: 'zoom'},
+		]},
 	],
 	consequence: [
-		{id: 'trophy', brief: 'trophy lift with team-mates, final score', build: (s) => [trophyLift({who: s.hero.who, kit: kitOf(s), number: s.hero.number, mates: s.mates?.map((m) => ({who: m.who, number: m.number})), score: s.score ? {...s.score, minute: 'FT'} : undefined, crowdColors: s.crowdColors, time: tod(s), board: `${s.place} ${s.year}  •  `})]},
-		{id: 'rival', brief: 'rival close-up, upset', needs: (s) => !!s.rival, build: (s) => [rivalReaction({who: s.rival!.who, kit: s.rival!.kit, expr: 'sad'})]},
+		{id: 'trophy', heroWin: true, brief: 'trophy lift with team-mates, final score', build: (s) => [trophyLift({who: s.hero.who, kit: kitOf(s), number: s.hero.number, mates: s.mates?.map((m) => ({who: m.who, number: m.number})), score: s.score ? {...s.score, minute: 'FT'} : undefined, crowdColors: s.crowdColors, time: tod(s), board: `${s.place} ${s.year}  •  `})]},
+		{id: 'rival', heroWin: true, brief: 'rival close-up, upset', needs: (s) => !!s.rival, build: (s) => [rivalReaction({who: s.rival!.who, kit: s.rival!.kit, expr: 'sad'})]},
 		{id: 'headlineAlt', brief: 'newspaper headline of the NEW timeline, hero grins', kind: 'headline', needs: (s) => !!s.altHeadline, build: (s) => [headlineInsert({text: s.altHeadline!, kicker: s.paper ?? s.year, who: s.hero.who, kit: kitOf(s), expr: 'grin', pose: 'thumbsUp', time: 'night'})]},
-		{id: 'fans', brief: 'fans celebrating in the stands', kind: 'crowd', build: (s) => [crowdCutaway({colors: crowd(s), time: tod(s), dur: 2.2})]},
-		{id: 'pressGrin', brief: 'hero grinning at a press conference', build: (s) => [pressConference({who: s.hero.who, kit: kitOf(s), expr: 'grin'})]},
+		{id: 'fans', heroWin: true, brief: 'fans celebrating in the stands', kind: 'crowd', build: (s) => [crowdCutaway({colors: crowd(s), time: tod(s), dur: 2.2})]},
+		{id: 'pressGrin', kind: 'press', heroWin: true, brief: 'hero grinning at a press conference', build: (s) => [pressConference({who: s.hero.who, kit: kitOf(s), expr: 'grin'})]},
 		{
-			id: 'splitFates', brief: 'split: hero lifts the trophy | rival slumps', kind: 'split',
+			id: 'splitFates', heroWin: true, brief: 'split: hero lifts the trophy | rival slumps', kind: 'split',
 			needs: (s) => !!s.rival,
 			build: (s) => [
 				splitScreen({
@@ -224,6 +260,9 @@ export const VARIANTS: Record<Beat, V[]> = {
 				}),
 			],
 		},
+		{id: 'rivalTrophy', heroWin: false, needs: (s) => !!s.rival, brief: 'the rival lifts the trophy instead', build: (s) => [trophyLift({who: s.rival!.who, kit: s.rival!.kit, number: s.rival!.number, crowdColors: s.crowdColors, time: tod(s), board: `${s.place} ${s.year}  •  `})]},
+		{id: 'heroSlump', heroWin: false, brief: 'hero sits slumped, fans in despair behind', build: (s) => [{...portrait({...heroIn(s), pose: 'slump', expr: 'sad', set: {type: 'bokeh', time: 'dusk', crowd: s.crowdColors}, dur: 2.4}), cues: [{t: 0, id: 'crowd_despair', gain: -8}], transition: 'cut'}]},
+		{id: 'splitLosers', heroWin: false, kind: 'split', needs: (s) => !!s.rival, brief: 'split: rival celebrates | hero slumps', build: (s) => [splitScreen({a: portrait({who: s.rival!.who, kit: s.rival!.kit, number: s.rival!.number, pose: 'armsUp', expr: 'joy', set: {type: 'bokeh', time: 'night', crowd: s.crowdColors}}), b: portrait({...heroIn(s), pose: 'slump', expr: 'sad', set: {type: 'bokeh', time: 'dusk'}}), labels: [name(s.rival), name(s.hero)]})]},
 	],
 	stats: [
 		{id: 'card', brief: 'stat card next to the hero', build: (s) => [statReveal({who: s.hero.who, kit: kitOf(s), number: s.hero.number, rows: s.stats})]},
@@ -306,7 +345,7 @@ const goalSeq = (s: StorySpec, sd: string) =>
 		finish: FINISH[vi(s, sd, 'finish') % FINISH.length],
 		flipStrike: vi(s, sd, 'flip') % 2 === 1,
 		mirror: (vi(s, sd, 'side') + 1) % 2 === 1,
-		beaten: BEATEN[vi(s, sd, 'beaten') % BEATEN.length],
+		beaten: (s as StorySpec & {beat?: 'saved' | 'wide'}).beat ?? BEATEN[vi(s, sd, 'beaten') % BEATEN.length],
 		lines: ['', '', '', ''],
 	});
 
@@ -330,7 +369,7 @@ const PALETTES: {grade: GradeName; accent: string}[] = [
 
 /** Usable variants of a beat for this story, in a seeded order. */
 const options = (s: StorySpec, beat: Beat, seed: string) => {
-	const ok = VARIANTS[beat].filter((v) => (!v.types || v.types.includes(s.type)) && (!v.needs || v.needs(s)));
+	const ok = VARIANTS[beat].filter((v) => (!v.types || v.types.includes(s.type)) && (!v.needs || v.needs(s)) && (beat !== 'turn' || (v.turnKind ?? 'goal') === (s.turn ?? 'goal')) && (beat !== 'consequence' || v.heroWin === undefined || v.heroWin === (s.heroWins !== false)));
 	return ok.map((v) => ({v, k: hash(`${seed}|${beat}|${v.id}`)})).sort((a, b) => a.k - b.k).map((x) => x.v);
 };
 

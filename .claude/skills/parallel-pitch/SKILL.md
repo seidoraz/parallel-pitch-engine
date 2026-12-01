@@ -35,7 +35,8 @@ names throw at render time.
 
 3. **Write the spec** `shorts/<Id>.json` (default path; hand-written episodes only for special formats):
    `{id, title, type: moment|transfer|legend, week, date, hero, rival, coach, mates, keeper, newKit, oppKit,
-   stadium, time, year, place, realHeadline, altHeadline, clock, score, stats, celebrate}` — fields in
+   stadium, time, year, place, realHeadline, altHeadline, clock, score, stats, celebrate, turn, call, heroWins}`
+   (`turn`: goal | miss | save | ref | verdict — pick what the story's moment really is; `heroWins: false` if the hero loses) — fields in
    `StorySpec` (`src/engine/story.ts`). Example: `shorts/StoryR9.json`. Leave `lines` out at first.
    Run `npm run short -- <Id>`: it prints the plan (which variant each beat got, shots per beat, the
    goal's finish and keeper shot). Write `lines: {hook: [...], setup: [...], ...}` — one line per shot,

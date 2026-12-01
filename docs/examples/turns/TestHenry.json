@@ -1,0 +1,43 @@
+{
+ "week": "turn-test",
+ "stadium": "stadedefrance",
+ "time": "night",
+ "id": "TestHenry",
+ "title": "test",
+ "type": "moment",
+ "turn": "ref",
+ "call": {
+  "point": "away",
+  "reaction": "shock"
+ },
+ "hero": {
+  "who": "henry@2009",
+  "kit": "france2009",
+  "number": 12,
+  "name": "HENRY"
+ },
+ "rival": {
+  "who": "given",
+  "kit": "gkGreen",
+  "name": "GIVEN"
+ },
+ "oppKit": "ireland2009",
+ "crowdColors": [
+  "#169b62",
+  "#ffffff",
+  "#ff883e"
+ ],
+ "year": "2009",
+ "place": "PARIS",
+ "stats": [
+  [
+   "World Cups",
+   1
+  ]
+ ],
+ "altHeadline": "HANDBALL! GOAL RULED OUT",
+ "clock": {
+  "from": 103,
+  "to": 104
+ }
+}

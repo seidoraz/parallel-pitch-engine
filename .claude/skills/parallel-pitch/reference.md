@@ -27,6 +27,12 @@ and the seed picks one. Rules: no shot kind (3D fly, split, headline, crowd, clo
 neighbouring Shorts never open the same way, and `buildWeek(specs)` throws if two Shorts share a beat sequence.
 Each Short of a week gets its own palette (grade + caption accent); rooms (locker, tunnel, press) keep their own look.
 
+Turning point (`turn`): `goal` (default) · `miss` (shot flashes wide) · `save` (keeper saves) · `ref` (referee
+whistles; `call: {card: 'yellow'|'red', point: 'spot'|'away', reaction}`) · `verdict` (newspaper / press announces
+the decision; needs `altHeadline` or `coach`). `heroWins: false` = in the new timeline the hero loses: the
+consequence shows the rival with the trophy / the hero slumped instead of the hero celebrating.
+Examples per turn kind: `docs/examples/turns/*.json` (copy into `shorts/` to build).
+
 1. Write the spec without `lines`, run `buildWeek`, print `planText(spec, ep.beats)` to see what each shot shows.
 2. Write `lines` per beat in shot order (the `turn` goal variants have 4 shots, `signing` has 2).
    Words must match the picture; pin a variant with `force: {turn: 'goalReplay'}` if needed.
@@ -52,10 +58,11 @@ Every macro takes `say` (caption line) and `patch` (override any field of its ma
 | `clockShot({who, kit, from, to, label})` | 1 | match clock ticking (89 → 93) over a tense close-up |
 | `crowdCutaway({colors, mood: 'joy'|'despair'})` | 1 | supporters in club colours celebrating / in despair |
 | `replay(shot, {speed, label})` | 1 | TV replay of any shot: slower, desaturated, REPLAY badge |
+| `refereeCall({who, kit, card, point, reaction})` | 2 | referee whistles with a card / pointing, then the player's reaction |
 | `splitScreen({a, b, labels, colors, dir: 'v'|'h'})` + `portrait({who, kit, pose, expr, set})` | 1 | two takes side by side (`v`) or stacked (`h`) with a slanted divider |
 
 `celebrate`: `kneeSlide airplane shush pointSky badgeKiss armsUp jump celebrate`.
-`goalSequence` extras: `finish: 'shoot'|'header'|'volley'`, `mirror` (keeper dives the other way), `beaten: 'front'|'net'|'chip'|'post'` (how the keeper is beaten; `'arena'` = experimental 3D, not auto-picked). The story engine seeds all three; `GoalReel` shows them.
+`goalSequence` extras: `finish: 'shoot'|'header'|'volley'`, `mirror` (keeper dives the other way), `beaten: 'front'|'net'|'chip'|'post'|'saved'|'wide'` (how the keeper is beaten; `'arena'` = experimental 3D, not auto-picked). The story engine seeds all three; `GoalReel` shows them.
 `kit: 'auto'` (or omitted for press/witness) = the character's own outfit (coaches: coat/suit/jacket).
 
 ## Shot (hand-written)

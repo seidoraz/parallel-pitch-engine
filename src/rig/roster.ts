@@ -118,7 +118,7 @@ add(
 		body: {height: 1.06, build: 1.02},
 	}),
 );
-add(variant(M.lewandowski, 'lewandowski@2010', {hair: {top: 12, texture: 'spiky'}, face: {cheekbones: 0.4, faceLen: 1.12, cheekW: 0.9, chinLen: 8}}));
+add(variant(M.lewandowski, 'lewandowski@2010', {hair: {top: 12, texture: 'spiky'}, face: {cheekbones: 0.6, faceLen: 1.18, cheekW: 0.84, jawW: 1.0, chinW: 1.06, chinLen: 10}}));
 
 add(
 	makeChar('robben', 'ROBBEN', {
@@ -451,11 +451,11 @@ add(variant(M.pele, 'pele@1966', {}));
 
 // Era looks of existing characters
 add(variant(C.maradona, 'maradona@1994', {hair: {top: 10, front: 7, sides: 6, back: 8, length: 34}, face: {cheekW: 1.06, jawW: 1.04, age: 0.25, bags: 0.3}, beard: {style: 'stubble', thick: 1, top: 16, moustache: 0.4}, body: {build: 1.1, chest: 1.12}}));
-add(variant(M.gerrard, 'gerrard@2014', {face: {age: 0.25, nasolabial: 0.5, faceLen: 1.14, cheekW: 0.88, chinLen: 9}, hair: {top: 5}}));
+add(variant(M.gerrard, 'gerrard@2014', {face: {age: 0.25, nasolabial: 0.5, faceLen: 1.2, cheekW: 0.84, jawW: 0.9, chinLen: 10}, hair: {top: 5}}));
 add(
 	variant(M.beckham, 'beckham@1998', {
 		// 1998 "curtains": blond centre parting, no quiff, clean-shaven, boyish
-		hair: {color: HAIR2.blond, color2: undefined, quiff: 0, top: 11, front: 14, sides: 9, back: 9, length: 44, texture: 'smooth', fade: false, part: 0, frame: true, locks: undefined},
+		hair: {color: HAIR2.blond, color2: HAIR2.dirty, quiff: 0, top: 10, front: 12, sides: 9, back: 9, length: 44, texture: 'smooth', fade: false, part: 0, locks: undefined, hairline: -66},
 		beard: {style: 'none'},
 		face: {age: 0, nasolabial: 0.1},
 	}),
@@ -546,7 +546,7 @@ P('dembaba', 'DEMBA BA', {
 	body: {height: 1.06, build: 1.06},
 });
 P('given', 'GIVEN', {
-	face: {skin: SKIN2.pale, cheekW: 0.92, jawW: 1.04, chinLen: 8, faceLen: 1.12, eyeW: 15, eyeH: 10, hooded: 0.35, eyeColor: '#5a7080', browW: 6, noseLen: 34, mouthW: 1.0, flush: 0.2},
+	face: {skin: SKIN2.pale, cheekW: 0.85, jawW: 1.02, chinLen: 10, faceLen: 1.18, eyeW: 15, eyeH: 10, hooded: 0.35, eyeColor: '#5a7080', browW: 6, noseLen: 34, mouthW: 1.0, flush: 0.2},
 	hair: {color: HAIR2.dark, hairline: -74, top: 6, front: 5, sides: 2, back: 3, length: 34, texture: 'smooth'},
 	beard: {style: 'stubble', color: HAIR2.dark, thick: 1, top: 18, moustache: 0.3},
 	body: {height: 1.06, build: 1.04},

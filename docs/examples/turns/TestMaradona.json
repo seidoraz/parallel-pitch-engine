@@ -1,0 +1,33 @@
+{
+ "week": "turn-test",
+ "stadium": "stadedefrance",
+ "time": "night",
+ "id": "TestMaradona",
+ "title": "test",
+ "type": "moment",
+ "turn": "verdict",
+ "hero": {
+  "who": "maradona@1994",
+  "kit": "argentina1994",
+  "number": 10,
+  "name": "MARADONA"
+ },
+ "coach": {
+  "who": "capello",
+  "kit": "auto"
+ },
+ "oppKit": "brazil1994",
+ "crowdColors": [
+  "#8fd0ff",
+  "#ffffff"
+ ],
+ "year": "1994",
+ "place": "BOSTON",
+ "stats": [
+  [
+   "World Cups",
+   3
+  ]
+ ],
+ "altHeadline": "MARADONA CLEARED"
+}
