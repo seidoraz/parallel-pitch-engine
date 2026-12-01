@@ -1,6 +1,7 @@
 import React from 'react';
 import {random} from 'remotion';
 import {clamp, ease} from '../util';
+import type {GradeName} from '../types';
 
 export type FxSpec =
 	| 'vignette'
@@ -52,8 +53,55 @@ const Grain: React.FC<P> = ({W, H, frame}) => (
 
 const Grade: React.FC<P & {kind: 'warm' | 'cool' | 'drama' | 'sepia'}> = ({W, H, kind}) => {
 	const c = {warm: '#ff9a3c', cool: '#3c7dff', drama: '#2a0f45', sepia: '#a5743a'}[kind];
-	const o = {warm: 0.12, cool: 0.12, drama: 0.25, sepia: 0.3}[kind];
-	return <rect width={W} height={H} fill={c} opacity={o} style={{mixBlendMode: kind === 'drama' ? 'multiply' : 'soft-light'}} />;
+	const o = {warm: 0.12, cool: 0.12, drama: 0.35, sepia: 0.3}[kind];
+	return <rect width={W} height={H} fill={c} opacity={o} style={{mixBlendMode: 'soft-light'}} />;
+};
+
+
+/**
+ * Global look: per-scene colour grade (soft-light tint + tinted black lift + light top/bottom falloff).
+ * Cheap blend-mode rects only (no full-frame filters), so it costs nothing at render time.
+ */
+const LOOKS: Record<Exclude<GradeName, 'auto' | 'none'>, {tint: string; k: number; lift: string; top: number; bottom: string; bk: number}> = {
+	day: {tint: '#ffd49a', k: 0.1, lift: '#14181e', top: 0.0, bottom: '#2a1a08', bk: 0.12},
+	night: {tint: '#4f7dff', k: 0.12, lift: '#0d1830', top: 0.18, bottom: '#061024', bk: 0.22},
+	dusk: {tint: '#ff8a4a', k: 0.16, lift: '#24102a', top: 0.08, bottom: '#2a0e22', bk: 0.2},
+	warm: {tint: '#ff9a52', k: 0.15, lift: '#22140a', top: 0.12, bottom: '#1a0c04', bk: 0.22},
+	cool: {tint: '#7aa8ff', k: 0.12, lift: '#0e1622', top: 0.1, bottom: '#08101c', bk: 0.18},
+	studio: {tint: '#c8b0ff', k: 0.08, lift: '#140c26', top: 0.1, bottom: '#0c0618', bk: 0.2},
+	retro: {tint: '#e8b070', k: 0.22, lift: '#2a1c10', top: 0.06, bottom: '#2a1608', bk: 0.16},
+	teal: {tint: '#2fd0c8', k: 0.12, lift: '#081a1e', top: 0.1, bottom: '#04121a', bk: 0.2},
+	gold: {tint: '#ffc23a', k: 0.16, lift: '#20160a', top: 0.06, bottom: '#24160a', bk: 0.16},
+};
+
+export const Look: React.FC<{W: number; H: number; grade: GradeName}> = ({W, H, grade}) => {
+	if (grade === 'none' || grade === 'auto') return null;
+	const L = LOOKS[grade];
+	return (
+		<g>
+			<defs>
+				<linearGradient id={`lk${grade}`} x1="0" y1="0" x2="0" y2="1">
+					<stop offset="0" stopColor="#000" stopOpacity={L.top} />
+					<stop offset="0.35" stopColor="#000" stopOpacity="0" />
+					<stop offset="0.75" stopColor={L.bottom} stopOpacity="0" />
+					<stop offset="1" stopColor={L.bottom} stopOpacity={L.bk} />
+				</linearGradient>
+			</defs>
+			<rect width={W} height={H} fill={L.tint} opacity={L.k} style={{mixBlendMode: 'soft-light'}} />
+			<rect width={W} height={H} fill={L.lift} style={{mixBlendMode: 'lighten'}} />
+			<rect width={W} height={H} fill={`url(#lk${grade})`} />
+		</g>
+	);
+};
+
+/** Automatic grade from the set (and its time of day). */
+export const autoGrade = (setType: string, time?: string): Exclude<GradeName, 'auto'> => {
+	if (setType === 'locker' || setType === 'tunnel') return 'warm';
+	if (setType === 'press') return 'cool';
+	if (setType === 'studio') return 'studio';
+	if (time === 'day') return 'day';
+	if (time === 'dusk' || time === 'sunset') return 'dusk';
+	return 'night';
 };
 
 const Confetti: React.FC<P & {t0: number; colors: string[]; count: number}> = ({W, H, t, t0, colors, count}) => {

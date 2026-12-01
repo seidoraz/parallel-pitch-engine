@@ -177,6 +177,8 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 				layer: 99,
 				el: (
 					<g key={i}>
+						{/* bloom: wide soft halo + core */}
+						<circle cx={q[0]} cy={q[1]} r={r * 6.5} fill="url(#w3glow)" opacity={0.22} />
 						<circle cx={q[0]} cy={q[1]} r={r * 2.2} fill="url(#w3glow)" />
 						<circle cx={q[0]} cy={q[1]} r={Math.max(1, r * 0.3)} fill="#fffdf2" />
 					</g>

@@ -486,7 +486,14 @@ export const beardGeometry = (proj: HeadProj, S: Section[], b: BeardDNA, f: Face
 	const stub = b.style === 'stubble';
 	const bottom = S[S.length - 1].y;
 	const out = (th: number, y: number) => (stub ? 0.6 : b.thick * (0.35 + 0.65 * clamp((y - 20) / 60)) * (Math.abs(wrapTh(th)) > 1.5 ? 0.6 : 1));
-	const m = surfMesh(proj, S, (th) => beardY(b, f, th), () => bottom + 0.01, out, 64, 6, 0.0);
+	// lower edge follows the jaw: under the chin at the front, rising toward the ear at the back
+	// (a flat lower edge hung the beard down onto the neck in profile)
+	const lower = (th: number) => {
+		const A = Math.abs(wrapTh(th));
+		const k = Math.pow(clamp((A - 0.6) / 1.4), 1.3);
+		return Math.max(beardY(b, f, th) + 6, bottom + 0.01 - k * (bottom - (f.mouthY + 14)));
+	};
+	const m = surfMesh(proj, S, (th) => beardY(b, f, th), lower, out, 64, 6, 0.0);
 	if (m.pts.length < 3) return null;
 	// chin underside volume
 	const extra: P[] = [];

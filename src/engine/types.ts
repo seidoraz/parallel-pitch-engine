@@ -95,6 +95,8 @@ export type Shot = {
 	handheld?: number;
 	props?: PropSpec[];
 	fx?: FxSpec[];
+	/** colour grade; default picks one from the set and time of day ('none' turns it off) */
+	grade?: GradeName;
 	ui?: UiSpec[];
 	/** caption / voice line for this shot */
 	say?: string;
@@ -111,6 +113,8 @@ export type Shot = {
 	speed?: number;
 };
 
+export type GradeName = 'auto' | 'none' | 'day' | 'night' | 'dusk' | 'warm' | 'cool' | 'studio' | 'retro' | 'teal' | 'gold';
+
 export type Episode = {
 	id: string;
 	title: string;
@@ -119,6 +123,8 @@ export type Episode = {
 	shots: Shot[];
 	/** caption highlight colour */
 	accent?: string;
+	/** episode-wide grade: overrides the automatic per-set grade of every shot that sets none */
+	grade?: GradeName;
 	captions?: boolean;
 	/** optional real voiceover + word timings (seconds, episode-global) */
 	audio?: {voice?: string; music?: string; musicVolume?: number};

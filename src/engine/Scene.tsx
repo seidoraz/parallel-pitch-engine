@@ -9,13 +9,13 @@ import {ACTION_POSES, STRIDE_POSES, getPose3, lerpPose} from '../rig/poses';
 import type {Light} from '../rig/types';
 import type {Kit} from './character/types';
 import './fonts';
-import {ScreenFx} from './fx/Fx';
+import {Look, ScreenFx, autoGrade} from './fx/Fx';
 import {PropShape, WorldProp} from './props';
 import {SETS} from './sets';
 import {ArenaView} from '../world/ArenaView';
 import {actorId, actorPos, headInfo, shotCamera} from './sceneMath';
 import {LightCtx} from './style';
-import type {ActorSpec, Episode, Shot} from './types';
+import type {ActorSpec, Episode, GradeName, Shot} from './types';
 import {Captions, chunkWords, timeWords, type Word} from './ui/Captions';
 import {NameTag, Overlay} from './ui/Overlays';
 import {clamp, ease, noise1, sampleTrack} from './util';
@@ -187,7 +187,7 @@ const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number; floor:
 /* shot                                                                 */
 /* ------------------------------------------------------------------ */
 
-export const ShotView: React.FC<{shot: Shot; words: Word[]; first?: boolean}> = ({shot, words, first}) => {
+export const ShotView: React.FC<{shot: Shot; words: Word[]; first?: boolean; epGrade?: GradeName}> = ({shot, words, first, epGrade}) => {
 	const frame = useCurrentFrame();
 	const {width: W, height: H, fps} = useVideoConfig();
 	const t = (frame / fps) * (shot.speed ?? 1);
@@ -256,6 +256,10 @@ export const ShotView: React.FC<{shot: Shot; words: Word[]; first?: boolean}> = 
 							{set.Front && <set.Front {...setProps} />}
 						</LightCtx.Provider>
 					</CamCtx.Provider>}
+					<Look W={W} H={H} grade={(() => {
+						const g = shot.grade ?? epGrade ?? 'auto';
+						return g === 'auto' ? autoGrade(shot.arena ? 'stadium' : shot.set.type, (shot.arena?.time ?? shot.set.time) as string | undefined) : g;
+					})()} />
 					<ScreenFx W={W} H={H} t={t} dur={shot.dur} frame={frame} fx={shot.fx ?? []} />
 					{(shot.ui ?? []).map((u, i) => (
 						<Overlay key={i} W={W} H={H} t={t} shotDur={shot.dur} u={u} />
@@ -324,7 +328,7 @@ export const EpisodeView: React.FC<{ep: Episode}> = ({ep}) => {
 				const d = shotFrames(s, fps);
 				const el = (
 					<Sequence key={i} from={from} durationInFrames={d}>
-						<ShotView shot={s} words={perShot[i]} first={i === 0} />
+						<ShotView shot={s} words={perShot[i]} first={i === 0} epGrade={ep.grade} />
 					</Sequence>
 				);
 				from += d;

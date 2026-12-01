@@ -49,7 +49,8 @@ export const POSES3 = {
 	pointViewer: p({r: {swing: 70, raise: 8, bend: 15, inward: 0}, rh: 'point', lean: 3}),
 	pointUp: p({r: {raise: 168, bend: 4, inward: 0}, rh: 'point', headPitch: 18}),
 	shrug: p({l: {raise: 20, bend: 105, inward: -0.4}, r: {raise: 20, bend: 105, inward: -0.4}, lh: 'open', rh: 'open', headRoll: 8, spinePitch: -3}),
-	crossed: p({l: {swing: 15, raise: 12, bend: 112, inward: 1}, r: {swing: 22, raise: 12, bend: 104, inward: 1}, lh: 'fist', rh: 'fist', headPitch: 3}),
+	// real arm fold: forearms stacked across the belly, hands tucked at the opposite elbow (two fists in front of the chest read as boxing)
+	crossed: p({l: {swing: 15, raise: 12, bend: 112, inward: 1, ik: [14, 176, 76]}, r: {swing: 22, raise: 12, bend: 104, inward: 1, ik: [-16, 162, 96]}, lh: 'relaxed', rh: 'relaxed', headPitch: 3}),
 	hips: p({l: {raise: 38, bend: 100, inward: 0.85, swing: -10}, r: {raise: 38, bend: 100, inward: 0.85, swing: -10}, lh: 'fist', rh: 'fist', ll: {spread: 10}, rl: {spread: 10}, headPitch: 4}),
 	handsOnHead: p({l: {raise: 140, bend: 90, inward: 1, ik: [-78, -205, 18]}, r: {raise: 140, bend: 90, inward: 1, ik: [78, -205, 18]}, lh: 'open', rh: 'open', headPitch: 8}),
 	facepalm: p({r: {swing: 60, raise: 25, bend: 120, inward: 0.6, ik: [12, -112, 118]}, rh: 'open', headPitch: -14, headRoll: -6, spinePitch: 6}),
