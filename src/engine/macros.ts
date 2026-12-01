@@ -233,7 +233,7 @@ export const goalSequence = (
 				cam: pickPlayerCam(o.runCam ?? 'auto', `${o.scorer}|${(o.lines ?? []).join('|')}`),
 				players: [
 					{who: o.scorer, kit: o.kit, number: o.number, path: [{t: 0, at: [-5, 8]}, {t: 2.6, at: [26, 2]}], pose: 'dribble', expr: 'determined'},
-					...lineups({kit: o.kit, formation: '433', shift: 18}, {kit: o.oppKit ?? 'chelsea2005', formation: '442', keeperKit: o.keeperKit ?? 'gkGreen', shift: -2}, [], 2.6)
+					...lineups({kit: o.kit, formation: '433', shift: 18}, {kit: o.oppKit ?? 'chelsea2005', formation: '442', keeperKit: o.keeperKit ?? 'gkGreen', shift: -2}, [], 2.6, [{t: 0, at: [-4, 0.11, 8]}, {t: 2.6, at: [27, 0.11, 2]}], [{who: o.scorer, kit: o.kit, number: o.number, path: [{t: 0, at: [-5, 8]}, {t: 2.6, at: [26, 2]}]}])
 						.filter((m) => !(m.path[0].at[0] < 2 && Math.abs(m.path[0].at[1] - 8) < 16))
 						.map((m) => ({...m, pose: m.who === 'keeper' ? 'gk' : undefined})),
 				],
@@ -412,13 +412,40 @@ const EXTRAS = ['extra1', 'extra2', 'extra3', 'extra4', 'extra5', 'extra6', 'ext
 type TeamSpec = {kit: K; formation?: keyof typeof FORMATIONS | string; keeperKit?: K; shift?: number};
 type Mover = {who: string; kit: K; number?: number | string; path: {t: number; at: [number, number]}[]};
 
-/** Full 11 v 11 with drifting positions; named movers replace the nearest slot of their team. */
-export const lineups = (home: TeamSpec, away: TeamSpec | undefined, movers: Mover[], dur: number): Mover[] => {
+type BallPath = {t: number; at: [number, number, number]}[];
+const at2 = (path: {t: number; at: number[]}[], t: number): [number, number] => {
+	if (t <= path[0].t || path.length === 1) return [path[0].at[0], path[0].at[path[0].at.length - 1]];
+	for (let i = 0; i < path.length - 1; i++) {
+		const a = path[i];
+		const b = path[i + 1];
+		if (t <= b.t) {
+			const k = (t - a.t) / Math.max(1e-6, b.t - a.t);
+			const az = a.at[a.at.length - 1];
+			const bz = b.at[b.at.length - 1];
+			return [a.at[0] + (b.at[0] - a.at[0]) * k, az + (bz - az) * k];
+		}
+	}
+	const l = path[path.length - 1].at;
+	return [l[0], l[l.length - 1]];
+};
+const clampP = (p: [number, number]): [number, number] => [Math.max(-50, Math.min(50, p[0])), Math.max(-32, Math.min(32, p[1]))];
+
+/**
+ * Full 11 v 11 that plays like a match: both blocks slide with the ball, the defending back line marks the
+ * nearest attacker goal-side, the nearest defenders press the ball, attacking midfielders and forwards make
+ * runs, keepers shuffle with the ball. Named movers replace the nearest slot of their team and are avoided.
+ * `ball` drives the play (else the first named mover carries it); `named` are extra on-pitch players that are
+ * marked and avoided but not returned (e.g. a scorer added by the caller).
+ */
+export const lineups = (home: TeamSpec, away: TeamSpec | undefined, movers: Mover[], dur: number, ball?: BallPath, named: Mover[] = []): Mover[] => {
 	const out: Mover[] = [...movers];
-	const team = (T: TeamSpec, side: 1 | -1, seed: number) => {
+	const others = [...movers, ...named];
+	type Gen = {who: string; kit: K; number: number; side: 1 | -1; role: 'gk' | 'def' | 'mid' | 'fwd'; base: [number, number]; seed: number};
+	const gens: Gen[] = [];
+	const place = (T: TeamSpec, side: 1 | -1, seed: number) => {
 		const pos = (FORMATIONS[T.formation ?? '433'] ?? FORMATIONS['433']).map(([x, z]) => [(x + (T.shift ?? 0)) * side, z * side] as [number, number]);
 		const taken = new Set<number>();
-		for (const m of movers) {
+		for (const m of others) {
 			if (m.kit !== T.kit) continue;
 			const s0 = m.path[0].at;
 			let best = -1;
@@ -432,34 +459,149 @@ export const lineups = (home: TeamSpec, away: TeamSpec | undefined, movers: Move
 			});
 			if (best >= 0) taken.add(best);
 		}
-		const used = new Set(movers.filter((m) => m.kit === T.kit).map((m) => String(m.number)));
+		const used = new Set(others.filter((m) => m.kit === T.kit).map((m) => String(m.number)));
 		let nextNo = 2;
-		const near = (q: [number, number]) => movers.some((m) => m.path.some((k) => Math.hypot(k.at[0] - q[0], k.at[1] - q[1]) < 7));
+		const near = (q: [number, number]) => others.some((m) => m.path.some((k) => Math.hypot(k.at[0] - q[0], k.at[1] - q[1]) < 7));
+		const raw = FORMATIONS[T.formation ?? '433'] ?? FORMATIONS['433'];
 		pos.forEach((p0, i) => {
 			let p = p0;
 			if (taken.has(i)) return;
-			// keep generated players clear of the named movers' runs (no overlapping tokens)
 			for (let tries = 0; tries < 4 && near(p); tries++) p = [p[0] - side * 5, p[1] + (p[1] >= 0 ? 6 : -6)];
 			let no = 1;
 			if (i > 0) {
 				while (used.has(String(nextNo))) nextNo++;
 				no = nextNo++;
 			}
-			const dx = Math.sin(seed + i * 1.7) * 3 + side * 4;
-			const dz = Math.cos(seed + i * 2.3) * 2;
-			out.push({
-				who: i === 0 ? 'keeper' : EXTRAS[(i + seed) % EXTRAS.length],
-				kit: i === 0 ? (T.keeperKit ?? (side > 0 ? 'gkYellow' : 'gkGreen')) : T.kit,
-				number: no,
-				path: [
-					{t: 0, at: p},
-					{t: dur, at: [p[0] + dx, p[1] + dz]},
-				],
-			});
+			const u = raw[i][0];
+			const role = i === 0 ? 'gk' : u <= -30 ? 'def' : u <= -12 ? 'mid' : 'fwd';
+			gens.push({who: i === 0 ? 'keeper' : EXTRAS[(i + seed) % EXTRAS.length], kit: i === 0 ? (T.keeperKit ?? (side > 0 ? 'gkYellow' : 'gkGreen')) : T.kit, number: no, side, role, base: p, seed: seed * 7 + i});
 		});
 	};
-	team(home, 1, 1);
-	if (away) team(away, -1, 4);
+	place(home, 1, 1);
+	if (away) place(away, -1, 4);
+
+	// who has the ball: the named player nearest the ball at the start (default: home)
+	const ballAt = (t: number): [number, number] => (ball && ball.length ? at2(ball, t) : others[0] ? at2(others[0].path, t) : [0, 0]);
+	const b0 = ballAt(0);
+	let carrier: Mover | undefined;
+	let cd = 6;
+	for (const m of others) {
+		const d = Math.hypot(m.path[0].at[0] - b0[0], m.path[0].at[1] - b0[1]);
+		if (d < cd) {
+			cd = d;
+			carrier = m;
+		}
+	}
+	const attSide: 1 | -1 = carrier ? (carrier.kit === home.kit ? 1 : away && carrier.kit === away.kit ? -1 : 1) : 1;
+
+	const N = Math.max(8, Math.ceil(dur / 0.2));
+	const ts = Array.from({length: N + 1}, (_, k) => (k / N) * dur);
+	const cur = new Map<Gen, [number, number]>();
+	const paths = new Map<Gen, {t: number; at: [number, number]}[]>();
+	gens.forEach((g) => paths.set(g, []));
+
+	ts.forEach((t, k) => {
+		const [bx, bz] = ballAt(t);
+		const prog = dur > 0 ? t / dur : 0;
+		const target = new Map<Gen, [number, number]>();
+		// 1. block shape: both teams slide toward the ball, attackers push up, defenders drop and compress
+		for (const g of gens) {
+			const att = g.side === attSide;
+			const bu = bx * g.side; // ball in this team's attacking direction
+			let u = g.base[0] * g.side;
+			let z = g.base[1];
+			if (g.role === 'gk') {
+				target.set(g, clampP([(-49 + Math.max(0, Math.min(5, (bu + 20) * 0.08))) * g.side, Math.max(-5, Math.min(5, bz * 0.18))]));
+				continue;
+			}
+			if (att) {
+				u = u + 0.45 * (bu + 6) + (g.role === 'fwd' ? 6 * prog : g.role === 'mid' ? 3 * prog : 1.5 * prog);
+				z = z * 0.95 + 0.25 * bz + (g.role !== 'def' ? 3 * Math.sin(t * 1.6 + g.seed) : 0);
+			} else {
+				u = u * 0.82 + 0.4 * (bu - 4) - (g.role === 'fwd' ? 2 : 0);
+				z = z * 0.72 + 0.4 * bz + 1.2 * Math.sin(t * 1.1 + g.seed);
+			}
+			target.set(g, clampP([u * g.side, z]));
+		}
+		// 2. defending back line and holding mids mark the nearest attacker, goal-side
+		const attackers: [number, number][] = [
+			...others.filter((m) => (m.kit === home.kit ? 1 : -1) === attSide).map((m) => at2(m.path, t)),
+			...gens.filter((g) => g.side === attSide && g.role !== 'gk' && g.role !== 'def').map((g) => target.get(g)!),
+		];
+		const claimed = new Set<number>();
+		for (const g of gens.filter((x) => x.side !== attSide && (x.role === 'def' || x.role === 'mid'))) {
+			const me = target.get(g)!;
+			let bi = -1;
+			let bd = g.role === 'def' ? 22 : 12;
+			attackers.forEach((a, i) => {
+				const d = Math.hypot(a[0] - me[0], a[1] - me[1]);
+				if (!claimed.has(i) && d < bd) {
+					bd = d;
+					bi = i;
+				}
+			});
+			if (bi < 0) continue;
+			claimed.add(bi);
+			const a = attackers[bi];
+			const ownGoal: [number, number] = [-52 * g.side, 0];
+			const dx = ownGoal[0] - a[0];
+			const dz = ownGoal[1] - a[1];
+			const dl = Math.hypot(dx, dz) || 1;
+			const mark: [number, number] = [a[0] + (dx / dl) * 2.6, a[1] + (dz / dl) * 2.6];
+			const w = g.role === 'def' ? 0.7 : 0.45;
+			target.set(g, clampP([me[0] + (mark[0] - me[0]) * w, me[1] + (mark[1] - me[1]) * w]));
+		}
+		// 3. the two nearest defenders press the ball (first one closes it down)
+		const press = gens
+			.filter((g) => g.side !== attSide && g.role !== 'gk')
+			.map((g) => ({g, d: Math.hypot(target.get(g)![0] - bx, target.get(g)![1] - bz)}))
+			.sort((a, b) => a.d - b.d)
+			.slice(0, 2);
+		press.forEach(({g}, i) => {
+			const me = target.get(g)!;
+			const dx = me[0] - bx;
+			const dz = me[1] - bz;
+			const dl = Math.hypot(dx, dz) || 1;
+			const stop: [number, number] = [bx + (dx / dl) * (i === 0 ? 2.4 : 6), bz + (dz / dl) * (i === 0 ? 2.4 : 6)];
+			const w = i === 0 ? 0.85 : 0.5;
+			target.set(g, clampP([me[0] + (stop[0] - me[0]) * w, me[1] + (stop[1] - me[1]) * w]));
+		});
+		// 4. no stacked tokens: push generated players off named players and each other
+		const named2 = others.map((m) => at2(m.path, t));
+		for (let pass = 0; pass < 3; pass++) {
+			for (const g of gens) {
+				const p = target.get(g)!;
+				for (const q of [...named2, ...gens.filter((h) => h !== g).map((h) => target.get(h)!)]) {
+					const dx = p[0] - q[0];
+					const dz = p[1] - q[1];
+					const d = Math.hypot(dx, dz);
+					if (d > 0.01 && d < 3.2) {
+						p[0] += (dx / d) * (3.2 - d) * 0.5;
+						p[1] += (dz / d) * (3.2 - d) * 0.5;
+					}
+				}
+				target.set(g, clampP(p));
+			}
+		}
+		// 5. move at a believable speed from where each player was
+		for (const g of gens) {
+			const tg = target.get(g)!;
+			const prev = cur.get(g);
+			let p = tg;
+			if (prev && k > 0) {
+				const dt = ts[k] - ts[k - 1];
+				const max = (g.role === 'gk' ? 5 : 8.5) * dt;
+				const dx = tg[0] - prev[0];
+				const dz = tg[1] - prev[1];
+				const d = Math.hypot(dx, dz);
+				p = d > max ? [prev[0] + (dx / d) * max, prev[1] + (dz / d) * max] : tg;
+			}
+			cur.set(g, p);
+			paths.get(g)!.push({t, at: [Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100]});
+		}
+	});
+
+	for (const g of gens) out.push({who: g.who, kit: g.kit, number: g.number, path: paths.get(g)!});
 	return out;
 };
 
@@ -468,7 +610,7 @@ export const tactics = (
 	o: Base & {stadium?: string; home?: TeamSpec; away?: TeamSpec; players: Mover[]; ball?: {t: number; at: [number, number, number]}[]; dur?: number},
 ): Shot => {
 	const d = o.dur ?? 3.4;
-	const all = o.home ? lineups(o.home, o.away, o.players, d) : o.players;
+	const all = o.home ? lineups(o.home, o.away, o.players, d, o.ball) : o.players;
 	return {
 		dur: d,
 		set: STUDIO,
