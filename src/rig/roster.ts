@@ -118,7 +118,7 @@ add(
 		body: {height: 1.06, build: 1.02},
 	}),
 );
-add(variant(M.lewandowski, 'lewandowski@2010', {hair: {top: 12, texture: 'spiky'}, face: {cheekbones: 0.6, faceLen: 1.18, cheekW: 0.84, jawW: 1.0, chinW: 1.06, chinLen: 10}}));
+add(variant(M.lewandowski, 'lewandowski@2010', {hair: {top: 12, texture: 'spiky'}, face: {cheekbones: 0.6, faceLen: 1.16, cheekW: 0.86, jawW: 0.98, chinW: 1.0, chinLen: 5}}));
 
 add(
 	makeChar('robben', 'ROBBEN', {
@@ -417,7 +417,7 @@ add(variant(M.vinicius, 'vinicius@2022', {}));
 P('baggio', 'BAGGIO', {
 	face: {skin: '#dfae86', craniumW: 0.96, cheekW: 0.92, jawW: 0.9, chinW: 0.88, chinLen: 8, faceLen: 1.1, eyeW: 15.5, eyeH: 9.5, eyeTilt: -1.5, hooded: 0.55, eyeColor: '#3b2a1e', bags: 0.3, browW: 6, browArch: 2, browAngle: 4, noseLen: 38, noseW: 0.95, noseProj: 26, noseHook: 0.3, mouthW: 0.95, lipUpper: 0.3, lipLower: 0.4, cheekbones: 0.5, nasolabial: 0.3},
 	hair: {color: HAIR2.dark, hairline: -74, recede: 0.15, top: 8, front: 6, sides: 6, back: 10, length: 34, texture: 'curly', part: 0, bun: {y: -78, z: -112, r: 25}},
-	beard: {style: 'chin', color: HAIR2.dark, thick: 0.7, top: 32, moustache: 0.1},
+	beard: {style: 'goatee', color: HAIR2.dark, thick: 0.5, top: 34, moustache: 0.15},
 	body: {height: 0.98, build: 0.9},
 });
 add(variant(M.baggio, 'baggio@1994', {}));
@@ -426,7 +426,7 @@ add(variant(M.baggio, 'baggio@1994', {}));
 P('ramos', 'RAMOS', {
 	face: {skin: SKIN2.tan, cheekW: 0.98, jawW: 1.08, chinW: 1.06, faceLen: 1.02, eyeW: 16, eyeH: 10, hooded: 0.45, eyeColor: '#4a3322', browW: 7, browArch: 3, browAngle: -5, noseLen: 36, noseW: 1.05, noseProj: 25, mouthW: 1.05, smileBase: 0.1, cheekbones: 0.55},
 	hair: {color: HAIR2.dark, hairline: -76, recede: 0.2, top: 9, front: 7, sides: 2, back: 4, length: 34, texture: 'smooth', fade: true, quiff: 8, quiffDir: -0.3},
-	beard: {style: 'short', color: HAIR2.dark, thick: 1.1, top: 20, moustache: 0.5},
+	beard: {style: 'stubble', color: HAIR2.black, thick: 2, top: 16, moustache: 0.6, shadow: 0.6},
 	body: {height: 1.03, build: 1.06, chest: 1.08, tattoo: 'both'},
 });
 add(variant(M.ramos, 'ramos@2014', {}));
@@ -443,15 +443,15 @@ add(variant(M.cantona, 'cantona@1995', {}));
 // Pelé 1966 — dark skin, short tight hair, round cheeks, broad nose, wide bright smile, compact athletic build.
 P('pele', 'PELE', {
 	face: {skin: SKIN2.dark, cheekW: 1.04, jawW: 0.98, chinW: 0.96, faceLen: 0.98, eyeW: 16.5, eyeH: 11, hooded: 0.3, eyeColor: '#2a1a12', browW: 6, browArch: 3, noseLen: 32, noseW: 1.45, noseProj: 19, noseTip: 1.35, mouthW: 1.22, lipUpper: 0.7, lipLower: 0.8, teethSize: 1.3, smileBase: 0.38},
-	hair: {color: HAIR2.black, hairline: -78, recede: 0.2, top: 7, front: 4, sides: 2, back: 3, length: 34, texture: 'curly'},
+	hair: {color: HAIR2.black, hairline: -80, recede: 0.25, top: 3, front: 2, sides: 1, back: 2, length: 34, texture: 'tight'},
 	beard: {style: 'none', color: HAIR2.black, thick: 0, top: 20, moustache: 0},
 	body: {height: 0.96, build: 0.98},
 });
 add(variant(M.pele, 'pele@1966', {}));
 
 // Era looks of existing characters
-add(variant(C.maradona, 'maradona@1994', {hair: {top: 10, front: 7, sides: 6, back: 8, length: 34}, face: {cheekW: 1.06, jawW: 1.04, age: 0.25, bags: 0.3}, beard: {style: 'stubble', thick: 1, top: 16, moustache: 0.4}, body: {build: 1.1, chest: 1.12}}));
-add(variant(M.gerrard, 'gerrard@2014', {face: {age: 0.25, nasolabial: 0.5, faceLen: 1.2, cheekW: 0.84, jawW: 0.9, chinLen: 10}, hair: {top: 5}}));
+add(variant(C.maradona, 'maradona@1994', {hair: {top: 16, front: 10, sides: 12, back: 14, length: 40}, face: {skin: '#d29a70', cheekW: 1.06, jawW: 1.04, age: 0.25, bags: 0.3}, beard: {style: 'stubble', thick: 1, top: 16, moustache: 0.4}, body: {build: 1.1, chest: 1.12}}));
+add(variant(M.gerrard, 'gerrard@2014', {face: {age: 0.25, nasolabial: 0.5, faceLen: 1.18, cheekW: 0.86, jawW: 0.92, chinLen: 5}, hair: {top: 5}}));
 add(
 	variant(M.beckham, 'beckham@1998', {
 		// 1998 "curtains": blond centre parting, no quiff, clean-shaven, boyish
@@ -462,7 +462,7 @@ add(
 );
 add(variant(M.ronaldinho, 'ronaldinho@2003', {}));
 add(variant(M.henry, 'henry@2009', {face: {age: 0.15, faceLen: 1.16, cheekW: 0.9, jawW: 0.92, chinLen: 9}}));
-add(variant(M.robben, 'robben@2010', {face: {skin: '#e9b99a', faceLen: 1.12, craniumW: 0.95, jawW: 1.0}, hair: {style: 'cap', color: HAIR2.light, recede: 0.85, top: 2, front: 1, sides: 3, back: 3, length: 34, texture: 'tight'}}));
+add(variant(M.robben, 'robben@2010', {face: {skin: '#e9b99a', faceLen: 1.12, craniumW: 0.95, jawW: 1.0}, hair: {color: HAIR2.light, hairline: -60, recede: 0.9, top: 1, front: 1, sides: 3, back: 3, length: 34, texture: 'tight', baldTop: -30}}));
 add(variant(M.casillas, 'casillas@2010', {}));
 add(variant(M.mourinho, 'mourinho@2014', {hair: {color: '#6d6a66', color2: '#b8b4ae'}}));
 add(variant(M.ancelotti, 'ancelotti@2014', {}));
@@ -504,7 +504,7 @@ P('ramsey', 'ALF RAMSEY', {
 // Glenn Hoddle 1998 — brown hair with fringe, square face, England coach in a suit.
 P('hoddle', 'HODDLE', {
 	face: {skin: SKIN2.light, cheekW: 1.0, jawW: 1.04, faceLen: 1.0, eyeW: 15, eyeH: 9.5, hooded: 0.45, eyeColor: '#5a6a78', browW: 6, noseLen: 35, noseW: 1.05, mouthW: 0.98, age: 0.3},
-	hair: {color: HAIR2.brown, hairline: -72, recede: 0.2, top: 8, front: 9, sides: 7, back: 9, length: 46, texture: 'smooth', part: -0.3},
+	hair: {color: HAIR2.brown, hairline: -70, recede: 0.2, top: 10, front: 12, sides: 10, back: 12, length: 60, texture: 'wavy', part: -0.3, frame: true},
 	beard: {style: 'none', color: HAIR2.brown, thick: 0, top: 20, moustache: 0},
 	body: {height: 1.0, build: 1.0},
 	acc: {outfit: 'suitNavy'},
@@ -512,7 +512,7 @@ P('hoddle', 'HODDLE', {
 // Diego Simeone — 2014 coach: slicked-back black hair, all-black jacket, intense hooded stare, sharp jaw.
 P('simeone', 'SIMEONE', {
 	face: {skin: SKIN2.tan, cheekW: 0.95, jawW: 1.02, chinW: 1.0, faceLen: 1.04, eyeW: 15, eyeH: 9.5, hooded: 0.6, eyeColor: '#2e2118', browW: 7, browArch: 2, browAngle: -7, noseLen: 36, noseW: 1.05, noseProj: 25, mouthW: 0.98, lipUpper: 0.3, age: 0.3, nasolabial: 0.5, cheekbones: 0.6},
-	hair: {color: HAIR2.black, hairline: -80, recede: 0.25, top: 3, front: 1, sides: 1, back: 8, length: 40, texture: 'smooth'},
+	hair: {color: HAIR2.black, color2: '#3a3a40', hairline: -82, recede: 0.3, top: 2, front: 0, sides: 1, back: 10, length: 44, texture: 'smooth', part: 0},
 	beard: {style: 'stubble', color: HAIR2.black, thick: 1, top: 18, moustache: 0.3},
 	body: {height: 0.98, build: 1.0},
 	acc: {outfit: 'jacketBlack'},
@@ -535,24 +535,24 @@ P('romario', 'ROMARIO', {
 });
 P('suarez', 'SUAREZ', {
 	face: {skin: SKIN2.olive, cheekW: 0.96, jawW: 0.98, faceLen: 1.04, eyeW: 15.5, eyeH: 10, hooded: 0.4, browW: 6.5, browArch: 3, noseLen: 35, noseW: 1.1, noseProj: 24, mouthW: 1.12, teethSize: 1.9, smileBase: 0.32, lipUpper: 0.3},
-	hair: {color: HAIR2.dark, hairline: -74, top: 9, front: 9, sides: 5, back: 7, length: 44, texture: 'smooth', part: -0.45},
+	hair: {color: HAIR2.dark, hairline: -70, top: 12, front: 14, sides: 8, back: 10, length: 50, texture: 'wavy', part: -0.45, frame: true},
 	beard: {style: 'stubble', color: HAIR2.dark, thick: 1, top: 16, moustache: 0.4},
 	body: {height: 1.0, build: 1.02},
 });
 P('dembaba', 'DEMBA BA', {
 	face: {skin: SKIN2.dark, cheekW: 0.98, jawW: 1.02, faceLen: 1.06, eyeW: 16, eyeH: 10.5, browW: 6, noseLen: 34, noseW: 1.35, noseProj: 20, mouthW: 1.1, lipUpper: 0.7, lipLower: 0.8},
 	hair: {style: 'buzz', color: HAIR2.black, hairline: -76, top: 1, front: 1, sides: 1, back: 1, length: 34, texture: 'tight'},
-	beard: {style: 'short', color: HAIR2.black, thick: 1.4, top: 22, moustache: 0.55},
+	beard: {style: 'short', color: '#2b211c', thick: 0.8, top: 26, moustache: 0.5},
 	body: {height: 1.06, build: 1.06},
 });
 P('given', 'GIVEN', {
-	face: {skin: SKIN2.pale, cheekW: 0.85, jawW: 1.02, chinLen: 10, faceLen: 1.18, eyeW: 15, eyeH: 10, hooded: 0.35, eyeColor: '#5a7080', browW: 6, noseLen: 34, mouthW: 1.0, flush: 0.2},
+	face: {skin: SKIN2.pale, cheekW: 0.86, jawW: 1.0, chinLen: 5, faceLen: 1.16, eyeW: 15, eyeH: 10, hooded: 0.35, eyeColor: '#5a7080', browW: 6, noseLen: 34, mouthW: 1.0, flush: 0.2},
 	hair: {color: HAIR2.dark, hairline: -74, top: 6, front: 5, sides: 2, back: 3, length: 34, texture: 'smooth'},
 	beard: {style: 'stubble', color: HAIR2.dark, thick: 1, top: 18, moustache: 0.3},
 	body: {height: 1.06, build: 1.04},
 });
 P('courtois', 'COURTOIS', {
-	face: {skin: SKIN2.light, cheekW: 0.86, jawW: 0.94, chinW: 0.98, chinLen: 11, faceLen: 1.18, eyeW: 15, eyeH: 10, hooded: 0.45, eyeColor: '#5d7180', browW: 5.5, noseLen: 37, noseW: 1.0, noseProj: 25, mouthW: 0.98},
+	face: {skin: SKIN2.light, cheekW: 0.86, jawW: 0.94, chinW: 0.98, chinLen: 6, faceLen: 1.16, eyeW: 15, eyeH: 10, hooded: 0.45, eyeColor: '#5d7180', browW: 5.5, noseLen: 37, noseW: 1.0, noseProj: 25, mouthW: 0.98},
 	hair: {color: HAIR2.mid, hairline: -74, top: 9, front: 7, sides: 2, back: 4, length: 34, texture: 'smooth', fade: true, quiff: 6},
 	beard: {style: 'stubble', color: HAIR2.mid, thick: 1, top: 16, moustache: 0.3},
 	body: {height: 1.16, build: 1.02, leg: 1.1},
