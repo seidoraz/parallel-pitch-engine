@@ -161,7 +161,7 @@ const beatenShot = (o: {keeper?: string; keeperKit?: K; mirror?: boolean; beaten
 				dur: 1.7,
 				set: {...st, hype: 0.6, goal: true, netHit: 0.55},
 				actors: [{...gk, x: o.mirror ? 580 : 500, y: 1600, scale: 0.64, acts: [{t: 0, pose: 'gk', expr: 'focused'}, {t: 0.18, pose: 'dive', expr: 'scared'}]}],
-				props: [{type: 'ball', size: 60, path: o.mirror ? [{t: 0, x: 660, y: 1900, scale: 1.6}, {t: 0.55, x: 80, y: 1250, ease: 'out', scale: 0.55, arc: 120}, {t: 0.9, x: 90, y: 1540, ease: 'in', scale: 0.5}] : [{t: 0, x: 420, y: 1900, scale: 1.6}, {t: 0.55, x: 1000, y: 1250, ease: 'out', scale: 0.55, arc: 120}, {t: 0.9, x: 990, y: 1540, ease: 'in', scale: 0.5}]}],
+				props: [{type: 'ball', size: 60, path: o.mirror ? [{t: 0, x: 660, y: 1900, scale: 1.6}, {t: 0.55, x: 150, y: 1260, ease: 'out', scale: 0.55, arc: 120}, {t: 0.9, x: 160, y: 1540, ease: 'in', scale: 0.5}] : [{t: 0, x: 420, y: 1900, scale: 1.6}, {t: 0.55, x: 930, y: 1260, ease: 'out', scale: 0.55, arc: 120}, {t: 0.9, x: 920, y: 1540, ease: 'in', scale: 0.5}]}],
 				camera: [
 					{t: 0, x: o.mirror ? 420 : 660, y: 1400, zoom: 1.12},
 					{t: 1.7, x: o.mirror ? 380 : 700, y: 1380, zoom: 1.28},
