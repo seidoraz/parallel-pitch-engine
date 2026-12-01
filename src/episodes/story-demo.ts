@@ -29,7 +29,7 @@ const SPECS: StorySpec[] = [
 		lines: {
 			hook: ['What if Ronaldo never had that fit?'],
 			setup: ['Paris, 1998. He walks out fine.'],
-			turn: ['The Phenomenon runs...', 'Header!', 'Barthez is beaten!', 'Brazil go wild!'],
+			turn: ['The Phenomenon runs...', 'Bang!', 'Barthez is beaten!', 'Brazil go wild!'],
 			consequence: ['Zidane has no answer.'],
 			stats: ['Six stars on the shirt.'],
 			question: ['The GOAT? Comment below.'],
@@ -59,7 +59,7 @@ const SPECS: StorySpec[] = [
 		lines: {
 			hook: ['What if Ronaldo chose Barça?'],
 			setup: ['Summer 2003. Laporta wins the race.', 'Barça’s new star.'],
-			turn: ['His first Clásico.', 'Step-over...', 'Goal!', 'Fergie can’t believe it.'],
+			turn: ['His first Clásico.', 'He rises highest...', 'Goal!', 'Fergie can’t believe it.'],
 			consequence: ['Camp Nou has a new idol.'],
 			stats: ['Seven Ballon d’Ors.'],
 			question: ['Better than at United? Tell me.'],
@@ -88,7 +88,7 @@ const SPECS: StorySpec[] = [
 		lines: {
 			hook: ['August 2021. Messi leaves... or does he?'],
 			setup: ['Coach Xavi: he stays.'],
-			turn: ['One more Clásico.', 'Header...', 'Top corner!', 'Watch it again.'],
+			turn: ['One more Clásico.', 'He slides in...', 'Off the post... in!', 'Watch it again.'],
 			consequence: ['Istanbul, 2023. Champions.'],
 			stats: ['Forty-one trophies.'],
 			question: ['Back on top? Comment below.'],

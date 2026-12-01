@@ -64,6 +64,8 @@ export type StorySpec = {
 	lines?: Partial<Record<Beat, string[]>>;
 	grade?: GradeName;
 	accent?: string;
+	/** position in the week (set by buildWeek; rotates run camera, finish and keeper shot) */
+	slot?: number;
 	/** pin a variant for a beat (id from VARIANTS) */
 	force?: Partial<Record<Beat, string>>;
 };
@@ -281,7 +283,12 @@ export const VARIANTS: Record<Beat, V[]> = {
 	],
 };
 
-const CAMS: PlayerCam[] = ['follow', 'track', 'frontal', 'lowChase', 'orbit', 'high', 'goalCam'];
+// run cameras that read well for a lone attacker; rotated by the Short's slot in the week so neighbours differ
+const CAMS: PlayerCam[] = ['lowChase', 'frontal', 'track', 'orbit', 'follow'];
+const FINISH = ['shoot', 'header', 'slide'] as const;
+const BEATEN = ['net', 'front', 'post', 'chip'] as const;
+/** variation index: the slot in the week when built by buildWeek, otherwise from the seed */
+const vi = (s: StorySpec, sd: string, key: string) => (s.slot !== undefined ? s.slot : hash(`${sd}|${key}`));
 
 const goalSeq = (s: StorySpec, sd: string) =>
 	goalSequence({
@@ -295,9 +302,11 @@ const goalSeq = (s: StorySpec, sd: string) =>
 		time: tod(s),
 		crowdColors: s.crowdColors,
 		celebrate: s.celebrate,
-		runCam: CAMS[hash(`${sd}|cam`) % CAMS.length],
-		finish: (['shoot', 'header'] as const)[hash(`${sd}|finish`) % 2],
-		mirror: hash(`${sd}|side`) % 2 === 1,
+		runCam: CAMS[(vi(s, sd, 'cam') * 2) % CAMS.length],
+		finish: FINISH[vi(s, sd, 'finish') % FINISH.length],
+		flipStrike: vi(s, sd, 'flip') % 2 === 1,
+		mirror: (vi(s, sd, 'side') + 1) % 2 === 1,
+		beaten: BEATEN[vi(s, sd, 'beaten') % BEATEN.length],
 		lines: ['', '', '', ''],
 	});
 
@@ -390,7 +399,7 @@ export const buildWeek = (specs: StorySpec[]) => {
 	const earlier: string[][] = [];
 	const p0 = hash(specs.map((x) => x.id).join('|'));
 	return specs.map((s, i) => {
-		const ep = buildStory(s, used, earlier, p0 + i);
+		const ep = buildStory({...s, slot: s.slot ?? i}, used, earlier, p0 + i);
 		const sig = signature(ep.beats);
 		if (used.has(sig)) throw new Error(`duplicate beat sequence in week: ${s.id}`);
 		used.add(sig);
@@ -404,6 +413,6 @@ export const planText = (s: StorySpec, beats: string[]) =>
 	BEATS.map((b, i) => {
 		const v = VARIANTS[b].find((x) => x.id === beats[i])!;
 		const sd = `${s.seed ?? s.id}|${b}`;
-		const fin = b === 'turn' && v.id.startsWith('goal') ? ` [finish: ${(['shoot', 'header'] as const)[hash(`${sd}|finish`) % 2]}]` : '';
+		const fin = b === 'turn' && v.id.startsWith('goal') ? ` [finish: ${FINISH[vi(s, sd, 'finish') % FINISH.length]}, keeper beaten: ${BEATEN[vi(s, sd, 'beaten') % BEATEN.length]}]` : '';
 		return `${b.padEnd(12)} ${v.id.padEnd(14)} ${v.brief ?? ''}${fin}`;
 	}).join(String.fromCharCode(10));

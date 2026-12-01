@@ -253,8 +253,62 @@ const Back: React.FC<SetProps> = ({W, H, t, frame, opts}) => {
 	);
 };
 
+
+/** View from inside the goal looking out: posts at the frame edges, net in the foreground bulging toward camera on the hit. */
+const NetFront: React.FC<SetProps> = ({W, H, t, opts}) => {
+	if (!opts.netFront) return null;
+	const u = H / 1920;
+	const hit = (opts.netHit as number) ?? -1;
+	const hx = ((opts.hitX as number) ?? 0.62) * W;
+	const hy = ((opts.hitY as number) ?? 0.42) * H;
+	const k = hit >= 0 && t > hit ? Math.exp(-(t - hit) * 3.5) * Math.sin(Math.min(Math.PI / 2, (t - hit) * 18) + Math.max(0, t - hit - 0.09) * 22) : 0;
+	const R = 520 * u;
+	// push each net knot away from the hit point (toward camera = outward + bigger)
+	const P = (x: number, y: number): [number, number] => {
+		const dx = x - hx;
+		const dy = y - hy;
+		const d = Math.hypot(dx, dy);
+		const f = k * 90 * u * Math.exp(-(d * d) / (R * R));
+		return [x + (dx / (d || 1)) * f * 0.6, y + (dy / (d || 1)) * f * 0.6 + f * 0.3];
+	};
+	const step = 74 * u;
+	const lines: React.ReactNode[] = [];
+	for (let a = -H; a < W + H; a += step) {
+		const p1: string[] = [];
+		const p2: string[] = [];
+		for (let y = -40; y <= H + 40; y += 40 * u) {
+			const q1 = P(a + y * 0.55, y);
+			const q2 = P(a - y * 0.55, y);
+			p1.push(`${q1[0].toFixed(1)},${q1[1].toFixed(1)}`);
+			p2.push(`${q2[0].toFixed(1)},${q2[1].toFixed(1)}`);
+		}
+		lines.push(<polyline key={`a${a}`} points={p1.join(' ')} fill="none" stroke="#f4f7fa" strokeWidth={4.5 * u} opacity={0.55} />);
+		lines.push(<polyline key={`b${a}`} points={p2.join(' ')} fill="none" stroke="#f4f7fa" strokeWidth={4.5 * u} opacity={0.55} />);
+	}
+	const top = H * 0.2;
+	return (
+		<g>
+			<defs>
+				<radialGradient id="netv" cx="0.5" cy="0.45" r="0.7">
+					<stop offset="0.55" stopColor="#000" stopOpacity="0" />
+					<stop offset="1" stopColor="#000" stopOpacity="0.35" />
+				</radialGradient>
+			</defs>
+			<g filter="url(#netblur)">{lines}</g>
+			<filter id="netblur"><feGaussianBlur stdDeviation={0.8} /></filter>
+			{/* posts and crossbar, seen from inside the goal */}
+			{[40 * u, W - 40 * u].map((x, i) => (
+				<rect key={i} x={x - 30 * u} y={top - 30 * u} width={60 * u} height={H} fill="#ffffff" stroke={STYLE.outline} strokeWidth={7 * u} />
+			))}
+			<rect x={10 * u} y={top - 30 * u} width={W - 20 * u} height={60 * u} fill="#ffffff" stroke={STYLE.outline} strokeWidth={7 * u} />
+			<rect width={W} height={H} fill="url(#netv)" />
+		</g>
+	);
+};
+
 export const Stadium: SetDef = {
 	Back,
+	Front: NetFront,
 	light: (o) => SKY[tod(o)].light,
 	floor: (H) => H * 0.86,
 };

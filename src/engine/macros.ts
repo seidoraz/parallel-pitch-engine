@@ -86,6 +86,92 @@ export const contractSigning = (o: Base & {who: string; kit?: K; witness?: strin
 	},
 ];
 
+
+export type Beaten = 'front' | 'net' | 'chip' | 'post' | 'arena';
+
+/** Shot 3 of a goal: the keeper is beaten, five ways. */
+const beatenShot = (o: {keeper?: string; keeperKit?: K; mirror?: boolean; beaten?: Beaten; scorer: string; kit: K; number?: number | string; stadium?: string; time?: 'day' | 'dusk' | 'night'; crowdColors?: string[]; oppKit?: K}, st: Shot['set']): Shot => {
+	const gk = {who: o.keeper ?? 'keeper', kit: o.keeperKit ?? 'gkGreen'};
+	const m = o.mirror ? -1 : 1;
+	const mx = (x: number) => (m > 0 ? x : 1080 - x);
+	switch (o.beaten ?? 'front') {
+		case 'net':
+			// from inside the goal: ball flies at the lens, keeper (back to us) dives the wrong way, net bulges at camera
+			return {
+				dur: 1.8,
+				set: {...st, hype: 0.7, netFront: true, netHit: 0.9, hitX: m > 0 ? 0.64 : 0.36, hitY: 0.4, blur: 1.5},
+				actors: [{...gk, x: mx(380), y: 1560, scale: 1.1, turn: m * 1.15, acts: [{t: 0, pose: 'gk', expr: 'focused'}, {t: 0.2, pose: 'dive', expr: 'scared'}]}],
+				props: [{type: 'ball', size: 40, path: [{t: 0, x: mx(560), y: 1180, scale: 0.25}, {t: 0.9, x: mx(690), y: 760, ease: 'in', scale: 3.6}, {t: 1.05, x: mx(700), y: 800, scale: 3.2}, {t: 1.8, x: mx(680), y: 1560, ease: 'in', scale: 2.2}]}],
+				camera: [{t: 0, x: 540, y: 960, zoom: 1.0}, {t: 1.8, x: 540, y: 960, zoom: 1.06}],
+				shake: [{t: 0.9, amt: 1.4}],
+				fx: [{type: 'impact', t: 0.9}],
+			};
+		case 'chip':
+			// keeper rushes out and sprawls, the ball loops over him into the empty net
+			return {
+				dur: 2.0,
+				set: {...st, hype: 0.6, goal: true, netHit: 1.3},
+				actors: [
+					{
+						...gk,
+						x: mx(540),
+						y: 1600,
+						scale: 0.64,
+						moves: [{t: 0, x: mx(540), y: 1600, scale: 0.64}, {t: 0.7, x: mx(520), y: 1830, scale: 1.05, ease: 'out'}],
+						acts: [{t: 0, pose: 'run', expr: 'determined'}, {t: 0.7, pose: 'armsUp', expr: 'shock', look: [0, -1]}, {t: 1.3, pose: 'handsOnHead', expr: 'dread', look: [0.2, -0.6]}],
+					},
+				],
+				props: [{type: 'ball', size: 58, path: [{t: 0, x: mx(560), y: 1940, scale: 1.3}, {t: 0.75, x: mx(600), y: 560, ease: 'out', scale: 0.8}, {t: 1.3, x: mx(640), y: 1320, ease: 'in', scale: 0.55}, {t: 1.6, x: mx(650), y: 1540, ease: 'in', scale: 0.5}]}],
+				camera: [{t: 0, x: 540, y: 1250, zoom: 1.0}, {t: 2.0, x: 560, y: 1300, zoom: 1.12}],
+				shake: [{t: 1.3, amt: 0.6}],
+			};
+		case 'post':
+			// keeper guesses wrong, ball clips the inside of the post and goes in
+			return {
+				dur: 1.9,
+				set: {...st, hype: 0.6, goal: true, netHit: 0.75},
+				actors: [{...gk, x: mx(560), y: 1600, scale: 0.7, facing: m > 0 ? -1 : 1, acts: [{t: 0, pose: 'gk', expr: 'focused'}, {t: 0.15, pose: 'dive', expr: 'scared'}]}],
+				props: [{type: 'ball', size: 60, path: [{t: 0, x: mx(560), y: 1900, scale: 1.6}, {t: 0.5, x: mx(1030), y: 1260, ease: 'out', scale: 0.55, arc: 60}, {t: 0.58, x: mx(1010), y: 1270, scale: 0.55}, {t: 0.8, x: mx(860), y: 1400, ease: 'out', scale: 0.5}, {t: 1.1, x: mx(850), y: 1530, ease: 'in', scale: 0.5}]}],
+				camera: [{t: 0, x: 540, y: 1360, zoom: 1.12}, {t: 0.5, x: mx(640), y: 1340, zoom: 1.25, ease: 'out'}, {t: 1.9, x: mx(640), y: 1350, zoom: 1.3}],
+				shake: [{t: 0.5, amt: 1.5}],
+				fx: [{type: 'flash', t: 0.5, dur: 0.1}, {type: 'impact', t: 0.5}],
+			};
+		case 'arena': {
+			// 3D: camera behind the net, keeper dives across, ball into the far corner
+			const z = m * 2.4;
+			return {
+				dur: 2.0,
+				set: {type: 'studio'},
+				arena: {
+					stadium: o.stadium ?? 'oldtrafford',
+					time: o.time ?? 'night',
+					crowd: 0.9,
+					crowdColors: o.crowdColors,
+					cam: {type: 'keys', keys: [{t: 0, pos: [54.6, 2.5, -m * 1.2], target: [45, 0.3, m * 0.6], fov: 62}, {t: 2.0, pos: [54.4, 2.3, -m * 0.6], target: [47, 0.3, z * 0.5], fov: 54}]},
+					players: [
+						{who: gk.who, kit: gk.kit, path: [{t: 0, at: [51.2, 0]}, {t: 2, at: [51.2, -m * 1.6]}], pose: 'dive'},
+						{who: o.scorer, kit: o.kit, number: o.number, path: [{t: 0, at: [44, 3]}, {t: 2, at: [45.5, 2.5]}], pose: 'celebrate', expr: 'joy'},
+					],
+					ball: [{t: 0, at: [43.5, 0.2, 3]}, {t: 0.7, at: [52.4, 1.4, z]}, {t: 0.85, at: [53.6, 1.2, z * 1.05]}, {t: 2.0, at: [53.8, 0.12, z * 1.05]}],
+				},
+				shake: [{t: 0.7, amt: 0.6}],
+			};
+		}
+		default:
+			return {
+				dur: 1.7,
+				set: {...st, hype: 0.6, goal: true, netHit: 0.55},
+				actors: [{...gk, x: o.mirror ? 580 : 500, y: 1600, scale: 0.64, acts: [{t: 0, pose: 'gk', expr: 'focused'}, {t: 0.18, pose: 'dive', expr: 'scared'}]}],
+				props: [{type: 'ball', size: 60, path: o.mirror ? [{t: 0, x: 660, y: 1900, scale: 1.6}, {t: 0.55, x: 80, y: 1250, ease: 'out', scale: 0.55, arc: 120}, {t: 0.9, x: 90, y: 1540, ease: 'in', scale: 0.5}] : [{t: 0, x: 420, y: 1900, scale: 1.6}, {t: 0.55, x: 1000, y: 1250, ease: 'out', scale: 0.55, arc: 120}, {t: 0.9, x: 990, y: 1540, ease: 'in', scale: 0.5}]}],
+				camera: [
+					{t: 0, x: 540, y: 1380, zoom: 1.3},
+					{t: 1.7, x: o.mirror ? 420 : 660, y: 1380, zoom: 1.45},
+				],
+				shake: [{t: 0.5, amt: 0.8}],
+			};
+	}
+};
+
 /* 4. Goal sequence: 3D follow run → strike → keeper beaten → celebration */
 export const goalSequence = (
 	o: Base & {
@@ -103,9 +189,13 @@ export const goalSequence = (
 		/** camera for the 3D run: follow | track | frontal | lowChase | orbit | high | goalCam | auto (seeded) */
 		runCam?: PlayerCam | 'auto';
 		/** strike pose of the finish */
-		finish?: 'shoot' | 'header' | 'bicycle';
+		finish?: 'shoot' | 'header' | 'slide' | 'bicycle';
+		/** strike from the other side (striker faces left) */
+		flipStrike?: boolean;
 		/** keeper dives the other way (ball into the left corner) */
 		mirror?: boolean;
+		/** how the keeper is beaten: front dive | from inside the net | chip | in off the post | 3D behind the goal (experimental, not picked automatically) */
+		beaten?: Beaten;
 		lines?: [string?, string?, string?, string?];
 	},
 ): Shot[] => {
@@ -138,21 +228,21 @@ export const goalSequence = (
 		{
 			dur: 1.6,
 			set: {...st, area: 'box'},
-			actors: [{who: o.scorer, kit: o.kit, number: o.number, x: 470, scale: 1.7, acts: [{t: 0, pose: o.finish ?? 'shoot', expr: 'shout'}]}],
+			actors: [{who: o.scorer, kit: o.kit, number: o.number, x: o.flipStrike ? 610 : 470, scale: 1.7, facing: o.flipStrike ? -1 : undefined, acts: [{t: 0, pose: o.finish ?? 'shoot', expr: 'shout'}]}],
 			props: [
 				{
 					type: 'ball',
 					size: 30,
 					path: [
-						{t: 0, x: 640, y: 1640},
-						{t: 0.4, x: 640, y: 1640},
-						{t: 0.75, x: 1500, y: 900, ease: 'out', scale: 0.5, arc: 160},
+						{t: 0, x: o.flipStrike ? 440 : 640, y: 1640},
+						{t: 0.4, x: o.flipStrike ? 440 : 640, y: 1640},
+						{t: 0.75, x: o.flipStrike ? -420 : 1500, y: 900, ease: 'out', scale: 0.5, arc: 160},
 					],
 				},
 			],
 			// acrobatic finishes need the whole body in frame
 			camera:
-				o.finish === 'bicycle' || o.finish === 'header'
+				o.finish === 'bicycle' || o.finish === 'header' || o.finish === 'slide'
 					? [
 							{t: 0, frame: 'wide', on: o.scorer},
 							{t: 0.4, frame: 'full', on: o.scorer, ease: 'snap'},
@@ -169,20 +259,7 @@ export const goalSequence = (
 			transition: 'cut',
 			say: L[1],
 		},
-		{
-			dur: 1.7,
-			set: {...st, hype: 0.6, goal: true, netHit: 0.55},
-			actors: [{who: o.keeper ?? 'keeper', kit: o.keeperKit ?? 'gkGreen', x: o.mirror ? 580 : 500, y: 1600, scale: 0.64, acts: [{t: 0, pose: 'gk', expr: 'focused'}, {t: 0.18, pose: 'dive', expr: 'scared'}]}],
-			props: [{type: 'ball', size: 46, path: o.mirror ? [{t: 0, x: 660, y: 1900, scale: 1.6}, {t: 0.55, x: 80, y: 1250, ease: 'out', scale: 0.55, arc: 120}, {t: 0.9, x: 90, y: 1540, ease: 'in', scale: 0.5}] : [{t: 0, x: 420, y: 1900, scale: 1.6}, {t: 0.55, x: 1000, y: 1250, ease: 'out', scale: 0.55, arc: 120}, {t: 0.9, x: 990, y: 1540, ease: 'in', scale: 0.5}]}],
-			camera: [
-				{t: 0, x: 540, y: 1330, zoom: 1.12},
-				{t: 1.7, x: 600, y: 1330, zoom: 1.24},
-			],
-			fx: [],
-			shake: [{t: 0.5, amt: 0.8}],
-			transition: 'whip',
-			say: L[2],
-		},
+		{...beatenShot(o, st), transition: 'whip', say: L[2]},
 		{
 			dur: 2.8,
 			set: {type: 'bokeh', time: o.time === 'day' ? 'day' : 'night', crowd: o.crowdColors},
@@ -443,7 +520,7 @@ export const replay = (s: Shot, o: {speed?: number; say?: string; label?: string
 		speed: (s.speed ?? 1) * k,
 		filter: 'saturate(0.2) sepia(0.35) contrast(1.18) brightness(1.05)',
 		// push in for a tighter 'second angle'
-		camera: s.camera?.map((c) => ({...c, zoomMul: 1.3})),
+		camera: s.camera?.map((c) => ({...c, zoomMul: c.frame === 'full' || c.frame === 'wide' ? 1.08 : 1.25})),
 		ui: [...(s.ui ?? []).filter((u) => u.type !== 'title'), {type: 'replay', t: 0, label: o.label}],
 		fx: [...(s.fx ?? []).filter((f) => typeof f === 'string'), 'cool'],
 		transition: 'flash',
