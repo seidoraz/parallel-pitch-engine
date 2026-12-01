@@ -139,10 +139,11 @@ Keys: `name` = current look, `name@YEAR` = era look (falls back to `name` if the
 - **Main / eras**: `messi messi@2009 messi@2021 messi@2022 ronaldo ronaldo@2003 ronaldo@2009 ronaldinho r9 lewandowski lewandowski@2010 mbappe mbappe@2017 mbappe@2022 robben haaland haaland@2020 haaland@2022 ibra ibra@2000 gerrard kolomuani emimartinez beckham beckham@2003 neymar yamal maradona zidane zidane@1998 benzema benzema@2022 modric modric@2022`
 - **Coaches / execs** (own outfits via `kit: 'auto'`): `ferguson ferguson@2003 pep pep@2009 rijkaard koeman laporta pellegrini allardyce klopp solskjaer wenger mourinho mourinho@2005 ancelotti`
 - **Players**: `pedri vannistelrooy scholes giggs robertocarlos rivaldo barthez xavi xavi@2009 iniesta iniesta@2009 iniesta@2010 kaka salah salah@2017 firmino mane casillas sneijder bruno rashford henry henry@2000 bergkamp lampard drogba terry vinicius vinicius@2022`
+- **Week 2–7 Dec** (group `week49`, `week49staff`): `baggio baggio@1994 ramos ramos@2014 cantona cantona@1995 pele pele@1966 maradona@1994 gerrard@2014 beckham@1998 ronaldinho@2003 henry@2009 robben@2010 casillas@2010` · coaches `sacchi rodgers capello ramsey hoddle simeone simeone@1998 mourinho@2014 ancelotti@2014 ferguson@1995` · players `taffarel romario suarez dembaba given courtois eusebio`
 - **Generic**: `extra1…extra8 keeper referee linesman journalist journalist2 agent president`
 
 Model sheets: `npx remotion still src/index.ts ModelSheet out/s.png --props='{"yaw":22,"expr":"happy","names":true,"group":"coaches"}'`
-(groups: `main coaches players extras`, or `"keys":[...]`; use `"yaw":75` for profile).
+(groups: `main coaches players extras week49 week49staff`, or `"keys":[...]`; use `"yaw":75` for profile).
 
 ### Adding / tuning a character
 `makeChar(key, NAME, {face, hair, beard, body, acc})` or `variant(base, 'key@YEAR', {...changes})`.
@@ -159,6 +160,7 @@ Accessories `acc`: `glasses {style round|rect|thin, color, tint}`, `cap {color, 
 ## Kits (`src/cast/index.ts`, colours/patterns only — never crests or sponsors)
 Clubs/eras: `barca barca2009 barca2021 real real2022 united united2003 arsenal arsenal2000 chelsea chelsea2005 liverpool liverpool2017 city psg psg2003 bayern juventus milan inter napoli dortmund blackburn sporting2003 monaco2017 miami nassr`
 Nations: `spain spain2010 argentina argentina2022 portugal brazil brazil1998 france france1998 france2022 england croatia netherlands poland`
+Week 2–7 Dec: `italy1994 brazil1994 liverpool2014 chelsea2014 ireland2009 france2009 real2014 atletico2014 argentina1994 argentina1998 united1995away palace1995 brazil1966 portugal1966 netherlands2010 england1998 blackburn2010 dortmund2010`
 Keepers (long sleeves, gloves): `gk gkArg gkGreen gkYellow gkGrey gkBlack gkPurple` · Officials: `ref`
 Outfits: `suit suitGrey suitNavy suitTie coatBlack coatGrey jacketBlack jacketRed tracksuit hoodie`
 Kit fields: `shirt shirt2 pattern(plain|stripes|hoops|sash|halves|sleeves) shorts socks trim number numberColor boots gloves longSleeves style(kit|suit|coat|jacket|tracksuit|hoodie)`.
