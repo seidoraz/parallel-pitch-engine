@@ -80,7 +80,7 @@ export type StorySpec = {
 };
 
 /** kind: shots of the same kind (fly = 3D flyover, split, headline, crowd) appear at most once per Short */
-type V = {id: string; brief?: string; turnKind?: TurnKind; heroWin?: boolean; kind?: 'fly' | 'split' | 'headline' | 'crowd' | 'clock' | 'versus' | 'press'; types?: StoryType[]; needs?: (s: StorySpec) => boolean; build: (s: StorySpec, seed: string) => Shot[]};
+type V = {id: string; brief?: string; /** static opener: picked only when no action hook is left */ slow?: boolean; turnKind?: TurnKind; heroWin?: boolean; kind?: 'fly' | 'split' | 'headline' | 'crowd' | 'clock' | 'versus' | 'press' | 'strike'; types?: StoryType[]; needs?: (s: StorySpec) => boolean; build: (s: StorySpec, seed: string) => Shot[]};
 
 const kitOf = (s: StorySpec) => (s.type === 'transfer' && s.newKit ? s.newKit : s.hero.kit);
 const heroIn = (s: StorySpec, kit = kitOf(s)) => ({who: s.hero.who, kit, number: s.hero.number});
@@ -92,7 +92,16 @@ const tod = (s: StorySpec) => s.time ?? 'night';
 
 export const VARIANTS: Record<Beat, V[]> = {
 	hook: [
-		{id: 'flyTitle', brief: '3D drone flyover of the stadium, WHAT IF title', kind: 'fly', build: (s, sd) => [flyover({stadium: s.stadium, time: tod(s), crowdColors: s.crowdColors, seed: sd, title: 'WHAT IF...', sub: `${s.place} · ${s.year}`})]},
+		{
+			// flash-forward: the climax strike frozen in the first second, then the story rewinds
+			id: 'coldStrike', brief: 'cold open: hero mid-strike (flash-forward), impact + WHAT IF title', kind: 'strike' as const,
+			types: ['moment', 'legend'],
+			build: (s, sd) => {
+				const strike = goalSeq(s, `${sd}|cold`)[1];
+				return [{...strike, dur: 1.6, speed: 0.5, beat: undefined, fx: [{type: 'flash', t: 0, dur: 0.12}, {type: 'impact', t: 0.15}], ui: [{type: 'stamp', text: `WHAT IF · ${s.year}`, t: 0.2}], transition: 'whip'}];
+			},
+		},
+		{id: 'flyTitle', slow: true, brief: '3D drone flyover of the stadium, WHAT IF title', kind: 'fly', build: (s, sd) => [flyover({stadium: s.stadium, time: tod(s), crowdColors: s.crowdColors, seed: sd, title: 'WHAT IF...', sub: `${s.place} · ${s.year}`})]},
 		{id: 'headlineReal', brief: 'newspaper headline of the REAL event over the hero looking crushed', kind: 'headline', needs: (s) => !!s.realHeadline, build: (s) => [headlineInsert({text: s.realHeadline!, kicker: s.paper ?? s.year, who: s.hero.who, kit: s.hero.kit, expr: 'dread', pose: 'slump'})]},
 		{id: 'clockCold', brief: 'match clock ticking over a tense hero close-up', kind: 'clock', types: ['moment'], needs: (s) => !!s.clock, build: (s) => [clockShot({...heroIn(s, s.hero.kit), ...s.clock!, time: tod(s), crowdColors: s.crowdColors, label: s.clock!.label ?? `${s.place} · ${s.year}`})]},
 		{
@@ -106,7 +115,7 @@ export const VARIANTS: Record<Beat, V[]> = {
 				}),
 			],
 		},
-		{id: 'crowdYear', brief: 'fans in the stands + WHAT IF title', kind: 'crowd', build: (s) => [crowdCutaway({colors: crowd(s), time: tod(s), patch: {ui: [{type: 'title', text: 'WHAT IF...', sub: s.year, t: 0.2, y: 260}]}})]},
+		{id: 'crowdYear', slow: true, brief: 'fans in the stands + WHAT IF title', kind: 'crowd', build: (s) => [crowdCutaway({colors: crowd(s), time: tod(s), patch: {ui: [{type: 'title', text: 'WHAT IF...', sub: s.year, t: 0.2, y: 260}]}})]},
 		{
 			id: 'coldClose', brief: 'hero close-up in the stadium, year stamp + name strap',
 			build: (s) => [
@@ -370,7 +379,7 @@ const PALETTES: {grade: GradeName; accent: string}[] = [
 /** Usable variants of a beat for this story, in a seeded order. */
 const options = (s: StorySpec, beat: Beat, seed: string) => {
 	const ok = VARIANTS[beat].filter((v) => (!v.types || v.types.includes(s.type)) && (!v.needs || v.needs(s)) && (beat !== 'turn' || (v.turnKind ?? 'goal') === (s.turn ?? 'goal')) && (beat !== 'consequence' || v.heroWin === undefined || v.heroWin === (s.heroWins !== false)));
-	return ok.map((v) => ({v, k: hash(`${seed}|${beat}|${v.id}`)})).sort((a, b) => a.k - b.k).map((x) => x.v);
+	return ok.map((v) => ({v, k: hash(`${seed}|${beat}|${v.id}`) / 2 ** 32 + (v.slow ? 1 : 0)})).sort((a, b) => a.k - b.k).map((x) => x.v);
 };
 
 export const signature = (ids: string[]) => ids.join('>');

@@ -136,6 +136,15 @@ if (!fresh('qa', epKey)) {
 	saveCache();
 } else log('QA: cached (no errors)');
 
+// length check: Shorts that are watched past 100% get the next wave; aim for 15-22 s
+{
+	const voFile = P('src', 'episodes', 'vo', `${id}.json`);
+	if (fs.existsSync(voFile)) {
+		const total = JSON.parse(fs.readFileSync(voFile, 'utf8')).durs.reduce((a, b) => a + b, 0);
+		log(`length: ${total.toFixed(1)} s${total > 22 ? '  [WARN] longer than 22 s: cut lines' : total < 12 ? '  [WARN] shorter than 12 s' : ''}`);
+	}
+}
+
 // 6. contact sheet
 if (!fresh('sheet', epKey) || !fs.existsSync(P('out', `${id}-sheet.jpg`))) {
 	run('node', [P('scripts', 'contact-sheet.mjs'), id, '--per-shot', '1', '--scale', '0.2']);
@@ -147,15 +156,23 @@ log(`contact sheet: out/${id}-sheet.jpg`);
 // 7. renders (only on request)
 if (flag('preview')) {
 	if (!fresh('preview', epKey) || !fs.existsSync(P('out', `${id}-540.mp4`))) {
-		run('npx', ['remotion', 'render', 'src/index.ts', id, `out/${id}-540.mp4`, '--scale=0.5', '--log=error']);
+		run('npx', ['remotion', 'render', 'src/index.ts', id, `out/${id}-540.mp4`, '--scale=0.5', '--log=error', ...renderEnv()]);
 		cache.preview = epKey;
 		saveCache();
 	}
 	log(`preview: out/${id}-540.mp4`);
 }
 if (flag('final')) {
-	run('npx', ['remotion', 'render', 'src/index.ts', id, `out/${id}-raw.mp4`, '--log=error']);
+	run('npx', ['remotion', 'render', 'src/index.ts', id, `out/${id}-raw.mp4`, '--log=error', ...renderEnv()]);
 	log(run('node', [P('scripts', 'master.mjs'), `out/${id}-raw.mp4`, `out/${id}.mp4`]).trim());
 	log(`final: out/${id}.mp4`);
 }
 log('done');
+
+/** Optional render flags from the environment (custom Chrome, CPU-safe concurrency). */
+function renderEnv() {
+	const f = [];
+	if (process.env.REMOTION_BROWSER_EXECUTABLE) f.push(`--browser-executable=${process.env.REMOTION_BROWSER_EXECUTABLE}`);
+	if (process.env.REMOTION_CONCURRENCY) f.push(`--concurrency=${process.env.REMOTION_CONCURRENCY}`);
+	return f;
+}
