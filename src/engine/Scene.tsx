@@ -16,6 +16,7 @@ import {ArenaView} from '../world/ArenaView';
 import {actorId, actorPos, headInfo, shotCamera} from './sceneMath';
 import {LightCtx, STYLE} from './style';
 import type {ActorSpec, Episode, GradeName, Shot} from './types';
+import {DUCK_DB, dbToGain, episodeCues, speechAt} from './sound';
 import {Captions, chunkWords, timeWords, type Word} from './ui/Captions';
 import {NameTag, Overlay} from './ui/Overlays';
 import {clamp, ease, noise1, sampleTrack} from './util';
@@ -390,7 +391,28 @@ export const EpisodeView: React.FC<{ep: Episode}> = ({ep}) => {
 				</AbsoluteFill>
 			)}
 			{ep.audio?.voice && <Audio src={staticFile(ep.audio.voice)} />}
-			{ep.audio?.music && <Audio src={staticFile(ep.audio.music)} volume={ep.audio.musicVolume ?? 0.25} />}
+			{ep.audio?.music && (
+				<Audio src={staticFile(ep.audio.music)} volume={(f) => (ep.audio?.musicVolume ?? 0.25) * dbToGain(DUCK_DB * speechAt(ep.words, f / fps))} />
+			)}
+			{episodeCues(ep, fps).map((c, i) => {
+				const from = Math.round(c.at * fps);
+				const len = c.dur ? Math.max(1, Math.round(c.dur * fps)) : undefined;
+				return (
+					<Sequence key={`c${i}`} from={from} durationInFrames={len} layout="none">
+						<Audio
+							src={staticFile(c.src)}
+							loop={c.loop}
+							volume={(f) => {
+								const t = f / fps;
+								let g = dbToGain(c.gain);
+								if (c.duck) g *= dbToGain(DUCK_DB * speechAt(ep.words, c.at + t));
+								if (c.fade && c.dur) g *= Math.min(1, t / c.fade, (c.dur - t) / c.fade);
+								return Math.max(0, g);
+							}}
+						/>
+					</Sequence>
+				);
+			})}
 		</AbsoluteFill>
 	);
 };

@@ -187,7 +187,17 @@ Grade: `shot.grade` / `ep.grade` = `auto none day night dusk warm cool studio re
 FX: `rays warm cool drama sepia letterbox novignette nograin` · `{type:'flash'|'impact'|'confetti'|'speedLines'|'fadeIn'|'fadeOut', t, dur, colors}`
 UI: `title stamp stat score headline lowerThird counter versus replay clock splitLabel` (see `src/engine/ui/Overlays.tsx`).
 
+## Sound (`src/engine/sound.ts`)
+Automatic for every episode (`ep.sound: false` turns it off). Scene rules: stadium / 3D → crowd bed (louder with
+`hype`), 3D run → boots on grass, tunnel → studs on concrete, locker → room tone, press flashes → shutters,
+whip / zoom cuts → whoosh, newspaper → paper slap, match clock → ticks, trophy → final whistle + chant.
+Exact events come from macros as `shot.cues: [{t, id, gain}]` (real seconds): strike → `kick` / `header`,
+keeper beaten → `net` / `post` + `crowd_swell`, celebration → `crowd_chant`, fans → swell or `crowd_despair`.
+Beds, swells and music duck −9 dB under the voice (from `ep.words`). Files: `public/sfx/<id>.wav`
+(synthetic fallbacks from `python tools/sfx/synth.py`; real CC0 recordings replace them by name, see
+`public/sfx/LICENSES.md`). Master to −14 LUFS: `node scripts/master.mjs out/Id.mp4`.
+
 ## Tools
 - `node scripts/qa.mjs [Id]` — static QA (seconds): UI/captions over faces = ERROR; cut faces, overlapping heads, same framing twice, fast lines = WARN.
 - `node scripts/contact-sheet.mjs Id --per-shot 2 --scale 0.3 [--shots 3,5]` → `out/Id-sheet.jpg`.
-- `npx remotion render src/index.ts Id out/Id.mp4` · `npm run studio` for live preview.
+- `npx remotion render src/index.ts Id out/Id.mp4` then `node scripts/master.mjs out/Id.mp4` (−14 LUFS) · `npm run studio` for live preview.

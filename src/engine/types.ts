@@ -1,3 +1,4 @@
+import type {ShotCue} from './sound';
 import type {Kit, Look} from './character/types';
 import type {ExprName as ExpressionName} from '../rig/expressions';
 import type {PoseName3 as PoseName} from '../rig/poses';
@@ -117,6 +118,8 @@ export type Shot = {
 	split?: {a: Shot; b: Shot; dir?: 'v' | 'h'; labels?: [string, string]; colors?: [string, string]};
 	/** CSS filter on the whole shot (replays: 'saturate(0.55) contrast(1.1)') */
 	filter?: string;
+	/** sound events inside the shot (real seconds); scene sounds are added automatically (src/engine/sound.ts) */
+	cues?: ShotCue[];
 };
 
 export type GradeName = 'auto' | 'none' | 'day' | 'night' | 'dusk' | 'warm' | 'cool' | 'studio' | 'retro' | 'teal' | 'gold';
@@ -135,4 +138,6 @@ export type Episode = {
 	/** optional real voiceover + word timings (seconds, episode-global) */
 	audio?: {voice?: string; music?: string; musicVolume?: number};
 	words?: {w: string; s: number; e: number}[];
+	/** false = no automatic SFX layer */
+	sound?: boolean;
 };

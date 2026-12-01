@@ -18,18 +18,8 @@ def mood(s):
     return 'epic' if s['i'] == 1 else 'playful', 0.7
 segs = [{'start': s['start'], 'end': s['start'] + s['dur'], 'mood': mood(s)[0], 'intensity': mood(s)[1]} for s in sh]
 put(music.render_score(segs, T, 3), 0, 0)
-for s in sh:
-    a, t, say = s['start'], s['set'], s['say'].lower()
-    if s['transition'] in ('whip', 'zoom'): put(sfx.make('whoosh'), a - 0.12, -9)
-    if s['transition'] == 'flash': put(sfx.make('impact'), a, -8)
-    if s['transition'] == 'glitch': put(sfx.make('glitch'), a, -10)
-    if t in ('stadium', 'arena') or (s['set'] == 'studio' and s['i'] == 1): put(sfx.make('murmur', dur=s['dur'] + 0.4), a, -15)
-    if t == 'press': put(sfx.make('flash'), a + 0.6, -10); put(sfx.make('flash'), a + 1.9, -12)
-    if t == 'locker': put(sfx.make('pop'), a + 0.3, -14)
-    if s['dur'] <= 1.65 and t == 'stadium': put(sfx.make('kick'), a + 0.4, -3); put(sfx.make('impact'), a + 0.42, -9)
-    if s['say'] == '' and t == 'stadium': put(sfx.make('riser', dur=1.2), a, -14)
-    if s['transition'] == 'flash' and s['i'] > 1: put(sfx.make('cheer', dur=min(3.5, s['dur'] + 0.6)), a, -6)
-    pass  # no stinger: the Short loops
+# SFX (kicks, nets, crowd, whooshes...) now come from the engine's sound layer (src/engine/sound.ts) with real
+# or fallback recordings in public/sfx; the bed is music only, so no synthetic stingers end up in the mix.
 out = out[:secs(T)]; out /= max(1e-6, np.abs(out).max()) / 0.85
 wav = f'/home/claude/work/pp/{ep["id"]}-bed.wav'; write_wav(wav, out)
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-af', 'loudnorm=I=-20:TP=-2', '-b:a', '192k', f'{eng}/public/music/{ep["id"]}.mp3'], check=True)

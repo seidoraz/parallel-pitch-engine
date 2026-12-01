@@ -3,6 +3,7 @@ import type {ExprName} from '../rig/expressions';
 import {KITS} from '../cast';
 import {pickFlyover, pickPlayerCam, type CamMove, type FlyStyle, type PlayerCam} from '../world/camPaths';
 import type {ActorSpec, Shot} from './types';
+import type {ShotCue} from './sound';
 import type {UiSpec} from './ui/Overlays';
 
 /**
@@ -272,10 +273,23 @@ export const goalSequence = (
 			shake: [{t: 0.4, amt: 1.3}],
 			fx: [{type: 'speedLines', t: 0.36, dur: 0.8}, {type: 'impact', t: 0.4}],
 			speed: 0.8,
+			// contact at anim 0.4 s = real 0.5 s (speed 0.8)
+			cues: [{t: 0.5, id: o.finish === 'header' ? 'header' : 'kick', gain: -3}],
 			transition: 'cut',
 			say: L[1],
 		},
-		{...beatenShot(o, st), transition: 'whip', say: L[2]},
+		(() => {
+			const b = beatenShot(o, st);
+			// the net / post moment drives the sound: ball hits, crowd erupts
+			const hit = o.beaten === 'post' ? 0.5 : ((b.set.netHit as number) ?? 0.55);
+			const cues: ShotCue[] =
+				o.beaten === 'post'
+					? [{t: 0.5, id: 'post', gain: -4}, {t: 0.85, id: 'net', gain: -8}, {t: 0.9, id: 'crowd_swell', gain: -5}]
+					: o.beaten === 'arena'
+						? [{t: 0.7, id: 'net', gain: -7}, {t: 0.75, id: 'crowd_swell', gain: -5}]
+						: [{t: hit, id: 'net', gain: o.beaten === 'net' ? -3 : -7}, {t: hit + 0.05, id: 'crowd_swell', gain: -5}];
+			return {...b, cues, transition: 'whip' as const, say: L[2]};
+		})(),
 		{
 			dur: 2.8,
 			set: {type: 'bokeh', time: o.time === 'day' ? 'day' : 'night', crowd: o.crowdColors},
@@ -285,6 +299,7 @@ export const goalSequence = (
 				{t: 2.8, x: 540, y: 1200, zoom: 1.5},
 			],
 			fx: [{type: 'confetti', t: 0, colors: o.crowdColors}],
+			cues: [{t: 0, id: 'crowd_chant', gain: -11, dur: 2.8}],
 			ui: [{type: 'title', text: 'GOAL!', t: 0.1, dur: 1.4, y: 210}],
 			transition: 'flash',
 			say: L[3],
@@ -520,6 +535,7 @@ export const crowdCutaway = (o: Base & {colors: string[]; time?: 'day' | 'dusk' 
 			{t: o.dur ?? 2.0, x: 560, y: 1280, zoom: 1.6},
 		],
 		fx: joy ? [{type: 'confetti', t: 0, colors: c, count: 90}] : ['cool'],
+		cues: joy ? [{t: 0, id: 'crowd_swell', gain: -7}] : [{t: 0, id: 'crowd_despair', gain: -8}],
 		shake: joy ? 0.5 : 0,
 		transition: 'whip',
 		say: o.say,
@@ -539,6 +555,7 @@ export const replay = (s: Shot, o: {speed?: number; say?: string; label?: string
 		camera: s.camera?.map((c) => ({...c, zoomMul: c.frame === 'full' || c.frame === 'wide' ? 0.85 : 1.2})),
 		ui: [...(s.ui ?? []).filter((u) => u.type !== 'title'), {type: 'replay', t: 0, label: o.label}],
 		fx: [...(s.fx ?? []).filter((f) => typeof f === 'string'), 'cool'],
+		cues: (s.cues ?? []).map((c) => ({...c, t: c.t / k, gain: (c.gain ?? -8) - 3})),
 		transition: 'flash',
 		say: o.say,
 	};
