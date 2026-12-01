@@ -100,11 +100,10 @@ const beatenShot = (o: {keeper?: string; keeperKit?: K; mirror?: boolean; beaten
 			return {
 				dur: 1.8,
 				set: {...st, hype: 0.7, netFront: true, netHit: 0.9, hitX: m > 0 ? 0.64 : 0.36, hitY: 0.4, blur: 1.5},
-				actors: [{...gk, x: mx(380), y: 1560, scale: 1.1, turn: m * 1.15, acts: [{t: 0, pose: 'gk', expr: 'focused'}, {t: 0.2, pose: 'dive', expr: 'scared'}]}],
-				props: [{type: 'ball', size: 40, path: [{t: 0, x: mx(560), y: 1180, scale: 0.25}, {t: 0.9, x: mx(690), y: 760, ease: 'in', scale: 3.6}, {t: 1.05, x: mx(700), y: 800, scale: 3.2}, {t: 1.8, x: mx(680), y: 1560, ease: 'in', scale: 2.2}]}],
+				actors: [{...gk, x: mx(380), y: 1560, scale: 1.1, turn: m * 0.9, acts: [{t: 0, pose: 'gk', expr: 'focused'}, {t: 0.2, pose: 'dive', expr: 'scared'}]}],
+				props: [{type: 'ball', size: 40, path: [{t: 0, x: mx(740), y: 1040, scale: 0.8}, {t: 0.9, x: mx(690), y: 760, ease: 'in', scale: 3.6}, {t: 1.05, x: mx(700), y: 800, scale: 3.2}, {t: 1.8, x: mx(680), y: 1560, ease: 'in', scale: 2.2}]}],
 				camera: [{t: 0, x: 540, y: 960, zoom: 1.0}, {t: 1.8, x: 540, y: 960, zoom: 1.06}],
 				shake: [{t: 0.9, amt: 1.4}],
-				fx: [{type: 'impact', t: 0.9}],
 			};
 		case 'chip':
 			// keeper rushes out and sprawls, the ball loops over him into the empty net
@@ -118,10 +117,10 @@ const beatenShot = (o: {keeper?: string; keeperKit?: K; mirror?: boolean; beaten
 						y: 1600,
 						scale: 0.64,
 						moves: [{t: 0, x: mx(540), y: 1600, scale: 0.64}, {t: 0.7, x: mx(520), y: 1830, scale: 1.05, ease: 'out'}],
-						acts: [{t: 0, pose: 'run', expr: 'determined'}, {t: 0.7, pose: 'armsUp', expr: 'shock', look: [0, -1]}, {t: 1.3, pose: 'handsOnHead', expr: 'dread', look: [0.2, -0.6]}],
+						acts: [{t: 0, pose: 'run', expr: 'determined'}, {t: 0.6, pose: 'armsUp', expr: 'shock', look: [0, -1]}, {t: 1.0, pose: 'handsOnHead', expr: 'dread', look: [0.6, -0.2]}],
 					},
 				],
-				props: [{type: 'ball', size: 58, path: [{t: 0, x: mx(560), y: 1940, scale: 1.3}, {t: 0.75, x: mx(600), y: 560, ease: 'out', scale: 0.8}, {t: 1.3, x: mx(640), y: 1320, ease: 'in', scale: 0.55}, {t: 1.6, x: mx(650), y: 1540, ease: 'in', scale: 0.5}]}],
+				props: [{type: 'ball', size: 58, trail: true, path: [{t: 0, x: mx(560), y: 1940, scale: 1.3}, {t: 0.75, x: mx(640), y: 520, ease: 'out', scale: 0.85}, {t: 1.3, x: mx(880), y: 1300, ease: 'in', scale: 0.5}, {t: 1.7, x: mx(890), y: 1545, ease: 'in', scale: 0.46}]}],
 				camera: [{t: 0, x: 540, y: 1250, zoom: 1.0}, {t: 2.0, x: 560, y: 1300, zoom: 1.12}],
 				shake: [{t: 1.3, amt: 0.6}],
 			};
@@ -131,8 +130,8 @@ const beatenShot = (o: {keeper?: string; keeperKit?: K; mirror?: boolean; beaten
 				dur: 1.9,
 				set: {...st, hype: 0.6, goal: true, netHit: 0.75},
 				actors: [{...gk, x: mx(560), y: 1600, scale: 0.7, facing: m > 0 ? -1 : 1, acts: [{t: 0, pose: 'gk', expr: 'focused'}, {t: 0.15, pose: 'dive', expr: 'scared'}]}],
-				props: [{type: 'ball', size: 60, path: [{t: 0, x: mx(560), y: 1900, scale: 1.6}, {t: 0.5, x: mx(1030), y: 1260, ease: 'out', scale: 0.55, arc: 60}, {t: 0.58, x: mx(1010), y: 1270, scale: 0.55}, {t: 0.8, x: mx(860), y: 1400, ease: 'out', scale: 0.5}, {t: 1.1, x: mx(850), y: 1530, ease: 'in', scale: 0.5}]}],
-				camera: [{t: 0, x: 540, y: 1360, zoom: 1.12}, {t: 0.5, x: mx(640), y: 1340, zoom: 1.25, ease: 'out'}, {t: 1.9, x: mx(640), y: 1350, zoom: 1.3}],
+				props: [{type: 'ball', size: 60, path: [{t: 0, x: mx(600), y: 1900, scale: 1.6}, {t: 0.5, x: mx(1005), y: 1420, ease: 'out', scale: 0.55}, {t: 0.62, x: mx(990), y: 1425, scale: 0.55}, {t: 0.9, x: mx(860), y: 1460, ease: 'out', scale: 0.5}, {t: 1.2, x: mx(850), y: 1540, ease: 'in', scale: 0.5}]}],
+				camera: [{t: 0, x: mx(700), y: 1380, zoom: 1.1}, {t: 0.5, x: mx(720), y: 1380, zoom: 1.16, ease: 'out'}, {t: 1.9, x: mx(720), y: 1380, zoom: 1.2}],
 				shake: [{t: 0.5, amt: 1.5}],
 				fx: [{type: 'flash', t: 0.5, dur: 0.1}, {type: 'impact', t: 0.5}],
 			};
@@ -164,8 +163,8 @@ const beatenShot = (o: {keeper?: string; keeperKit?: K; mirror?: boolean; beaten
 				actors: [{...gk, x: o.mirror ? 580 : 500, y: 1600, scale: 0.64, acts: [{t: 0, pose: 'gk', expr: 'focused'}, {t: 0.18, pose: 'dive', expr: 'scared'}]}],
 				props: [{type: 'ball', size: 60, path: o.mirror ? [{t: 0, x: 660, y: 1900, scale: 1.6}, {t: 0.55, x: 80, y: 1250, ease: 'out', scale: 0.55, arc: 120}, {t: 0.9, x: 90, y: 1540, ease: 'in', scale: 0.5}] : [{t: 0, x: 420, y: 1900, scale: 1.6}, {t: 0.55, x: 1000, y: 1250, ease: 'out', scale: 0.55, arc: 120}, {t: 0.9, x: 990, y: 1540, ease: 'in', scale: 0.5}]}],
 				camera: [
-					{t: 0, x: 540, y: 1380, zoom: 1.3},
-					{t: 1.7, x: o.mirror ? 420 : 660, y: 1380, zoom: 1.45},
+					{t: 0, x: o.mirror ? 420 : 660, y: 1400, zoom: 1.12},
+					{t: 1.7, x: o.mirror ? 380 : 700, y: 1380, zoom: 1.28},
 				],
 				shake: [{t: 0.5, amt: 0.8}],
 			};
@@ -189,7 +188,7 @@ export const goalSequence = (
 		/** camera for the 3D run: follow | track | frontal | lowChase | orbit | high | goalCam | auto (seeded) */
 		runCam?: PlayerCam | 'auto';
 		/** strike pose of the finish */
-		finish?: 'shoot' | 'header' | 'slide' | 'bicycle';
+		finish?: 'shoot' | 'header' | 'volley' | 'bicycle';
 		/** strike from the other side (striker faces left) */
 		flipStrike?: boolean;
 		/** keeper dives the other way (ball into the left corner) */
@@ -228,25 +227,42 @@ export const goalSequence = (
 		{
 			dur: 1.6,
 			set: {...st, area: 'box'},
-			actors: [{who: o.scorer, kit: o.kit, number: o.number, x: o.flipStrike ? 610 : 470, scale: 1.7, facing: o.flipStrike ? -1 : undefined, acts: [{t: 0, pose: o.finish ?? 'shoot', expr: 'shout'}]}],
+			actors: [{who: o.scorer, kit: o.kit, number: o.number, x: (o.flipStrike ? 610 : 470) + (o.finish === 'volley' ? (o.flipStrike ? -90 : 90) : 0), scale: 1.7, facing: o.flipStrike ? -1 : undefined, acts: [{t: 0, pose: o.finish === 'volley' ? 'slide' : (o.finish ?? 'shoot'), expr: 'determined'}, {t: 0.45, expr: 'shout'}]}],
 			props: [
 				{
 					type: 'ball',
-					size: 30,
-					path: [
-						{t: 0, x: o.flipStrike ? 440 : 640, y: 1640},
-						{t: 0.4, x: o.flipStrike ? 440 : 640, y: 1640},
-						{t: 0.75, x: o.flipStrike ? -420 : 1500, y: 900, ease: 'out', scale: 0.5, arc: 160},
-					],
+					size: 36,
+					trail: true,
+					path: (() => {
+						const f = o.flipStrike ? -1 : 1;
+						const X = (x: number) => (f > 0 ? x : 1080 - x);
+						if (o.finish === 'header')
+							return [
+								{t: 0, x: X(-60), y: 560, scale: 0.9},
+								{t: 0.4, x: X(520), y: 800, ease: 'linear', scale: 1},
+								{t: 1.9, x: X(1150), y: 600, ease: 'linear', scale: 0.6},
+							];
+						if (o.finish === 'volley')
+							return [
+								{t: 0, x: X(-80), y: 900, scale: 0.9},
+								{t: 0.4, x: X(840), y: 1210, ease: 'linear'},
+								{t: 1.9, x: X(1150), y: 980, ease: 'linear', scale: 0.6},
+							];
+						return [
+							{t: 0, x: X(640), y: 1640},
+							{t: 0.4, x: X(640), y: 1640},
+							{t: 1.9, x: X(1150), y: 1150, ease: 'linear', scale: 0.55, arc: 160},
+						];
+					})(),
 				},
 			],
 			// acrobatic finishes need the whole body in frame
 			camera:
-				o.finish === 'bicycle' || o.finish === 'header' || o.finish === 'slide'
+				true /* every finish: whole body + ball in frame (tighter framings lost the ball) */
 					? [
 							{t: 0, frame: 'wide', on: o.scorer},
-							{t: 0.4, frame: 'full', on: o.scorer, ease: 'snap'},
-							{t: 1.6, frame: 'full', on: o.scorer, zoom: 0.95},
+							{t: 0.4, frame: 'full', on: o.scorer, ease: 'snap', zoomMul: o.finish === 'volley' ? 0.82 : 1},
+							{t: 1.6, frame: 'full', on: o.scorer, zoom: o.finish === 'volley' ? 0.8 : 0.95},
 						]
 					: [
 							{t: 0, frame: 'full', on: o.scorer},
@@ -520,7 +536,7 @@ export const replay = (s: Shot, o: {speed?: number; say?: string; label?: string
 		speed: (s.speed ?? 1) * k,
 		filter: 'saturate(0.2) sepia(0.35) contrast(1.18) brightness(1.05)',
 		// push in for a tighter 'second angle'
-		camera: s.camera?.map((c) => ({...c, zoomMul: c.frame === 'full' || c.frame === 'wide' ? 1.08 : 1.25})),
+		camera: s.camera?.map((c) => ({...c, zoomMul: c.frame === 'full' || c.frame === 'wide' ? 0.85 : 1.2})),
 		ui: [...(s.ui ?? []).filter((u) => u.type !== 'title'), {type: 'replay', t: 0, label: o.label}],
 		fx: [...(s.fx ?? []).filter((f) => typeof f === 'string'), 'cool'],
 		transition: 'flash',

@@ -55,7 +55,7 @@ Every macro takes `say` (caption line) and `patch` (override any field of its ma
 | `splitScreen({a, b, labels, colors, dir: 'v'|'h'})` + `portrait({who, kit, pose, expr, set})` | 1 | two takes side by side (`v`) or stacked (`h`) with a slanted divider |
 
 `celebrate`: `kneeSlide airplane shush pointSky badgeKiss armsUp jump celebrate`.
-`goalSequence` extras: `finish: 'shoot'|'header'`, `mirror` (keeper dives the other way), `beaten: 'front'|'net'|'chip'|'post'` (how the keeper is beaten; `'arena'` = experimental 3D, not auto-picked). The story engine seeds all three; `GoalReel` shows them.
+`goalSequence` extras: `finish: 'shoot'|'header'|'volley'`, `mirror` (keeper dives the other way), `beaten: 'front'|'net'|'chip'|'post'` (how the keeper is beaten; `'arena'` = experimental 3D, not auto-picked). The story engine seeds all three; `GoalReel` shows them.
 `kit: 'auto'` (or omitted for press/witness) = the character's own outfit (coaches: coat/suit/jacket).
 
 ## Shot (hand-written)

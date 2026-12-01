@@ -88,7 +88,7 @@ const SPECS: StorySpec[] = [
 		lines: {
 			hook: ['August 2021. Messi leaves... or does he?'],
 			setup: ['Coach Xavi: he stays.'],
-			turn: ['One more Clásico.', 'He slides in...', 'Off the post... in!', 'Watch it again.'],
+			turn: ['One more Clásico.', 'Scissor kick...', 'Off the post... in!', 'Watch it again.'],
 			consequence: ['Istanbul, 2023. Champions.'],
 			stats: ['Forty-one trophies.'],
 			question: ['Back on top? Comment below.'],

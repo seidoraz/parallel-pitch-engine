@@ -285,7 +285,7 @@ export const VARIANTS: Record<Beat, V[]> = {
 
 // run cameras that read well for a lone attacker; rotated by the Short's slot in the week so neighbours differ
 const CAMS: PlayerCam[] = ['lowChase', 'frontal', 'track', 'orbit', 'follow'];
-const FINISH = ['shoot', 'header', 'slide'] as const;
+const FINISH = ['shoot', 'header', 'volley'] as const;
 const BEATEN = ['net', 'front', 'post', 'chip'] as const;
 /** variation index: the slot in the week when built by buildWeek, otherwise from the seed */
 const vi = (s: StorySpec, sd: string, key: string) => (s.slot !== undefined ? s.slot : hash(`${sd}|${key}`));
