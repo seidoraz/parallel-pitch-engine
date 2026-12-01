@@ -37,3 +37,12 @@ Read with Windsor (`get_data`, connector youtube, fields comment_id/comment_auth
 - Actor `turn` is body yaw = turn × 55° (1.64 shows the back).
 - Rejected styles: code-drawn faces, chibi rig, AI-generated images (look cheap). Keep the 2.5D SVG rig.
 - Next work: `docs/ENGINE-ROADMAP.md`.
+
+## Retention rules (from channel stats, Dec 2026)
+Shorts stall at 1-2k views even with 65-80% "stayed to watch": the feed wants >90-100% average viewed and reactions.
+- 15-22 s total (`npm run short` warns above 22 s).
+- First second is action or a face (cold-open strike, split, headline); static stadium/crowd openers are picked last.
+- Last line is NOT "comment below": end on a bold claim that runs straight into the first line (the loop tail
+  whips back to shot 1). Put the question in the pinned comment instead.
+- Topic types that work: "the moment that changed history" (R9 fit 1998: 2.1k in 2 h, 78% stayed) beat repeated
+  transfer/stay topics (Messi stays 2021: stalled at 1.1k, 70%).
