@@ -33,10 +33,16 @@ names throw at render time.
    yaw 22 **and** 75. Missing kit → colours only in `src/cast/index.ts`. **No real crests, sponsor
    or competition logos.**
 
-3. **Write** `src/episodes/<slug>.ts` (export an `Episode`), add it to `src/episodes/index.ts`.
-   Build with the story engine (`src/engine/story.ts`, example `src/episodes/story-demo.ts`): spec → `buildWeek` →
-   `planText` → write lines to match the shots. Hand-write only special shots (macros in `src/engine/macros.ts`).
-   Reference episodes: `ronaldo-barca-2003.ts`, `messi-stays-2021.ts` (macros + 3D), `messi-spain.ts` (hand-written 2D).
+3. **Write the spec** `shorts/<Id>.json` (default path; hand-written episodes only for special formats):
+   `{id, title, type: moment|transfer|legend, week, date, hero, rival, coach, mates, keeper, newKit, oppKit,
+   stadium, time, year, place, realHeadline, altHeadline, clock, score, stats, celebrate}` — fields in
+   `StorySpec` (`src/engine/story.ts`). Example: `shorts/StoryR9.json`. Leave `lines` out at first.
+   Run `npm run short -- <Id>`: it prints the plan (which variant each beat got, shots per beat, the
+   goal's finish and keeper shot). Write `lines: {hook: [...], setup: [...], ...}` — one line per shot,
+   words must match the picture — and run it again. It then does voiceover (ElevenLabs key in
+   `~/.secrets/eleven.env`, otherwise estimated timings), timings, music, QA and the contact sheet;
+   unchanged steps are cached. `--preview` = 540p render, `--final` = 1080p + −14 LUFS master
+   (`out/<Id>.mp4`). Never render full videos unless the user asks.
 
 4. **Check** — always, in this order:
    ```

@@ -1,0 +1,100 @@
+{
+ "id": "StoryR9",
+ "week": "demo",
+ "date": "2026-11-28 17:00",
+ "title": "What if Ronaldo was fit for the '98 final?",
+ "type": "moment",
+ "hero": {
+  "who": "r9",
+  "kit": "brazil1998",
+  "number": 9,
+  "name": "R9"
+ },
+ "rival": {
+  "who": "zidane@1998",
+  "kit": "france1998",
+  "number": 10,
+  "name": "ZIDANE"
+ },
+ "keeper": {
+  "who": "barthez",
+  "kit": "gkGreen"
+ },
+ "mates": [
+  {
+   "who": "rivaldo",
+   "kit": "brazil1998",
+   "number": 10
+  },
+  {
+   "who": "robertocarlos",
+   "kit": "brazil1998",
+   "number": 6
+  }
+ ],
+ "oppKit": "france1998",
+ "stadium": "stadedefrance",
+ "time": "night",
+ "crowdColors": [
+  "#ffde00",
+  "#1a9b4b",
+  "#1f3a8a",
+  "#ffffff"
+ ],
+ "year": "1998",
+ "place": "PARIS",
+ "realHeadline": "RONALDO'S MYSTERY FIT",
+ "altHeadline": "R9 DESTROYS FRANCE",
+ "paper": "JULY 13, 1998",
+ "clock": {
+  "from": 71,
+  "to": 72,
+  "label": "BRA 0-0 FRA"
+ },
+ "score": {
+  "home": "BRA",
+  "away": "FRA",
+  "hs": 2,
+  "as": 1,
+  "homeColor": "#1a9b4b",
+  "awayColor": "#1f3a8a"
+ },
+ "stats": [
+  [
+   "Brazil World Cups",
+   6
+  ],
+  [
+   "Ballon d’Or",
+   3
+  ],
+  [
+   "World Cup goals",
+   19
+  ]
+ ],
+ "celebrate": "airplane",
+ "lines": {
+  "hook": [
+   "What if Ronaldo never had that fit?"
+  ],
+  "setup": [
+   "Paris, 1998. He walks out fine."
+  ],
+  "turn": [
+   "The Phenomenon runs...",
+   "Bang!",
+   "Barthez is beaten!",
+   "Brazil go wild!"
+  ],
+  "consequence": [
+   "Zidane has no answer."
+  ],
+  "stats": [
+   "Six stars on the shirt."
+  ],
+  "question": [
+   "The GOAT? Comment below."
+  ]
+ }
+}

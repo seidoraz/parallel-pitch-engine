@@ -1,0 +1,89 @@
+{
+ "id": "StoryMessiStays",
+ "week": "demo",
+ "date": "2026-11-29 17:00",
+ "title": "What if Messi never left Barça?",
+ "type": "legend",
+ "hero": {
+  "who": "messi@2021",
+  "kit": "barca2021",
+  "number": 10,
+  "name": "MESSI"
+ },
+ "rival": {
+  "who": "neymar",
+  "kit": "psg",
+  "number": 10,
+  "name": "NEYMAR"
+ },
+ "coach": {
+  "who": "xavi",
+  "kit": "auto"
+ },
+ "mates": [
+  {
+   "who": "pedri",
+   "kit": "barca2021",
+   "number": 8
+  }
+ ],
+ "oppKit": "real2022",
+ "stadium": "campnou",
+ "time": "dusk",
+ "crowdColors": [
+  "#a50044",
+  "#004d98",
+  "#edbb00"
+ ],
+ "year": "2021",
+ "place": "BARCELONA",
+ "realHeadline": "MESSI LEAVES BARÇA",
+ "altHeadline": "MESSI SIGNS FOR LIFE",
+ "paper": "AUGUST 2021",
+ "score": {
+  "home": "BAR",
+  "away": "INT",
+  "hs": 2,
+  "as": 1,
+  "homeColor": "#a50044",
+  "awayColor": "#0068a8"
+ },
+ "stats": [
+  [
+   "Barça trophies",
+   41
+  ],
+  [
+   "Ballon d’Ors",
+   9
+  ],
+  [
+   "Clásico goals",
+   30
+  ]
+ ],
+ "celebrate": "pointSky",
+ "lines": {
+  "hook": [
+   "August 2021. Messi leaves... or does he?"
+  ],
+  "setup": [
+   "Coach Xavi: he stays."
+  ],
+  "turn": [
+   "One more Clásico.",
+   "Scissor kick...",
+   "Off the post... in!",
+   "Watch it again."
+  ],
+  "consequence": [
+   "Istanbul, 2023. Champions."
+  ],
+  "stats": [
+   "Forty-one trophies."
+  ],
+  "question": [
+   "Back on top? Comment below."
+  ]
+ }
+}

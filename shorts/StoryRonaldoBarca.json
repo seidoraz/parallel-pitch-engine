@@ -1,0 +1,96 @@
+{
+ "id": "StoryRonaldoBarca",
+ "week": "demo",
+ "date": "2026-11-28 23:00",
+ "title": "What if Ronaldo signed for Barça, not United?",
+ "type": "transfer",
+ "hero": {
+  "who": "ronaldo@2003",
+  "kit": "sporting2003",
+  "number": 28,
+  "name": "RONALDO"
+ },
+ "newKit": "barca2009",
+ "rival": {
+  "who": "ferguson",
+  "kit": "coatBlack",
+  "name": "FERGIE"
+ },
+ "coach": {
+  "who": "laporta",
+  "kit": "auto"
+ },
+ "mates": [
+  {
+   "who": "ronaldinho",
+   "kit": "barca2009",
+   "number": 10
+  },
+  {
+   "who": "xavi",
+   "kit": "barca2009",
+   "number": 6
+  }
+ ],
+ "oppKit": "real",
+ "stadium": "campnou",
+ "time": "night",
+ "crowdColors": [
+  "#a50044",
+  "#004d98",
+  "#edbb00",
+  "#ffffff"
+ ],
+ "year": "2003",
+ "place": "BARCELONA",
+ "realHeadline": "UNITED SIGN TEEN STAR",
+ "altHeadline": "RONALDO + RONALDINHO",
+ "paper": "AUGUST 2003",
+ "score": {
+  "home": "BAR",
+  "away": "RMA",
+  "hs": 3,
+  "as": 0,
+  "homeColor": "#a50044",
+  "awayColor": "#ffffff"
+ },
+ "stats": [
+  [
+   "Ballon d’Ors",
+   7
+  ],
+  [
+   "Champions Leagues",
+   6
+  ],
+  [
+   "Clásico goals",
+   31
+  ]
+ ],
+ "celebrate": "kneeSlide",
+ "lines": {
+  "hook": [
+   "What if Ronaldo chose Barça?"
+  ],
+  "setup": [
+   "Summer 2003. Laporta wins the race.",
+   "Barça’s new star."
+  ],
+  "turn": [
+   "His first Clásico.",
+   "He rises highest...",
+   "Goal!",
+   "Fergie can’t believe it."
+  ],
+  "consequence": [
+   "Camp Nou has a new idol."
+  ],
+  "stats": [
+   "Seven Ballon d’Ors."
+  ],
+  "question": [
+   "Better than at United? Tell me."
+  ]
+ }
+}

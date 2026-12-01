@@ -14,13 +14,13 @@ Channel ID: UCW4wsF0qAp_A409jD9h7raQ. Owner: seidoraz (writes in Russian; channe
 - Image-generation keys (if ever used) go into GitHub repo secrets.
 
 ## Making a Short
-1. Add cast and an episode in `src/episodes/` (shots: set, actors, camera, ui, fx, say, transition, macros in `src/engine/macros.ts`). Use `docs/WEEK-PLAN.md` for topics.
-2. Voiceover: write `tools/pp/<Id>.vo.json` = `{id, lines[], speed, tail}`. `tools/pp/vo2.py` makes one continuous ElevenLabs take with timestamps (eleven_v4, stability 0.55, style 0.3). `tools/pp/vo3.py` shortens only the gaps between lines (keep 0.22 s) and writes `src/episodes/vo/<id>.json` + `public/vo/<id>.mp3`. Never cut per-shot clips: it made audible micro-pauses.
-3. `tools/pp/timeline.ts` (bundle with esbuild to `timeline.cjs`) prints shot durations; wrap shots with `withLoop(retime(shots, VO.durs))` from `src/engine/retime.ts` and set `say` from `VO.lines`.
-4. Music/SFX bed: `tools/pp/bed.py` writes `public/music/<id>.mp3` (needs the 2d-video audio module, `music.render_score` and `sfx.make`, which are outside this repo).
-5. QA: `node scripts/qa.mjs <Episode>`; contact sheet `node scripts/contact-sheet.mjs <Episode> --per-shot 1 --scale 0.2`.
-6. Render: `npx remotion render src/index.ts <Ep> out/<Ep>.mp4 --browser-executable=/usr/bin/google-chrome --concurrency=2` (~10–13 min per 28 s Short). Background renders die when a session ends: wait or poll.
-7. Silence check: no pauses longer than 0.35 s.
+1. Write `shorts/<Id>.json` (story spec, see `.claude/skills/parallel-pitch/SKILL.md` step 3). Topics: `docs/WEEK-PLAN.md`.
+2. `npm run short -- <Id>` prints the plan; add `lines` per beat to match the shots; run it again.
+   It makes the voiceover (`tools/vo/voice.py`, ElevenLabs key in `~/.secrets/eleven.env`), timings, our own
+   music (`scripts/music.mjs`), SFX (automatic), QA and the contact sheet; unchanged steps are cached.
+3. Look at `out/<Id>-sheet.jpg`. `--preview` renders 540p, `--final` renders 1080p and masters to -14 LUFS (`out/<Id>.mp4`).
+4. Silence check: no pauses longer than 0.35 s.
+Old sandbox scripts `tools/pp/vo2.py`, `vo3.py`, `bed.py`, `timeline.ts` are superseded by the steps above.
 
 ## Uploading (vidIQ MCP)
 1. Put the mp4 on an orphan branch of the `parallel-pitch-tv` repo (`v/<name>.mp4`), push with `git -c push.negotiate=true push`, check the raw GitHub URL returns 206.

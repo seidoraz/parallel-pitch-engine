@@ -30,7 +30,7 @@ Each Short of a week gets its own palette (grade + caption accent); rooms (locke
 1. Write the spec without `lines`, run `buildWeek`, print `planText(spec, ep.beats)` to see what each shot shows.
 2. Write `lines` per beat in shot order (the `turn` goal variants have 4 shots, `signing` has 2).
    Words must match the picture; pin a variant with `force: {turn: 'goalReplay'}` if needed.
-Example: `src/episodes/story-demo.ts`.
+Example: `shorts/*.json` (run `npm run short -- <Id>`).
 
 ## Scene macros (`src/engine/macros.ts`) — use these first
 
