@@ -1,13 +1,17 @@
 import {contractSigning, flyover, goalSequence, pressConference, question, rivalReaction, tactics, trophyLift} from '../engine/macros';
 import type {Episode} from '../engine/types';
+import {retime, withLoop} from '../engine/retime';
+import VO from './vo/MessiStays2021.json';
 
 const BARCA = ['#a50044', '#004d98', '#edbb00', '#a50044'];
 
 /** Plan: 1 Dec 17:00 — What if Messi never left Barça (2021) */
 export const messiStays2021: Episode = {
 	id: 'MessiStays2021',
+	audio: {voice: 'vo/MessiStays2021.mp3', music: 'music/MessiStays2021.mp3', musicVolume: 0.45},
+	words: VO.words,
 	title: 'What if Messi never left Barça?',
-	shots: [
+	shots: withLoop(retime([
 		flyover({stadium: 'campnou', time: 'dusk', crowdColors: BARCA, title: 'WHAT IF...', say: 'What if Messi never left Barça?', style: 'spiral', place: 'BARCELONA · 2021'}),
 		pressConference({who: 'laporta', expr: 'joy', color: '#3a0f24', say: 'August 2021. Laporta finds the money.'}),
 		...contractSigning({who: 'messi@2021', kit: 'barca2021', witness: 'laporta', year: '2021', say: 'Messi signs. Half the salary.', say2: 'He never leaves home.'}),
@@ -47,8 +51,8 @@ export const messiStays2021: Episode = {
 			score: {home: 'BAR', away: 'INT', hs: 2, as: 1, minute: 'FT', homeColor: '#a50044', awayColor: '#0068a8'},
 			crowdColors: BARCA,
 			board: 'ISTANBUL 2023  •  ',
-			say: 'Istanbul 2023. One last Champions League.',
+			say: 'Istanbul 2023. Champions again.',
 		}),
 		question({who: 'messi@2021', kit: 'barca2021', number: 10, say: 'Would Barça be back on top? Comment below.'}),
-	],
+	], VO.durs).map((s, i) => ({...s, say: VO.lines[i]}))),
 };
