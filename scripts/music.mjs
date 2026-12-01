@@ -1,0 +1,65 @@
+// Compose an episode's own background music (tools/music/compose.py) and save public/music/<Id>.mp3.
+// Sections follow the story: hook → intro, setup → tension, turn → action, consequence → triumph,
+// stats → groove, question → calm (shot heuristics for hand-built episodes).
+// Usage: node scripts/music.mjs <Id> [--lufs -20]  (same level the old beds used; episodes play it at musicVolume ~0.45)
+import {build} from 'esbuild';
+import {execFileSync} from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import {createRequire} from 'node:module';
+
+const id = process.argv[2];
+if (!id) {
+	console.error('Usage: node scripts/music.mjs <Id>');
+	process.exit(1);
+}
+const li = process.argv.indexOf('--lufs');
+const lufs = li > 0 ? Number(process.argv[li + 1]) : -20;
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), '..');
+const tmp = path.join(root, 'out', 'music');
+fs.mkdirSync(tmp, {recursive: true});
+const bundle = path.join(tmp, 'episodes.cjs');
+await build({entryPoints: [path.join(root, 'src', 'episodes', 'index.ts')], bundle: true, platform: 'node', format: 'cjs', outfile: bundle, logLevel: 'error', loader: {'.json': 'json'}});
+const {EPISODES} = createRequire(import.meta.url)(bundle);
+const ep = EPISODES.find((e) => e.id === id);
+if (!ep) throw new Error(`no episode ${id}`);
+const fps = ep.fps ?? 30;
+
+const BEAT_MOOD = {hook: 'intro', setup: 'tension', turn: 'action', consequence: 'triumph', stats: 'groove', question: 'calm'};
+// the loop tail (withLoop) is a short last shot: the real outro is the one before it
+const lastReal = ep.shots.length - 1 - (ep.shots[ep.shots.length - 1].dur < 0.8 ? 1 : 0);
+const guess = (s, i, n) => {
+	if (i === 0) return 'intro';
+	if (i >= lastReal) return 'calm';
+	if ((s.fx ?? []).some((f) => f?.type === 'confetti')) return 'triumph';
+	if ((s.ui ?? []).some((u) => u.type === 'versus')) return 'tension';
+	if ((s.actors ?? []).some((a) => a.hold === 'trophy')) return 'triumph';
+	if ((s.ui ?? []).some((u) => u.type === 'stat')) return 'groove';
+	if (s.transition === 'glitch') return 'tension';
+	if (s.arena?.cam?.type === 'player' || s.set?.goal || s.set?.netFront || s.set?.area === 'box') return 'action';
+	return 'build';
+};
+let t = 0;
+const raw = ep.shots.map((s, i) => {
+	const d = Math.max(1, Math.round(s.dur * fps)) / fps;
+	const m = s.beat ? BEAT_MOOD[s.beat] : i > lastReal ? 'calm' : guess(s, i, ep.shots.length);
+	const r = {start: t, end: t + d, mood: m};
+	t += d;
+	return r;
+});
+// merge neighbours with the same mood; a very short section (< 1.5 s) joins the previous one
+const sections = [];
+for (const r of raw) {
+	const last = sections[sections.length - 1];
+	if (last && (last.mood === r.mood || r.end - r.start < 1.5)) last.end = r.end;
+	else sections.push({...r});
+}
+const tl = {id, total: t, seed: ep.id, sections};
+const json = path.join(tmp, `${id}.json`);
+fs.writeFileSync(json, JSON.stringify(tl, null, 1));
+const wav = path.join(tmp, `${id}.wav`);
+console.log(execFileSync('python', [path.join(root, 'tools', 'music', 'compose.py'), json, wav], {encoding: 'utf8'}).trim());
+console.log(sections.map((s) => `${s.start.toFixed(1)}-${s.end.toFixed(1)} ${s.mood}`).join(' | '));
+const mp3 = path.join(root, 'public', 'music', `${id}.mp3`);
+execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', wav, '-af', `loudnorm=I=${lufs}:TP=-1.5:LRA=11`, '-ar', '44100', '-b:a', '192k', mp3]);
+console.log('->', path.relative(root, mp3));

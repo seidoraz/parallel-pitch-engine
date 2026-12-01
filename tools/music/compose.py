@@ -1,0 +1,373 @@
+"""
+Parallel Pitch music composer: procedural background score, code only (no samples, no AI, no external modules).
+
+Input JSON (written by scripts/music.mjs):
+  {"id": "...", "total": 27.4, "seed": "...", "sections": [{"start": 0, "end": 4.1, "mood": "intro"}, ...]}
+Moods: intro, tension, build, action, triumph, groove, calm.
+
+Sound: hybrid sports/cinematic score. Synthesised drums (kick, snare, clap, hats, toms), sub bass that
+follows the chords, detuned saw pad, plucked arpeggio, brass-like stabs, felt-piano for calm parts, risers
+into big moments, side-chain pump from the kick, short room reverb, soft-clip bus.
+Tempo and key come from the seed, so every Short gets its own track; section changes snap to the beat.
+
+Usage: python tools/music/compose.py timeline.json out.wav
+"""
+import sys, json, hashlib
+import numpy as np
+from scipy import signal
+from scipy.io import wavfile
+
+SR = 44100
+
+
+def H(s):
+    return int(hashlib.md5(s.encode()).hexdigest()[:8], 16)
+
+
+# ------------------------------------------------------------------ synth helpers
+
+def tt(d):
+    return np.arange(int(max(0.0, d) * SR)) / SR
+
+
+def adsr(n, a=0.01, d=0.1, s=0.7, r=0.2, hold=None):
+    a, d, r = int(a * SR), int(d * SR), int(r * SR)
+    hold = n - r if hold is None else int(hold * SR)
+    e = np.zeros(n)
+    i = 0
+    for seg in (np.linspace(0, 1, max(1, a)), np.linspace(1, s, max(1, d))):
+        k = min(len(seg), n - i)
+        e[i:i + k] = seg[:k]
+        i += k
+    if hold > i:
+        e[i:min(n, hold)] = s
+        i = min(n, hold)
+    k = min(r, n - i)
+    if k > 0:
+        e[i:i + k] = np.linspace(e[i - 1] if i else s, 0, k)
+    return e
+
+
+def lpf(x, f, q=0.7):
+    f = min(max(f, 30), SR / 2.2)
+    b, a = signal.iirfilter(2, f, btype='low', ftype='butter', fs=SR)
+    return signal.lfilter(b, a, x)
+
+
+def hpf(x, f):
+    b, a = signal.iirfilter(2, f, btype='high', ftype='butter', fs=SR)
+    return signal.lfilter(b, a, x)
+
+
+def bpf(x, lo, hi):
+    sos = signal.butter(2, [lo, hi], 'bandpass', fs=SR, output='sos')
+    return signal.sosfilt(sos, x)
+
+
+def saw(f, t, phase=0.0):
+    # band-limited-ish saw: sum of harmonics up to Nyquist (cheap for low counts)
+    out = np.zeros(len(t))
+    nmax = int(min(40, (SR / 2.5) / max(f, 1)))
+    for k in range(1, nmax + 1):
+        out += np.sin(2 * np.pi * k * f * t + phase * k) / k
+    return out * 0.6
+
+
+def note_hz(m):
+    return 440.0 * 2 ** ((m - 69) / 12)
+
+
+# ------------------------------------------------------------------ instruments
+
+def kick(rng):
+    d = 0.5
+    t = tt(d)
+    f = 48 + 110 * np.exp(-t / 0.035)
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.28)
+    click = hpf(rng.standard_normal(len(t)), 2500) * np.exp(-t / 0.004) * 0.25
+    return np.tanh((x + click) * 1.6) * 0.9
+
+
+def snare(rng):
+    d = 0.35
+    t = tt(d)
+    body = np.sin(2 * np.pi * 190 * t) * np.exp(-t / 0.06) * 0.6
+    nz = bpf(rng.standard_normal(len(t)), 1500, 9000) * np.exp(-t / 0.11)
+    return (body + nz * 0.9) * 0.7
+
+
+def clap(rng):
+    d = 0.3
+    t = tt(d)
+    x = np.zeros(len(t))
+    for k, dt in enumerate([0, 0.011, 0.022]):
+        i = int(dt * SR)
+        n = bpf(rng.standard_normal(len(t) - i), 900, 5000) * np.exp(-np.arange(len(t) - i) / SR / (0.012 if k < 2 else 0.12))
+        x[i:] += n
+    return x * 0.5
+
+
+def hat(rng, open_=False):
+    d = 0.35 if open_ else 0.06
+    t = tt(d)
+    return hpf(rng.standard_normal(len(t)), 7000) * np.exp(-t / (0.12 if open_ else 0.018)) * 0.35
+
+
+def tom(f, rng):
+    d = 0.6
+    t = tt(d)
+    fr = f * (1 + 0.6 * np.exp(-t / 0.05))
+    return np.sin(2 * np.pi * np.cumsum(fr) / SR) * np.exp(-t / 0.25) * 0.8
+
+
+def boom(rng):
+    """cinematic low impact for section hits"""
+    d = 2.5
+    t = tt(d)
+    f = 38 + 60 * np.exp(-t / 0.15)
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.9)
+    x += lpf(rng.standard_normal(len(t)), 300) * np.exp(-t / 0.4) * 0.4
+    return np.tanh(x * 1.4) * 0.9
+
+
+def riser(d, rng):
+    t = tt(d)
+    n = rng.standard_normal(len(t))
+    out = np.zeros(len(t))
+    hop = 1024
+    for i in range(0, len(t), hop):
+        k = i / len(t)
+        out[i:i + hop] = bpf(n[max(0, i - 4096):i + hop], 200 + 5000 * k ** 2, 400 + 9000 * k ** 2)[-len(out[i:i + hop]):]
+    return out * (t / d) ** 2 * 0.5
+
+
+def pad_chord(notes, d, bright=0.5):
+    t = tt(d)
+    L = np.zeros(len(t))
+    R = np.zeros(len(t))
+    for m in notes:
+        f = note_hz(m)
+        for det, side in ((-0.09, 0), (0.0, 2), (0.09, 1)):
+            v = saw(f * 2 ** (det / 12), t, phase=det * 7)
+            if side in (0, 2):
+                L += v
+            if side in (1, 2):
+                R += v
+    e = adsr(len(t), 0.25, 0.4, 0.8, 0.5)
+    cut = 900 + 2600 * bright
+    return np.stack([lpf(L, cut) * e, lpf(R, cut) * e], 1) * 0.08
+
+
+def bass_note(m, d, drive=1.0):
+    t = tt(d)
+    f = note_hz(m)
+    x = np.sin(2 * np.pi * f * t) + 0.3 * np.sin(2 * np.pi * 2 * f * t) + 0.15 * saw(f, t)
+    e = adsr(len(t), 0.005, 0.15, 0.75, 0.06)
+    return np.tanh(x * drive) * e * 0.5
+
+
+def pluck(m, d, bright=0.6):
+    t = tt(min(d, 0.6))
+    f = note_hz(m)
+    x = saw(f, t) + 0.5 * np.sin(2 * np.pi * f * 2 * t)
+    cut = 600 + 5000 * bright * np.exp(-t / 0.08)
+    # time-varying filter approximated by 2 bands
+    y = lpf(x, 900) * 0.6 + lpf(x, 600 + 5000 * bright) * np.exp(-t / 0.07) * 0.6
+    return y * np.exp(-t / 0.18) * 0.22
+
+
+def stab(notes, d):
+    """brass-ish stab: saw stack, quick filter opening"""
+    t = tt(min(d, 0.5))
+    x = np.zeros(len(t))
+    for m in notes:
+        f = note_hz(m)
+        x += saw(f, t) + saw(f * 1.003, t)
+    y = lpf(x, 2400) * np.minimum(1, t / 0.01) * np.exp(-t / 0.22)
+    return y * 0.05
+
+
+def piano(m, d):
+    t = tt(min(d, 2.5))
+    f = note_hz(m)
+    x = np.zeros(len(t))
+    for k, a in enumerate([1, 0.45, 0.25, 0.12, 0.06]):
+        fk = f * (k + 1) * (1 + 0.0004 * k * k)
+        x += a * np.sin(2 * np.pi * fk * t) * np.exp(-t / (1.4 / (k + 1)))
+    hammer = lpf(np.random.default_rng(m).standard_normal(len(t)), 3000) * np.exp(-t / 0.006) * 0.1
+    return (x + hammer) * np.minimum(1, t / 0.003) * 0.16
+
+
+# ------------------------------------------------------------------ harmony
+
+MINOR = [0, 2, 3, 5, 7, 8, 10]
+MAJOR = [0, 2, 4, 5, 7, 9, 11]
+PROG = {
+    'intro': ('minor', [0, 5, 2, 6]),
+    'tension': ('minor', [0, 0, 5, 4]),
+    'build': ('minor', [0, 5, 2, 6]),
+    'action': ('minor', [0, 6, 5, 6]),
+    'triumph': ('major', [0, 4, 5, 3]),
+    'groove': ('major', [0, 5, 3, 4]),
+    'calm': ('major', [0, 3, 5, 4]),
+}
+
+
+def chord(root, mode, deg):
+    sc = MINOR if mode == 'minor' else MAJOR
+    tones = [sc[(deg + k) % 7] + 12 * ((deg + k) // 7) for k in (0, 2, 4)]
+    return [root + x for x in tones]
+
+
+# ------------------------------------------------------------------ arrangement per mood
+
+LAYERS = {
+    #          kick  snare  hats  bass  pad  arp  stab  piano  toms
+    'intro':   (0,    0,     0,    1,    1,   0,   0,    0,     1),
+    'tension': (1,    0,     1,    1,    1,   1,   0,    0,     0),
+    'build':   (1,    0,     1,    1,    1,   1,   0,    0,     1),
+    'action':  (1,    1,     1,    1,    1,   1,   1,    0,     0),
+    'triumph': (1,    1,     1,    1,    1,   1,   1,    0,     1),
+    'groove':  (1,    1,     1,    1,    1,   1,   0,    0,     0),
+    'calm':    (0,    0,     0,    1,    1,   0,   0,    1,     0),
+}
+
+
+def compose(tl):
+    seed = tl.get('seed', tl['id'])
+    rng = np.random.default_rng(H(seed) % (2 ** 32))
+    total = float(tl['total'])
+    bpm = [100, 104, 110, 116, 120, 124][H(seed + 'bpm') % 6]
+    beat = 60.0 / bpm
+    bar = 4 * beat
+    root = 45 + (H(seed + 'key') % 7)  # A2..D#3 region for bass, chords an octave+ up
+    n = int((total + 3) * SR)
+    drums = np.zeros((n, 2))
+    music = np.zeros((n, 2))
+    bassbus = np.zeros(n)
+    hits = []  # kick times for side-chain
+
+    K, S, C = kick(rng), snare(rng), clap(rng)
+    HC, HO = hat(rng), hat(rng, True)
+
+    def put(buf, x, at, gain=1.0, pan=0.0):
+        i = int(at * SR)
+        if i >= len(buf) or i < 0:
+            return
+        if x.ndim == 1:
+            l, r = (1 - max(0, pan)), (1 + min(0, pan))
+            x = np.stack([x * l, x * r], 1) if buf.ndim == 2 else x
+        k = min(len(x), len(buf) - i)
+        buf[i:i + k] += x[:k] * gain
+
+    secs = tl['sections']
+    # snap section starts to the beat grid
+    for s in secs:
+        s['qs'] = round(s['start'] / beat) * beat
+    for si, s in enumerate(secs):
+        mood = s['mood'] if s['mood'] in LAYERS else 'groove'
+        mode, prog = PROG[mood]
+        kk, sn, hh, bs, pd, ar, st, pn, tm = LAYERS[mood]
+        a = s['qs']
+        b = secs[si + 1]['qs'] if si + 1 < len(secs) else total + 0.5
+        if b - a < beat:
+            continue
+        # big hit when entering action / triumph
+        if mood in ('action', 'triumph') and si > 0:
+            put(music, boom(rng), a, 0.55)
+            put(music, HO, a, 0.5)
+        # riser into the next big section
+        nxt = secs[si + 1]['mood'] if si + 1 < len(secs) else None
+        if nxt in ('action', 'triumph') and b - a > 1.2:
+            d = min(2.0, b - a)
+            put(music, np.stack([riser(d, rng)] * 2, 1), b - d, 0.35)
+        t = a
+        bi = int(round(a / beat))
+        while t < b - 1e-6:
+            step = bi % 16  # position in a 4-bar phrase (beats)
+            deg = prog[(bi // 4) % 4]
+            ch = chord(root + 12, mode, deg)
+            # once per bar: pad + bass + piano
+            if bi % 4 == 0 or t == a:
+                dur = min(bar, b - t)
+                if pd:
+                    put(music, pad_chord(ch, dur + 0.3, 0.75 if mood in ('triumph', 'action') else 0.35), t, 0.9 if mood != 'calm' else 0.7)
+                if pn:
+                    for k, m in enumerate(ch):
+                        put(music, piano(m + 12, dur), t + k * 0.12, 0.8, pan=(k - 1) * 0.3)
+            if bs:
+                bm = chord(root - 12, mode, deg)[0]
+                if mood in ('action', 'triumph', 'groove'):
+                    for h8 in (0, 0.5):
+                        put(bassbus, bass_note(bm + (12 if (h8 and step % 2) else 0), beat / 2 * 0.95, 1.6), t + h8 * beat)
+                elif bi % 2 == 0 or mood == 'tension':
+                    put(bassbus, bass_note(bm, beat * (2 if mood != 'tension' else 1) * 0.95, 1.2), t)
+            if ar:
+                pat = [0, 1, 2, 1] if mood != 'tension' else [0, 0, 1, 0]
+                for q in range(2):
+                    m = ch[pat[(bi * 2 + q) % 4]] + 12
+                    put(music, pluck(m, beat / 2, 0.8 if mood in ('action', 'triumph') else 0.45), t + q * beat / 2, 0.8, pan=0.35 if q else -0.35)
+            if st and step % 8 in (0, 3):
+                put(music, np.stack([stab(ch, beat)] * 2, 1), t + (0.5 * beat if step % 8 == 3 else 0), 1.0)
+            # drums
+            if kk:
+                kick_on = (step % 4 == 0) or (mood in ('action', 'triumph') and step % 2 == 0) or (mood == 'groove' and step % 8 == 7)
+                if mood == 'tension':
+                    kick_on = step % 4 == 0
+                if kick_on:
+                    put(drums, K, t, 1.0)
+                    hits.append(t)
+            if sn and step % 4 in (1, 3):
+                put(drums, S, t, 0.8)
+                put(drums, C, t, 0.45)
+            if hh:
+                for q in range(2 if mood != 'triumph' else 4):
+                    put(drums, HC, t + q * beat / (2 if mood != 'triumph' else 4), 0.55 if q % 2 else 0.8, pan=0.25)
+                if mood in ('triumph', 'action') and step % 4 == 3:
+                    put(drums, HO, t + beat / 2, 0.45, pan=-0.2)
+            if tm and step % 4 == 0 and mood in ('intro', 'build', 'triumph'):
+                put(drums, tom(note_hz(root - 12), rng), t, 0.6)
+                if mood != 'intro':
+                    put(drums, tom(note_hz(root - 5), rng), t + beat * 0.75, 0.4)
+            # snare roll in the last bar before triumph
+            if nxt == 'triumph' and b - t <= bar + 1e-6 and sn:
+                for q in range(4):
+                    put(drums, S, t + q * beat / 4, 0.25 + 0.15 * q)
+            t += beat
+            bi += 1
+
+    # side-chain pump: music and bass duck on each kick
+    env = np.ones(n)
+    for h in hits:
+        i = int(h * SR)
+        k = min(int(0.28 * SR), n - i)
+        if k > 0:
+            env[i:i + k] = np.minimum(env[i:i + k], 1 - 0.55 * np.exp(-np.arange(k) / SR / 0.09))
+    music *= env[:, None]
+    bassbus *= env
+    # room reverb on the music bus
+    irn = int(1.6 * SR)
+    t = np.arange(irn) / SR
+    rv = np.zeros_like(music)
+    for c in range(2):
+        ir = rng.standard_normal(irn) * np.exp(-t / 0.35)
+        ir = lpf(ir, 5000)
+        ir /= np.sqrt((ir ** 2).sum()) * 6
+        rv[:, c] = signal.fftconvolve(music[:, c], ir)[:n]
+    mix = drums * 0.9 + music + rv * 0.6 + np.stack([lpf(bassbus, 900)] * 2, 1) * 0.9
+    mix = hpf(mix.T, 28).T
+    mix = np.tanh(mix * 1.3) / np.tanh(1.3)
+    mix = mix[: int(total * SR)]
+    # loop-friendly ends: short fades so the restart of the Short is clean
+    f = int(0.25 * SR)
+    mix[:f] *= np.linspace(0, 1, f)[:, None]
+    mix[-f:] *= np.linspace(1, 0, f)[:, None]
+    mix /= np.abs(mix).max() + 1e-9
+    return (mix * 0.89), bpm, root
+
+
+if __name__ == '__main__':
+    tl = json.load(open(sys.argv[1], encoding='utf8'))
+    out, bpm, root = compose(tl)
+    wavfile.write(sys.argv[2], SR, (out * 32767).astype(np.int16))
+    print(f'{tl["id"]}: {len(out) / SR:.1f}s, {bpm} bpm, root midi {root}')

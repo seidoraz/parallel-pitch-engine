@@ -120,6 +120,8 @@ export type Shot = {
 	filter?: string;
 	/** sound events inside the shot (real seconds); scene sounds are added automatically (src/engine/sound.ts) */
 	cues?: ShotCue[];
+	/** story beat this shot belongs to (set by the story engine; drives the music mood) */
+	beat?: string;
 };
 
 export type GradeName = 'auto' | 'none' | 'day' | 'night' | 'dusk' | 'warm' | 'cool' | 'studio' | 'retro' | 'teal' | 'gold';

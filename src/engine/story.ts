@@ -384,13 +384,14 @@ export const buildStory = (s: StorySpec, used?: Set<string>, earlier?: string[][
 	const shots: Shot[] = [];
 	BEATS.forEach((b, i) => {
 		const v = VARIANTS[b].find((x) => x.id === ids[i])!;
-		const built = assignLines(v.build(s, `${seed}|${b}`), s.lines?.[b]);
+		const built = assignLines(v.build(s, `${seed}|${b}`), s.lines?.[b]).map((sh) => ({...sh, beat: b}));
 		shots.push(...built);
 	});
 	// episode palette on neutral sets; rooms (locker, tunnel, press) keep their own warm/cool look
 	const graded = shots.map((sh) => (sh.grade || ['locker', 'tunnel', 'press'].includes(sh.set.type) ? sh : {...sh, grade}));
 	if (graded[0]) graded[0] = {...graded[0], transition: 'cut'};
-	return {id: s.id, title: s.title, shots: graded, accent: s.accent ?? pal.accent, beats: ids};
+	// own score per Short: node scripts/music.mjs <Id> writes public/music/<Id>.mp3
+	return {id: s.id, title: s.title, shots: graded, accent: s.accent ?? pal.accent, beats: ids, audio: {music: `music/${s.id}.mp3`, musicVolume: 0.45}};
 };
 
 /** Build a week's Shorts: unique beat sequences, alternating hooks, a different palette for each Short. */

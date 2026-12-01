@@ -196,6 +196,10 @@ keeper beaten → `net` / `post` + `crowd_swell`, celebration → `crowd_chant`,
 Beds, swells and music duck −9 dB under the voice (from `ep.words`). Files: `public/sfx/<id>.wav`
 (synthetic fallbacks from `python tools/sfx/synth.py`; real CC0 recordings replace them by name, see
 `public/sfx/LICENSES.md`). Master to −14 LUFS: `node scripts/master.mjs out/Id.mp4`.
+Music is our own, code-only: `node scripts/music.mjs <Id>` composes `public/music/<Id>.mp3` (`tools/music/compose.py`:
+synth drums, bass, pad, arp, stabs, piano; tempo and key from the seed; sections follow the story beats:
+hook intro → setup tension → turn action → consequence triumph → stats groove → question calm). Story Shorts
+play it automatically; hand-built ones set `audio: {music: 'music/<Id>.mp3', musicVolume: 0.45}`.
 
 ## Tools
 - `node scripts/qa.mjs [Id]` — static QA (seconds): UI/captions over faces = ERROR; cut faces, overlapping heads, same framing twice, fast lines = WARN.
