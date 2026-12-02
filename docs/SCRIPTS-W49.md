@@ -28,3 +28,23 @@ only a win (87) gives Liverpool the title with the rest of the season unchanged.
 ## Engine work needed before rendering
 - New "brand" beat: rewind effect + Parallel Pitch logo sting between real outcome and alt (~1.5 s).
 - Story order: real event → real outcome (miss/slip) → brand → alt turn → alt consequence → loop line.
+
+## Henry 2009 — 3 Dec 23:00 (draft, waiting for owner approval)
+1. EVENT: "November 18th, 2009. France versus Ireland. A World Cup place at stake."
+   Stade de France, bug "FRA 0-1 IRL 103' WORLD CUP PLAY-OFF", card "PARIS · 2009".
+2. WHAT HAPPENED: "Extra time. Henry controls it... with his hand. Gallas scores. France go to the World Cup."
+3. BRAND: "Now... a Parallel Pitch."
+4. ALT: "The referee sees it. Free kick, Ireland. Penalties... Shay Given saves! Ireland go to South Africa!"
+5. LOOP: "And it all comes down to one hand:"
+Pinned: "Henry's handball is called — do Ireland go to the 2010 World Cup? YES or NO 👇"
+Facts: Keane 33' made it 1-0 Ireland (1-1 on aggregate); Henry handled before Gallas's 103' header; France won 2-1 on aggregate.
+
+## Ramos 2014 — 4 Dec 17:00 (draft, waiting for owner approval)
+1. EVENT: "May 24th, 2014. Champions League final. Real Madrid versus Atlético."
+   Estádio da Luz, bug "RMA 0-1 ATM 92' CHAMPIONS LEAGUE FINAL", card "LISBON · 2014".
+2. WHAT HAPPENED: "Ninety-three minutes. Ramos heads it in. Real win four-one. La Décima."
+3. BRAND: "Now... a Parallel Pitch."
+4. ALT: "Ramos heads it wide. Final whistle. Atlético are champions of Europe for the first time!"
+5. LOOP: "And it all comes down to one header:"
+Pinned: "Ramos misses in Lisbon — do Atlético win the Champions League? YES or NO 👇"
+Facts: Godín 36' 1-0; Ramos header 90+3' (92:48); extra time Bale, Marcelo, Ronaldo pen: 4-1. Atlético have never won the CL.
