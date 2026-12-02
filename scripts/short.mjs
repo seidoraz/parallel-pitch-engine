@@ -121,6 +121,16 @@ if (!fresh('music', musicKey) || !fs.existsSync(P('public', 'music', `${id}.mp3`
 	saveCache();
 } else log('music: cached');
 
+// 4b. fact sources: every stat row and the real event need a source (comments fact-check us)
+{
+	const spec = JSON.parse(fs.readFileSync(specFile, 'utf8'));
+	const src = spec.sources ?? {};
+	const need = [...(spec.stats ?? []).map((r) => r[0]), ...(spec.realHeadline ? ['realHeadline'] : [])];
+	const missing = need.filter((k) => !src[k]);
+	if (missing.length) log(`[WARN] facts without a source (add "sources": {"<stat label>": "url"}): ${missing.join(', ')}`);
+	else if (need.length) log(`facts: ${need.length} sourced`);
+}
+
 // 5. QA
 if (!fresh('qa', epKey)) {
 	const qa = run('node', [P('scripts', 'qa.mjs'), id], {allowFail: true});

@@ -46,3 +46,14 @@ Shorts stall at 1-2k views even with 65-80% "stayed to watch": the feed wants >9
   whips back to shot 1). Put the question in the pinned comment instead.
 - Topic types that work: "the moment that changed history" (R9 fit 1998: 2.1k in 2 h, 78% stayed) beat repeated
   transfer/stay topics (Messi stays 2021: stalled at 1.1k, 70%).
+
+## Pipeline checks and tools (Dec 2026)
+- Music loops: `scripts/music.mjs` composes 1.2 s past the end and folds it onto the start, so the restart is seamless.
+- QA warns on: SLOW_SHOT (> 3.2 s, or > 2.4 s with nothing moving), TOO_LONG (> 22 s), CTA_ENDING (last line is
+  "comment below"/"tell me"), NO_LOOP. Last line should lead into the first ("And it all comes down to one question:").
+- Facts: each spec needs `"sources": {"<stat label>": "...url", "realHeadline": "...url"}`; `npm run short` warns
+  about every stat without one. Alt-timeline numbers cite the REAL baseline they change.
+- Render on GitHub: Actions -> "Render Short" -> id + final/preview; mp4 comes back as an artifact
+  (needs `ELEVENLABS_API_KEY` secret only for new voices).
+- Results: after a Short has data, `node scripts/result.mjs <Id> --views N --stayed P --avp P --hours H --url U`
+  appends to `docs/results.csv` with its beat signature. Prefer the hooks/turns/endings of the best rows.

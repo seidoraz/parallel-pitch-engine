@@ -54,12 +54,26 @@ for (const r of raw) {
 	if (last && (last.mood === r.mood || r.end - r.start < 1.5)) last.end = r.end;
 	else sections.push({...r});
 }
-const tl = {id, total: t, seed: ep.id, sections};
+// seamless loop: compose LOOP s past the end, then fold that overhang onto the start (crossfade), so when the
+// Short restarts the music carries on instead of cutting from the outro back to the intro
+const LOOP = 1.2;
+const looped = ep.shots.length > 1 && ep.shots[ep.shots.length - 1].dur < 0.8; // has a withLoop tail
+if (looped) sections[sections.length - 1].end += LOOP;
+const tl = {id, total: looped ? t + LOOP : t, seed: ep.id, sections};
 const json = path.join(tmp, `${id}.json`);
 fs.writeFileSync(json, JSON.stringify(tl, null, 1));
 const wav = path.join(tmp, `${id}.wav`);
 console.log(execFileSync('python', [path.join(root, 'tools', 'music', 'compose.py'), json, wav], {encoding: 'utf8'}).trim());
 console.log(sections.map((s) => `${s.start.toFixed(1)}-${s.end.toFixed(1)} ${s.mood}`).join(' | '));
 const mp3 = path.join(root, 'public', 'music', `${id}.mp3`);
-execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', wav, '-af', `loudnorm=I=${lufs}:TP=-1.5:LRA=11`, '-ar', '44100', '-b:a', '192k', mp3]);
+let src = wav;
+if (looped) {
+	src = path.join(tmp, `${id}-loop.wav`);
+	const T = t.toFixed(3);
+	const E = (t + LOOP).toFixed(3);
+	const fc = `[0]atrim=start=0:end=${T},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=${LOOP}:curve=qsin[m];[1]atrim=start=${T}:end=${E},asetpts=PTS-STARTPTS,afade=t=out:st=0:d=${LOOP}:curve=qsin,apad[o];[m][o]amix=inputs=2:duration=first:normalize=0[a]`;
+	execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', wav, '-i', wav, '-filter_complex', fc, '-map', '[a]', src]);
+}
+execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', src, '-af', `loudnorm=I=${lufs}:TP=-1.5:LRA=11`, '-ar', '44100', '-b:a', '192k', mp3]);
+if (looped) console.log(`loop: last ${LOOP} s folded onto the start`);
 console.log('->', path.relative(root, mp3));
