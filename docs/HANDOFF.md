@@ -65,3 +65,11 @@ Every Short must make clear in the first 3-6 s WHAT match, WHEN, WHO played, bef
   shots and a context card on the first setup shot.
 - First voice line names the event and year ("1998 World Cup final. Ronaldo's mystery fit."); QA warns NO_CONTEXT.
 - Prefer the real-event hook (headlineReal) or a clock hook for "moment" stories; the twist comes second.
+
+## Channel signature structure (owner, 2 Dec — the old stickman Shorts worked like this; use it for every Short)
+1. EVENT: the real match, date, teams (context).
+2. WHAT HAPPENED: the real outcome.
+3. "Now... a Parallel Pitch." + channel logo sting (rewind/whoosh) — the brand moment, never skip it.
+4. ALTERNATE HISTORY: the twist and its consequences.
+5. LOOP: last line runs into the first line. No subscribe call for now.
+The story engine's beats must follow this order (real event → real outcome → logo → alt → loop).
