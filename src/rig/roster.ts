@@ -539,6 +539,18 @@ P('suarez', 'SUAREZ', {
 	beard: {style: 'stubble', color: HAIR2.dark, thick: 1, top: 16, moustache: 0.4},
 	body: {height: 1.0, build: 1.02},
 });
+P('pagliuca', 'PAGLIUCA', {
+	face: {skin: SKIN2.olive, cheekW: 1.0, jawW: 1.06, faceLen: 1.06, eyeW: 15, eyeH: 9.5, hooded: 0.5, browW: 6.5, browAngle: -3, noseLen: 37, noseW: 1.15, noseProj: 25, mouthW: 1.02},
+	hair: {color: HAIR2.dark, hairline: -70, top: 12, front: 10, sides: 8, back: 14, length: 64, texture: 'wavy', part: 0},
+	beard: {style: 'stubble', color: HAIR2.dark, thick: 0.8, top: 18, moustache: 0.3},
+	body: {height: 1.08, build: 1.06},
+});
+P('bebeto', 'BEBETO', {
+	face: {skin: SKIN2.dark, cheekW: 0.96, jawW: 0.94, faceLen: 1.02, eyeW: 15.5, eyeH: 10, browW: 5.5, noseLen: 33, noseW: 1.3, noseProj: 20, mouthW: 1.05, lipUpper: 0.6, lipLower: 0.7, smileBase: 0.2},
+	hair: {color: HAIR2.black, hairline: -74, top: 6, front: 4, sides: 2, back: 3, length: 34, texture: 'tight'},
+	beard: {style: 'none', color: HAIR2.black, thick: 0, top: 20, moustache: 0},
+	body: {height: 0.94, build: 0.9},
+});
 P('dembaba', 'DEMBA BA', {
 	face: {skin: SKIN2.dark, cheekW: 0.98, jawW: 1.02, faceLen: 1.06, eyeW: 16, eyeH: 10.5, browW: 6, noseLen: 34, noseW: 1.35, noseProj: 20, mouthW: 1.1, lipUpper: 0.7, lipLower: 0.8},
 	hair: {style: 'buzz', color: HAIR2.black, hairline: -76, top: 1, front: 1, sides: 1, back: 1, length: 34, texture: 'tight'},
@@ -591,6 +603,6 @@ export const GROUPS: Record<string, string[]> = {
 	coaches: ['ferguson', 'pep@2009', 'rijkaard', 'koeman', 'laporta', 'pellegrini', 'allardyce', 'klopp', 'solskjaer', 'wenger', 'mourinho', 'ancelotti'],
 	players: ['pedri', 'vannistelrooy', 'scholes', 'giggs', 'zidane@1998', 'robertocarlos', 'rivaldo', 'barthez', 'xavi', 'iniesta', 'kaka', 'salah', 'firmino', 'mane', 'casillas', 'sneijder', 'bruno', 'rashford', 'henry', 'bergkamp', 'lampard', 'drogba', 'terry', 'benzema', 'vinicius', 'modric', 'mbappe', 'messi'],
 	week49: ['baggio@1994', 'ramos@2014', 'cantona@1995', 'pele@1966', 'maradona@1994', 'gerrard@2014', 'beckham@1998', 'ronaldinho@2003', 'henry@2009', 'robben@2010', 'casillas@2010', 'lewandowski@2010'],
-	week49staff: ['sacchi', 'rodgers', 'capello', 'ramsey', 'hoddle', 'simeone', 'simeone@1998', 'mourinho@2014', 'ancelotti@2014', 'ferguson@1995', 'taffarel', 'romario', 'suarez', 'dembaba', 'given', 'courtois', 'eusebio'],
+	week49staff: ['sacchi', 'rodgers', 'capello', 'ramsey', 'hoddle', 'simeone', 'simeone@1998', 'mourinho@2014', 'ancelotti@2014', 'ferguson@1995', 'taffarel', 'pagliuca', 'bebeto', 'romario', 'suarez', 'dembaba', 'given', 'courtois', 'eusebio'],
 	extras: ['extra1', 'extra2', 'extra3', 'extra4', 'extra5', 'extra6', 'extra7', 'extra8', 'keeper', 'referee', 'linesman', 'journalist', 'journalist2', 'agent', 'president'],
 };

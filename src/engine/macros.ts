@@ -53,6 +53,17 @@ export const flyover = (
 	...o.patch,
 });
 
+/* Brand sting: "Now... a Parallel Pitch." Rewind into the channel logo between the real outcome and the alt story. */
+export const brandSting = (o: Base & {dur?: number; color?: string; accent?: string} = {}): Shot => ({
+	dur: o.dur ?? 1.6,
+	set: {type: 'studio', color: o.color ?? '#0b1030', rim: o.accent ?? '#2fe6d6'},
+	ui: [{type: 'title', text: 'PARALLEL', sub: 'P I T C H', t: 0.12, y: 820} as UiSpec],
+	fx: [{type: 'flash', t: 0, dur: 0.12}, {type: 'speedLines', t: 0, dur: 0.9, color: o.accent ?? '#2fe6d6'}, {type: 'impact', t: 0.12}],
+	transition: 'glitch',
+	say: o.say,
+	...o.patch,
+});
+
 /* 2. Press conference: speaker behind the table */
 export const pressConference = (o: Base & {who: string; kit?: K; expr?: ExprName; color?: string; logo?: string; hold?: ActorSpec['hold']; dur?: number}): Shot => ({
 	dur: o.dur ?? 3.4,
