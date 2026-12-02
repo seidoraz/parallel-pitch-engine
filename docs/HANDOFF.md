@@ -57,3 +57,11 @@ Shorts stall at 1-2k views even with 65-80% "stayed to watch": the feed wants >9
   (needs `ELEVENLABS_API_KEY` secret only for new voices).
 - Results: after a Short has data, `node scripts/result.mjs <Id> --views N --stayed P --avp P --hours H --url U`
   appends to `docs/results.csv` with its beat signature. Prefer the hooks/turns/endings of the best rows.
+
+## Context first (owner feedback 2 Dec: "nothing is explained, feels random")
+Every Short must make clear in the first 3-6 s WHAT match, WHEN, WHO played, before the twist.
+- Spec fields: `event` ("1998 WORLD CUP FINAL"), `teams` (["BRAZIL","FRANCE"]), `score` (codes/colours),
+  `scoreBefore`, `clock`. The engine then adds a TV score bug (teams, score, minute, competition) to match
+  shots and a context card on the first setup shot.
+- First voice line names the event and year ("1998 World Cup final. Ronaldo's mystery fit."); QA warns NO_CONTEXT.
+- Prefer the real-event hook (headlineReal) or a clock hook for "moment" stories; the twist comes second.

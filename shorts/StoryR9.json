@@ -76,13 +76,13 @@
  "celebrate": "airplane",
  "lines": {
   "hook": [
-   "What if Ronaldo never had that fit?"
+   "1998 World Cup final. Ronaldo’s mystery fit."
   ],
   "setup": [
-   "Paris, 1998. He walks out fine."
+   "What if he walks out fine against France?"
   ],
   "turn": [
-   "The Phenomenon runs...",
+   "Seventy-two minutes. R9 runs...",
    "Bang!",
    "Barthez is beaten!",
    "Brazil go wild!"
@@ -91,10 +91,10 @@
    "Zidane has no answer."
   ],
   "stats": [
-   "Six stars on the shirt."
+   "Five stars become six."
   ],
   "question": [
-   "And it all comes down to one question:"
+   "It all comes down to one night:"
   ]
  },
  "sources": {
@@ -102,5 +102,17 @@
   "Ballon d’Or": "alt timeline; real: 2 (1997, 2002) https://en.wikipedia.org/wiki/Ronaldo_(Brazilian_footballer)",
   "World Cup goals": "alt timeline; real: 15 https://en.wikipedia.org/wiki/Ronaldo_(Brazilian_footballer)",
   "realHeadline": "convulsive fit before the 1998 final, France won 3-0 https://en.wikipedia.org/wiki/1998_FIFA_World_Cup_final"
+ },
+ "event": "1998 WORLD CUP FINAL",
+ "teams": [
+  "BRAZIL",
+  "FRANCE"
+ ],
+ "scoreBefore": [
+  0,
+  0
+ ],
+ "force": {
+  "hook": "headlineReal"
  }
 }

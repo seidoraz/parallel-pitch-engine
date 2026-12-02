@@ -36,6 +36,12 @@ export type Beat = (typeof BEATS)[number];
 type Who = {who: string; kit: string; number?: number | string; name?: string};
 
 export type StorySpec = {
+	/** what and where, shown on screen and required in the opening lines: "1998 WORLD CUP FINAL" */
+	event?: string;
+	/** full team names for the context card: ["BRAZIL", "FRANCE"] (hero's side first) */
+	teams?: [string, string];
+	/** score at the moment the story turns (before the hero's goal); default 0-0 */
+	scoreBefore?: [number, number];
 	id: string;
 	title: string;
 	type: StoryType;
@@ -437,6 +443,27 @@ export const buildStory = (s: StorySpec, used?: Set<string>, earlier?: string[][
 		const built = assignLines(v.build(s, `${seed}|${b}`), s.lines?.[b]).map((sh) => ({...sh, beat: b}));
 		shots.push(...built);
 	});
+	// always-on context: TV score bug (teams, score, minute, competition) on match beats, and a context card
+	// ("1998 WORLD CUP FINAL / BRAZIL vs FRANCE · PARIS") on the first story shot, so nobody wonders what game this is
+	if (s.score) {
+		const [b0, b1] = s.scoreBefore ?? [0, 0];
+		const turnIdx = shots.map((sh, k) => (sh.beat === 'turn' ? k : -1)).filter((k) => k >= 0);
+		const lastTurn = turnIdx[turnIdx.length - 1];
+		const scored = (s.turn ?? 'goal') === 'goal' && s.heroWins !== false;
+		const bigUi = new Set(['score', 'versus', 'headline', 'splitLabel', 'stat', 'counter']);
+		shots.forEach((sh, k) => {
+			if (!['hook', 'setup', 'turn'].includes(sh.beat ?? '') || (['locker', 'press'].includes(sh.set.type) || (sh.set.type === 'studio' && !sh.arena)) || (sh.ui ?? []).some((u) => bigUi.has(u.type))) return;
+			const after = scored && k === lastTurn;
+			const min = s.clock && sh.beat === 'turn' ? `${s.clock.to}'` : undefined;
+			shots[k] = {...sh, ui: [...(sh.ui ?? []), {type: 'bug', home: s.score!.home, away: s.score!.away, hs: after ? b0 + 1 : b0, as: b1, minute: min, event: s.event, homeColor: s.score!.homeColor, awayColor: s.score!.awayColor, t: 0}]};
+		});
+	}
+	if (s.event) {
+		const k = shots.findIndex((sh) => sh.beat === 'setup');
+		const at = k >= 0 ? k : 0;
+		const names = s.teams ?? (s.score ? [s.score.home, s.score.away] : undefined);
+		shots[at] = {...shots[at], ui: [...(shots[at].ui ?? []).filter((u) => u.type !== 'lowerThird'), {type: 'lowerThird', text: s.event, sub: names ? `${names[0]} vs ${names[1]} · ${s.place}` : s.place, t: 0.1, y: 1920 * 0.17}]};
+	}
 	// episode palette on neutral sets; rooms (locker, tunnel, press) keep their own warm/cool look
 	const graded = shots.map((sh) => (sh.grade || ['locker', 'tunnel', 'press'].includes(sh.set.type) ? sh : {...sh, grade}));
 	if (graded[0]) graded[0] = {...graded[0], transition: 'cut'};

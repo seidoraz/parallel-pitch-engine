@@ -134,6 +134,18 @@ export const analyze = (ep: Episode): Issue[] => {
 	const lastLine = spoken[spoken.length - 1] ?? '';
 	if (ep.shots[0]?.beat && total > 22) report({shot: 0, level: 'warn', code: 'TOO_LONG', msg: `${total.toFixed(1)} s: aim for 15-22 s, cut lines`});
 	if (/\b(comment|subscribe|like and|let me know|tell me|below)\b/i.test(lastLine)) report({shot: ep.shots.length - (looped ? 2 : 1), level: 'warn', code: 'CTA_ENDING', msg: `last line "${lastLine}" is a call to action: end on a claim that runs into the first line (loop) and put the question in the pinned comment`});
+	// context: within the first ~6 s the viewer must hear WHEN (a year) — what match and who plays go on screen
+	{
+		let t0 = 0;
+		const early: string[] = [];
+		for (const s of ep.shots) {
+			if (t0 > 6) break;
+			if (s.say) early.push(s.say);
+			t0 += s.dur;
+		}
+		if (ep.shots[0]?.beat && !/\b(1[89]\d\d|20\d\d)\b/.test(early.join(' '))) report({shot: 1, level: 'warn', code: 'NO_CONTEXT', msg: `no year in the first 6 s of voice ("${early.join(' ')}"): say when and what match before the twist`});
+		if (ep.shots[0]?.beat && !ep.shots.some((s) => (s.ui ?? []).some((u) => u.type === 'bug' || u.type === 'lowerThird'))) report({shot: 1, level: 'warn', code: 'NO_CONTEXT', msg: 'no score bug or context card: set "event", "teams" and "score" in the spec'});
+	}
 	if (ep.shots[0]?.beat && !looped) report({shot: ep.shots.length - 1, level: 'warn', code: 'NO_LOOP', msg: 'no loop tail (withLoop): the Short ends instead of restarting seamlessly'});
 	return issues;
 };

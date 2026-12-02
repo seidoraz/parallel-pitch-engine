@@ -8,7 +8,9 @@ export type UiSpec =
 	| {type: 'stat'; title?: string; rows: [string, string | number][]; t?: number; dur?: number; y?: number; accent?: string}
 	| {type: 'score'; home: string; away: string; hs: number; as: number; minute?: string; t?: number; dur?: number; homeColor?: string; awayColor?: string}
 	| {type: 'headline'; text: string; kicker?: string; t?: number; dur?: number}
-	| {type: 'lowerThird'; text: string; sub?: string; t?: number; dur?: number; color?: string}
+	| {type: 'lowerThird'; text: string; sub?: string; t?: number; dur?: number; color?: string; y?: number}
+	/** TV score bug, top-left: who plays, the score, the minute and the competition (always-on context) */
+	| {type: 'bug'; home: string; away: string; hs: number; as: number; minute?: string; event?: string; t?: number; dur?: number; homeColor?: string; awayColor?: string}
 	| {type: 'counter'; from?: number; to: number; label: string; t?: number; dur?: number; prefix?: string; suffix?: string; y?: number}
 	| {type: 'versus'; left: string; right: string; t?: number; dur?: number; leftColor?: string; rightColor?: string}
 	/** TV replay bug: blinking REPLAY badge + frame corners */
@@ -107,6 +109,46 @@ export const Overlay: React.FC<P & {u: UiSpec}> = ({W, H, t, shotDur, u}) => {
 				</g>
 			);
 		}
+		case 'bug': {
+			const x = W * 0.045;
+			const y = H * 0.045;
+			const h = 64;
+			const cw = 128;
+			const hc = u.homeColor ?? '#c60b1e';
+			const ac = u.awayColor ?? '#ffffff';
+			const mw = u.minute ? 96 : 0;
+			const w = cw * 2 + 110 + mw;
+			return (
+				<g opacity={vis * 0.96} transform={`translate(${x},${y}) scale(1.3)`}>
+					{u.event && (
+						<g>
+							<rect x={0} y={h - 4} width={w} height={44} rx={8} fill="#0e1224" opacity={0.85} />
+							<text x={14} y={h + 30} {...txt(28, '#ffd23f', 'none', 0)}>
+								{u.event}
+							</text>
+						</g>
+					)}
+					<rect x={0} y={0} width={w} height={h} rx={10} fill="#0e1224" stroke={STYLE.outline} strokeWidth={4} />
+					<rect x={0} y={0} width={12} height={h} fill={hc} />
+					<text x={18 + cw / 2} y={h * 0.72} textAnchor="middle" {...txt(38, '#fff', 'none', 0)}>
+						{u.home}
+					</text>
+					<rect x={cw + 12} y={8} width={98} height={h - 16} rx={8} fill="#fff" />
+					<text x={cw + 61} y={h * 0.72} textAnchor="middle" {...txt(38, '#0e1224', 'none', 0)}>
+						{u.hs}-{u.as}
+					</text>
+					<text x={cw + 110 + cw / 2} y={h * 0.72} textAnchor="middle" {...txt(38, '#fff', 'none', 0)}>
+						{u.away}
+					</text>
+					<rect x={cw * 2 + 110 - 12} y={0} width={12} height={h} fill={ac} />
+					{u.minute && (
+						<text x={cw * 2 + 110 + mw / 2} y={h * 0.72} textAnchor="middle" {...txt(36, '#ffd23f', 'none', 0)}>
+							{u.minute}
+						</text>
+					)}
+				</g>
+			);
+		}
 		case 'score': {
 			const y = H * 0.07;
 			const w = W * 0.84;
@@ -164,7 +206,7 @@ export const Overlay: React.FC<P & {u: UiSpec}> = ({W, H, t, shotDur, u}) => {
 		case 'lowerThird': {
 			const k = ease('out', L.i);
 			const c = u.color ?? STYLE.accent;
-			const y = H * 0.6;
+			const y = u.y ?? H * 0.6;
 			return (
 				<g opacity={vis} transform={`translate(${-W * (1 - k)},${y})`}>
 					<rect x={0} y={0} width={W * 0.72} height={96 * s} fill={c} stroke={STYLE.outline} strokeWidth={6} />
