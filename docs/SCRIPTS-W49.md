@@ -48,3 +48,18 @@ Facts: Keane 33' made it 1-0 Ireland (1-1 on aggregate); Henry handled before Ga
 5. LOOP: "And it all comes down to one header:"
 Pinned: "Ramos misses in Lisbon — do Atlético win the Champions League? YES or NO 👇"
 Facts: Godín 36' 1-0; Ramos header 90+3' (92:48); extra time Bale, Marcelo, Ronaldo pen: 4-1. Atlético have never won the CL.
+
+## Robben 2010 — 6 Dec 17:00
+"July 11th, 2010. World Cup final. Netherlands versus Spain." / "Robben is through, one on one..." / "Casillas saves it with his foot." / "Iniesta wins it for Spain." / brand / "Robben slots it..." / "...past Casillas!" / "The Dutch finally win the World Cup!" / loop "And it all comes down to one toe:"
+Pinned: "Robben beats Casillas — do the Dutch finally win the World Cup? YES or NO 👇"
+Facts: 62' Robben one-on-one saved by Casillas's foot; Iniesta 116', Spain 1-0 aet. Netherlands have never won a World Cup.
+
+## Beckham 1998 — 7 Dec 17:00
+"June 30th, 1998. England versus Argentina. Two-two." / "Simeone fouls Beckham. Beckham flicks a kick..." / "Red card!" / "England go out on penalties." / brand / "Beckham keeps his cool." / "Eighty-ninth minute. Free kick..." / "Top corner!" / "England are through!" / loop "And it all comes down to one flick:"
+Pinned: "Beckham keeps his cool in '98 — do England beat Argentina? YES or NO 👇"
+Facts: round of 16, Saint-Étienne; red card 47'; 2-2 after extra time, Argentina won 4-3 on penalties.
+
+## Pelé 1966 — 8 Dec 17:00
+"July 19th, 1966. World Cup. Brazil versus Portugal." / "Morais hacks Pelé down... twice." / "No red card. Pelé limps on." / "Brazil crash out." / brand / "The referee sends Morais off." / "Pelé stays fit..." / "...and scores!" / "Brazil win three World Cups in a row!" / loop "And it all comes down to one tackle:"
+Pinned: "Pelé protected in '66 — do Brazil win three World Cups in a row? YES or NO 👇"
+Facts: Goodison Park; Portugal won 3-1, Brazil out in the group; Brazil had won 1958 and 1962.

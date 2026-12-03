@@ -28,3 +28,14 @@ Each topic needs new cast members (players, coaches, kits, era looks). Build cas
 
 ## Already on the channel (last 30 days, views)
 Messi to Real Madrid 29k; Messi wins 2026 WC 24k; Pelé in Europe 21k; Messi loses to Cape Verde 18k; Pelé today 13k; Hand of God disallowed 11k; Kahn 2002 9.8k; Zidane/Materazzi 8.6k; Egypt goal vs Argentina 7k; Barça win CL in Madrid 7k; Ronaldo signs for Barcelona 6.6k; Messi/Ronaldo World Cup ender 6k; Neymar never left Barça 5.9k; Maradona with Messi 5.3k; Ronaldo PSG 4.9k; Ronaldo wins WC 4.9k; Ronaldo never quit Portugal 3.8k; Messi never left Barcelona 3.4k; Kolo Muani 3.3k; Haaland vs England 3.1k; Neymar 7-1 3.1k; Ronaldo never left Real 2.9k; Ronaldo to Man City 2.2k; Gabriel penalty 2k; Messi never came back 1.8k; Ronaldo never left United 1.4k; Messi to Man City 1.3k; Dibu 1.2k; Ronaldo to Arsenal 1.1k; Mbappé to Real (new). Also uploaded 1 Dec: Messi stays 2021, R9 fit 1998.
+
+## Update 3 Dec: one Short a day at 17:00 Istanbul (owner is busy with other projects; no long videos)
+| Date | Short | File |
+|---|---|---|
+| 3 Dec | Gerrard 2014 (uploaded) | Gerrard2014 |
+| 4 Dec | Henry 2009 | Henry2009 |
+| 5 Dec | Ramos 2014 | Ramos2014 |
+| 6 Dec | Robben 2010 | Robben2010 |
+| 7 Dec | Beckham 1998 | Beckham1998 |
+| 8 Dec | Pelé 1966 | Pele1966 |
+Lines are in src/episodes/vo/<Id>.json; shots in src/episodes/sig-week49.ts (signature() factory).
