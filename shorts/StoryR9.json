@@ -1,0 +1,118 @@
+{
+ "id": "StoryR9",
+ "week": "demo",
+ "date": "2026-11-28 17:00",
+ "title": "What if Ronaldo was fit for the '98 final?",
+ "type": "moment",
+ "hero": {
+  "who": "r9",
+  "kit": "brazil1998",
+  "number": 9,
+  "name": "R9"
+ },
+ "rival": {
+  "who": "zidane@1998",
+  "kit": "france1998",
+  "number": 10,
+  "name": "ZIDANE"
+ },
+ "keeper": {
+  "who": "barthez",
+  "kit": "gkGreen"
+ },
+ "mates": [
+  {
+   "who": "rivaldo",
+   "kit": "brazil1998",
+   "number": 10
+  },
+  {
+   "who": "robertocarlos",
+   "kit": "brazil1998",
+   "number": 6
+  }
+ ],
+ "oppKit": "france1998",
+ "stadium": "stadedefrance",
+ "time": "night",
+ "crowdColors": [
+  "#ffde00",
+  "#1a9b4b",
+  "#1f3a8a",
+  "#ffffff"
+ ],
+ "year": "1998",
+ "place": "PARIS",
+ "realHeadline": "RONALDO'S MYSTERY FIT",
+ "altHeadline": "R9 DESTROYS FRANCE",
+ "paper": "JULY 13, 1998",
+ "clock": {
+  "from": 71,
+  "to": 72,
+  "label": "BRA 0-0 FRA"
+ },
+ "score": {
+  "home": "BRA",
+  "away": "FRA",
+  "hs": 2,
+  "as": 1,
+  "homeColor": "#1a9b4b",
+  "awayColor": "#1f3a8a"
+ },
+ "stats": [
+  [
+   "Brazil World Cups",
+   6
+  ],
+  [
+   "Ballon d’Or",
+   3
+  ],
+  [
+   "World Cup goals",
+   19
+  ]
+ ],
+ "celebrate": "airplane",
+ "lines": {
+  "hook": [
+   "1998 World Cup final. Ronaldo’s mystery fit."
+  ],
+  "setup": [
+   "What if he walks out fine against France?"
+  ],
+  "turn": [
+   "Seventy-two minutes. R9 runs...",
+   "Bang!",
+   "Barthez is beaten!",
+   "Brazil go wild!"
+  ],
+  "consequence": [
+   "Zidane has no answer."
+  ],
+  "stats": [
+   "Five stars become six."
+  ],
+  "question": [
+   "It all comes down to one night:"
+  ]
+ },
+ "sources": {
+  "Brazil World Cups": "alt timeline; real: 5 (1958, 1962, 1970, 1994, 2002) https://en.wikipedia.org/wiki/Brazil_national_football_team",
+  "Ballon d’Or": "alt timeline; real: 2 (1997, 2002) https://en.wikipedia.org/wiki/Ronaldo_(Brazilian_footballer)",
+  "World Cup goals": "alt timeline; real: 15 https://en.wikipedia.org/wiki/Ronaldo_(Brazilian_footballer)",
+  "realHeadline": "convulsive fit before the 1998 final, France won 3-0 https://en.wikipedia.org/wiki/1998_FIFA_World_Cup_final"
+ },
+ "event": "1998 WORLD CUP FINAL",
+ "teams": [
+  "BRAZIL",
+  "FRANCE"
+ ],
+ "scoreBefore": [
+  0,
+  0
+ ],
+ "force": {
+  "hook": "headlineReal"
+ }
+}

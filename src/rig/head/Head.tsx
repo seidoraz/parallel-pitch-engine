@@ -1,6 +1,6 @@
 import React from 'react';
 import {smooth, type P} from '../geom';
-import {Ink, darken, lightDir2, shadowTone, useUid} from '../ink';
+import {Ink, darken, lighten, lightDir2, shadowTone, tint, useUid} from '../ink';
 import type {Character, Expr, HeadPose, Light} from '../types';
 import {Brow, Ear, Eye, Mouth, Nose, SurfLine, faceLines} from './Face';
 import {HeadProj, refineSections, silhouette, skullBands, skullSections} from './geo';
@@ -35,7 +35,9 @@ export const Head: React.FC<HeadProps> = ({ch: ch0, pose, e, look, talk, blink, 
 	const sd = [-ld0(light)[0], -ld0(light)[1]];
 	const ld = lightDir2(light);
 	const skin = f.skin;
-	const shadowC = shadowTone(skin, light.shadow, 0.42);
+	// skin shadows stay warm (blood under the skin); the scene's cool shadow colour only tints them,
+	// otherwise faces turn grey in night/dark scenes
+	const shadowC = shadowTone(skin, tint('#8a3a26', light.shadow, 0.3), 0.4);
 	const hairG = hairGeometry(proj, S, ch.hair);
 	const beardG = beardGeometry(proj, S, ch.beard, f);
 	const browC = ch.hair.style === 'bald' && ch.beard.style !== 'none' ? darken(ch.beard.color, 0.15) : darken(ch.hair.color, 0.25);
@@ -56,8 +58,19 @@ export const Head: React.FC<HeadProps> = ({ch: ch0, pose, e, look, talk, blink, 
 					<path d={skullD} fill="#000" transform={`translate(${ld[0] * 3},${ld[1] * 3})`} />
 				</mask>
 				<radialGradient id={`so${uid}`}>
-					<stop offset="0" stopColor={shadowTone(skin, light.shadow, 0.8)} stopOpacity="0.45" />
-					<stop offset="1" stopColor={shadowTone(skin, light.shadow, 0.8)} stopOpacity="0" />
+					{/* warm, skin-based socket shading (scene shadow colour made pale faces look bruised) */}
+					<stop offset="0" stopColor={tint(skin, '#6b3324', 0.5)} stopOpacity="0.28" />
+					<stop offset="1" stopColor={tint(skin, '#6b3324', 0.5)} stopOpacity="0" />
+				</radialGradient>
+				{/* soft key-light falloff across the skull (gradient skin instead of a flat fill) */}
+				<radialGradient id={`kl${uid}`} gradientUnits="userSpaceOnUse" cx={ld[0] * 70} cy={-40 + ld[1] * 40} r={190}>
+					<stop offset="0" stopColor={lighten(skin, 0.35)} stopOpacity="0.38" />
+					<stop offset="0.55" stopColor={lighten(skin, 0.2)} stopOpacity="0.08" />
+					<stop offset="1" stopColor={shadowTone(skin, '#7a2e1e', 0.5)} stopOpacity="0.22" />
+				</radialGradient>
+				<radialGradient id={`hi${uid}`}>
+					<stop offset="0" stopColor="#fff4e6" stopOpacity="0.42" />
+					<stop offset="1" stopColor="#fff4e6" stopOpacity="0" />
 				</radialGradient>
 				<radialGradient id={`bl${uid}`}>
 					<stop offset="0" stopColor="#ff5a5a" stopOpacity="0.55" />
@@ -73,6 +86,24 @@ export const Head: React.FC<HeadProps> = ({ch: ch0, pose, e, look, talk, blink, 
 			<path d={skullD} fill="none" stroke="#1a110e" strokeWidth={11.5} strokeLinejoin="round" transform={`translate(${sd[0] * 1.4},${sd[1] * 1.4})`} />
 			<path d={skullD} fill={skin} stroke={skin} strokeWidth={0.8} />
 			<g clipPath={`url(#sk${uid})`}>
+				<rect x={-400} y={-400} width={800} height={800} fill={`url(#kl${uid})`} />
+				{/* forehead + cheekbone highlights on the lit side */}
+				{(() => {
+					const fh = proj.decal(ld[0] * 0.25, f.eyeY - 52, 1);
+					return fh.face > 0.2 ? (
+						<g transform={fh.m}>
+							<ellipse rx={34} ry={16} fill={`url(#hi${uid})`} />
+						</g>
+					) : null;
+				})()}
+				{([-1, 1] as const).map((s) => {
+					const d = proj.decal(s * 0.75, f.eyeY + 18, 1);
+					return d.face > 0.25 && s * ld[0] > 0 ? (
+						<g key={`cb${s}`} transform={d.m}>
+							<ellipse rx={18} ry={9} fill={`url(#hi${uid})`} opacity={0.8} />
+						</g>
+					) : null;
+				})}
 				{/* eye sockets & form shadows */}
 				{([-1, 1] as const).map((s) => {
 					const d = eyeDec(s);
@@ -92,7 +123,7 @@ export const Head: React.FC<HeadProps> = ({ch: ch0, pose, e, look, talk, blink, 
 					const d = proj.decal(s * 0.6, f.eyeY + 28, 1);
 					return d.face > 0 ? (
 						<g key={s} transform={d.m}>
-							<ellipse rx={22} ry={13} fill={`url(#bl${uid})`} opacity={0.07 + (f.flush ?? 0) * 0.7 + e.blush * 0.85} />
+							<ellipse rx={26} ry={15} fill={`url(#bl${uid})`} opacity={0.045 + (f.flush ?? 0) * 0.6 + e.blush * 0.85} />
 						</g>
 					) : null;
 				})}
@@ -149,6 +180,24 @@ export const Head: React.FC<HeadProps> = ({ch: ch0, pose, e, look, talk, blink, 
 			<Nose proj={proj} S={S} f={f} light={light} yaw={pose.yaw} />
 			<Mouth proj={proj} f={f} e={e} talk={talk} light={light} />
 			<Moustache proj={proj} f={f} b={ch.beard} light={light} />
+			{/* profile with a full beard: the mouth decal is edge-on there, so cut a lip notch into the beard silhouette */}
+			{ch.beard.style !== 'none' && ch.beard.style !== 'stubble' && Math.abs(proj.facing(0, f.mouthY)) < 0.45 && (() => {
+				const p0 = proj.at(0, f.mouthY + 2, 3);
+				const inn = proj.at(0, f.mouthY + 2, -30);
+				const v: P = [inn[0] - p0[0], inn[1] - p0[1]];
+				const L = Math.hypot(v[0], v[1]) || 1;
+				const u: P = [v[0] / L, v[1] / L];
+				const n: P = [-u[1], u[0]];
+				const at = (a: number, b: number): P => [p0[0] + u[0] * a + n[0] * b, p0[1] + u[1] * a + n[1] * b];
+				const lip = tint(shadowTone(skin, '#8a3a26', 0.35), '#b8564a', 0.4);
+				const lipPts = [at(-1, -9), at(9, -8), at(13, 0), at(9, 8), at(-1, 9), at(2, 0)];
+				return (
+					<g>
+						<path d={smooth(lipPts, true, 0.4)} fill={lip} />
+						<Ink pts={[at(1, 0), at(15, 0.5)]} o={{w: 3, taper: 0.7}} />
+					</g>
+				);
+			})()}
 
 			<HairFront g={hairG} h={ch.hair} f={f} proj={proj} S={S} light={light} frame={frame} skullD={skullD} />
 			{ch.acc?.cap && <Cap proj={proj} S={S} h={ch.hair} cap={ch.acc.cap} light={light} />}

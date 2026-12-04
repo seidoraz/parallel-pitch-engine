@@ -2,7 +2,7 @@ import React from 'react';
 import {random} from 'remotion';
 import type {Kit} from '../../engine/character/types';
 import {lerp2, mv, smooth, sub2, v3add, v3lerp, type M3, type P, type V3} from '../geom';
-import {INK, Ink, darken, lighten, lightDir2, shadowTone, useUid} from '../ink';
+import {INK, Ink, darken, lighten, lightDir2, shadowTone, tint, useUid} from '../ink';
 import {Head} from '../head/Head';
 import {hull} from '../head/geo';
 import type {Character, Expr, Light} from '../types';
@@ -301,14 +301,27 @@ export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, 
 	for (const s of [-1, 1]) {
 		if (torso.facing(s * 0.6, 0.3) > 0.2)
 			folds.push([P2(torso.pt(s * 0.75, 0.42, 1)), P2(torso.pt(s * 0.55, 0.3, 1)), P2(torso.pt(s * 0.62, 0.2, 1))]);
+		// armpit pull toward the chest and a tuck fold above the waistband
+		if (torso.facing(s * 0.8, 0.75) > 0.2) folds.push([P2(torso.pt(s * 0.98, 0.84, 1)), P2(torso.pt(s * 0.78, 0.74, 1)), P2(torso.pt(s * 0.6, 0.7, 1))]);
+		if (torso.facing(s * 0.3, 0.1) > 0.2) folds.push([P2(torso.pt(s * 0.18, 0.12, 1)), P2(torso.pt(s * 0.32, 0.07, 1)), P2(torso.pt(s * 0.46, 0.1, 1))]);
 	}
+	// shoulder light edge (top of the torso on the lit side)
+	const ldT = lightDir2(light);
+	const shoulderEdge: P[] = [];
+	for (let k = 0; k <= 8; k++) {
+		const th = Math.sign(ldT[0] || 1) * (0.25 + k * 0.09);
+		if (torso.facing(th, 0.93) > 0.1) shoulderEdge.push(P2(torso.pt(th, 0.93, 1)));
+	}
+	const fabricId = `fab${kit.shirt.replace('#', '')}`;
 	const numDec = torso.decal(0.36, 0.76);
 	const crestDec = torso.decal(-0.36, 0.78);
 	const backDec = torso.decal(Math.PI, 0.6);
 	const collarPts: P[] = [];
 	for (let k = -10; k <= 10; k++) {
 		const th = (k / 10) * 0.85;
-		if (torso.facing(th, 0.99) > 0.05) collarPts.push(P2(torso.pt(th, 0.995, 1)));
+		// crew neck dips at the front instead of running along the flat top ring of the torso
+		const hy = 0.995 - 0.05 * Math.pow(Math.cos(th * 1.8), 2);
+		if (torso.facing(th, hy) > 0.05) collarPts.push(P2(torso.pt(th, hy, 1)));
 	}
 	parts.push({
 		key: 'torso',
@@ -317,6 +330,20 @@ export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, 
 			<g>
 				<UnionCel ds={bands} color={kit.shirt} light={light}>
 					{pattern}
+					{/* fabric: fine rib weave + soft volume gradient (chest lit, waist darker) */}
+					<defs>
+						<pattern id={fabricId} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+							<rect width="6" height="2.2" fill={darken(kit.shirt, 0.5)} />
+						</pattern>
+						<linearGradient id={`${fabricId}v`} x1="0" x2="0" y1="0" y2="1">
+							<stop offset="0" stopColor="#ffffff" stopOpacity="0.12" />
+							<stop offset="0.5" stopColor="#ffffff" stopOpacity="0" />
+							<stop offset="1" stopColor="#000000" stopOpacity="0.14" />
+						</linearGradient>
+					</defs>
+					<path d={bands.join('')} fill={`url(#${fabricId})`} opacity={0.07} />
+					<path d={bands.join('')} fill={`url(#${fabricId}v)`} />
+					{shoulderEdge.length > 2 && <Ink pts={shoulderEdge} o={{w: 5, taper: 0.9}} color={lighten(kit.shirt, 0.55)} alpha={0.45} />}
 					{folds.map((f, i) => (
 						<Ink key={i} pts={f} o={{w: 2.6, taper: 0.9}} alpha={0.4} />
 					))}
@@ -359,10 +386,11 @@ export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, 
 	})();
 	parts.push({
 		key: 'neck',
-		z: torsoZ + 0.2,
+		// behind the shirt: the collar/torso top covers the neck base, so the neck goes INTO the shirt instead of sitting on top of it
+		z: torsoZ - 0.05,
 		el: (
 			<UnionCel ds={[neckD]} color={skin} light={light} w={10}>
-				<path d={neckD} fill={shadowTone(skin, light.shadow, 0.7)} opacity={0.55} transform={`translate(0,${-d.neck * 0.55})`} />
+				<path d={neckD} fill={shadowTone(skin, tint('#8a3a26', light.shadow, 0.3), 0.7)} opacity={0.55} transform={`translate(0,${-d.neck * 0.55})`} />
 			</UnionCel>
 		),
 	});

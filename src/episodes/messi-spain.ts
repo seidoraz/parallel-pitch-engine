@@ -64,13 +64,13 @@ export const messiSpain: Episode = {
 			transition: 'flash',
 			set: {type: 'locker', color: '#7a0d1a', shirt: '#c60b1e', shirt2: '#ffc400'},
 			actors: [
-				{who: 'xavi', kit: 'spain', number: 8, x: 250, tag: true, turn: 0.35, acts: [{t: 0, pose: 'hips', expr: 'happy', look: [0.8, 0]}, {t: 1.8, pose: 'armsOut', expr: 'joy'}]},
+				{who: 'xavi', kit: 'spain', number: 8, x: 215, tag: true, turn: 0.35, acts: [{t: 0, pose: 'hips', expr: 'happy', look: [0.8, 0]}, {t: 1.8, pose: 'armsOut', expr: 'joy'}]},
 				{who: 'messi', kit: 'spain', number: 10, x: 540, y: 1700, tag: true, acts: [{t: 0, pose: 'wave', expr: 'joy'}, {t: 1.8, pose: 'armsUp', expr: 'laugh'}]},
-				{who: 'iniesta', kit: 'spain', number: 6, x: 830, tag: true, turn: -0.35, acts: [{t: 0, pose: 'crossed', expr: 'smug', look: [-0.8, 0]}, {t: 1.8, pose: 'fistPump', expr: 'joy'}]},
+				{who: 'iniesta', kit: 'spain', number: 6, x: 865, tag: true, turn: -0.35, acts: [{t: 0, pose: 'crossed', expr: 'smug', look: [-0.8, 0]}, {t: 1.8, pose: 'fistPump', expr: 'joy'}]},
 			],
 			camera: [
-				{t: 0, x: 540, y: 1150, zoom: 1.15},
-				{t: 3.4, x: 540, y: 1180, zoom: 1.0},
+				{t: 0, x: 540, y: 1150, zoom: 1.05},
+				{t: 3.4, x: 540, y: 1180, zoom: 0.95},
 			],
 			say: 'Xavi. Iniesta. And now Messi.',
 		},
@@ -80,9 +80,9 @@ export const messiSpain: Episode = {
 			transition: 'cut',
 			set: {type: 'stadium', time: 'night', crowd: SPAIN_CROWD, hype: 0.8},
 			actors: [
-				{who: 'xavi', kit: 'spain', number: 8, x: 260, y: 1600, scale: 1.2, acts: [{t: 0, pose: 'run', expr: 'focused'}], moves: [{t: 2.6, x: 520, ease: 'linear'}]},
+				{who: 'xavi', kit: 'spain', number: 8, x: 380, y: 1590, scale: 1.2, acts: [{t: 0, pose: 'run', expr: 'focused'}], moves: [{t: 2.6, x: 640, ease: 'linear'}]},
 				{who: 'messi', kit: 'spain', number: 10, x: 540, y: 1720, scale: 1.4, acts: [{t: 0, pose: 'run', expr: 'determined'}], moves: [{t: 2.6, x: 820, ease: 'linear'}]},
-				{who: 'iniesta', kit: 'spain', number: 6, x: 60, y: 1660, scale: 1.3, acts: [{t: 0, pose: 'run', expr: 'focused'}], moves: [{t: 2.6, x: 330, ease: 'linear'}]},
+				{who: 'iniesta', kit: 'spain', number: 6, x: 200, y: 1700, scale: 1.3, acts: [{t: 0, pose: 'run', expr: 'focused'}], moves: [{t: 2.6, x: 470, ease: 'linear'}]},
 			],
 			props: [
 				{type: 'ball', path: [{t: 0, x: 300, y: 1560}, {t: 0.8, x: 640, y: 1440, ease: 'out'}, {t: 1.4, x: 420, y: 1500}, {t: 2.6, x: 900, y: 1680, ease: 'linear'}]},

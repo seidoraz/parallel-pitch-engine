@@ -157,10 +157,10 @@ export const Nose: React.FC<{proj: HeadProj; S: Section[]; f: FaceDNA; light: Li
 			</defs>
 			{/* cast shadow under the nose */}
 			<g transform={proj.decal(0, tipY + 11, 2).m}>
-				<ellipse cx={-ld[0] * 6} cy={0} rx={13 * nw} ry={4.5} fill={shadowTone(skin, light.shadow, 0.6)} opacity={0.55} />
+				<ellipse cx={-ld[0] * 6} cy={0} rx={13 * nw} ry={4.5} fill={shadowTone(skin, tint('#8a3a26', light.shadow, 0.3), 0.6)} opacity={0.55} />
 			</g>
 			<path d={d} fill={skin} />
-			<path d={d} fill={shadowTone(skin, light.shadow, 0.42)} mask={`url(#n${uid})`} opacity={0.9} />
+			<path d={d} fill={shadowTone(skin, tint('#8a3a26', light.shadow, 0.3), 0.42)} mask={`url(#n${uid})`} opacity={0.9} />
 			<ellipse cx={T[0] + ld[0] * 3} cy={T[1] - 3 + ld[1] * 2} rx={3.4} ry={2.4} fill="#fff" opacity={0.35} />
 			{([-1, 1] as const).map((s) =>
 				wingVis(s) ? (
@@ -196,7 +196,7 @@ export const Mouth: React.FC<{proj: HeadProj; f: FaceDNA; e: Expr; talk: number;
 	const sneerR = e.sneer * (a >= 0 ? 1 : 0.4);
 	const U: P[] = [Lc, [-W * 0.5, up - sneerL * 4], [0, up - 1], [W * 0.5, up - sneerR * 4], Rc];
 	const skin = f.skin;
-	const lipC = tint(shadowTone(skin, light.shadow, 0.35), '#b8564a', 0.35);
+	const lipC = tint(shadowTone(skin, tint('#8a3a26', light.shadow, 0.3), 0.35), '#b8564a', 0.35);
 	if (o < 0.06) {
 		const lowY = 8 + f.lipLower * 5 - c * 1.5;
 		return (
@@ -276,7 +276,7 @@ export const Ear: React.FC<{proj: HeadProj; s: -1 | 1; f: FaceDNA; light: Light;
 	return (
 		<g transform={`translate(${pos[0] + side * push},${pos[1]})`}>
 			<path d={smooth(outline, true)} fill={skin} />
-			<path d={smooth(outline, true)} fill={shadowTone(skin, light.shadow, 0.45)} opacity={0.35} />
+			<path d={smooth(outline, true)} fill={shadowTone(skin, tint('#8a3a26', light.shadow, 0.3), 0.45)} opacity={0.35} />
 			<Ink pts={innerC} o={{w: 2.4, taper: 0.8}} color={darken(skin, 0.45)} />
 			<Ink pts={outline} o={{closed: true, w: 4.5}} light={light} />
 		</g>

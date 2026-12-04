@@ -18,6 +18,26 @@ export const myEpisode: Episode = {
 ```
 Register it in `src/episodes/index.ts`.
 
+## Story engine (`src/engine/story.ts`) — default way to build a Short
+
+A Short = a `StorySpec` (type `moment | transfer | legend`, hero, rival, coach, mates, keeper, kits, stadium,
+time, year, place, `realHeadline`, `altHeadline`, `clock`, `score`, `stats`, `lines`). The engine tells it in
+six beats `hook → setup → turn → consequence → stats → question`; each beat has 4–6 variants in `VARIANTS`
+and the seed picks one. Rules: no shot kind (3D fly, split, headline, crowd, clock, versus) twice in a Short,
+neighbouring Shorts never open the same way, and `buildWeek(specs)` throws if two Shorts share a beat sequence.
+Each Short of a week gets its own palette (grade + caption accent); rooms (locker, tunnel, press) keep their own look.
+
+Turning point (`turn`): `goal` (default) · `miss` (shot flashes wide) · `save` (keeper saves) · `ref` (referee
+whistles; `call: {card: 'yellow'|'red', point: 'spot'|'away', reaction}`) · `verdict` (newspaper / press announces
+the decision; needs `altHeadline` or `coach`). `heroWins: false` = in the new timeline the hero loses: the
+consequence shows the rival with the trophy / the hero slumped instead of the hero celebrating.
+Examples per turn kind: `docs/examples/turns/*.json` (copy into `shorts/` to build).
+
+1. Write the spec without `lines`, run `buildWeek`, print `planText(spec, ep.beats)` to see what each shot shows.
+2. Write `lines` per beat in shot order (the `turn` goal variants have 4 shots, `signing` has 2).
+   Words must match the picture; pin a variant with `force: {turn: 'goalReplay'}` if needed.
+Example: `shorts/*.json` (run `npm run short -- <Id>`).
+
 ## Scene macros (`src/engine/macros.ts`) — use these first
 
 Every macro takes `say` (caption line) and `patch` (override any field of its main shot).
@@ -34,8 +54,15 @@ Every macro takes `say` (caption line) and `patch` (override any field of its ma
 | `question({who, kit, number})` | 1 | CTA: points at the viewer, shrugs, fade out |
 | `tactics({stadium, home:{kit, formation}, away:{kit, formation}, players:[{who,kit,number,path}], ball})` | 1 | top-down tactics board: full 11 v 11 kit tokens (formations `433 442 4231 352`), named movers take a formation slot |
 | `versus({left:{who,kit,number}, right:{…}, leftName, rightName, color})` | 1 | face-off two-shot with VS card |
+| `headlineInsert({text, kicker, who, kit, expr, pose})` | 1 | newspaper slammed in, subject reacting below |
+| `clockShot({who, kit, from, to, label})` | 1 | match clock ticking (89 → 93) over a tense close-up |
+| `crowdCutaway({colors, mood: 'joy'|'despair'})` | 1 | supporters in club colours celebrating / in despair |
+| `replay(shot, {speed, label})` | 1 | TV replay of any shot: slower, desaturated, REPLAY badge |
+| `refereeCall({who, kit, card, point, reaction})` | 2 | referee whistles with a card / pointing, then the player's reaction |
+| `splitScreen({a, b, labels, colors, dir: 'v'|'h'})` + `portrait({who, kit, pose, expr, set})` | 1 | two takes side by side (`v`) or stacked (`h`) with a slanted divider |
 
 `celebrate`: `kneeSlide airplane shush pointSky badgeKiss armsUp jump celebrate`.
+`goalSequence` extras: `finish: 'shoot'|'header'|'volley'`, `mirror` (keeper dives the other way), `beaten: 'front'|'net'|'chip'|'post'|'saved'|'wide'` (how the keeper is beaten; `'arena'` = experimental 3D, not auto-picked). The story engine seeds all three; `GoalReel` shows them.
 `kit: 'auto'` (or omitted for press/witness) = the character's own outfit (coaches: coat/suit/jacket).
 
 ## Shot (hand-written)
@@ -119,10 +146,11 @@ Keys: `name` = current look, `name@YEAR` = era look (falls back to `name` if the
 - **Main / eras**: `messi messi@2009 messi@2021 messi@2022 ronaldo ronaldo@2003 ronaldo@2009 ronaldinho r9 lewandowski lewandowski@2010 mbappe mbappe@2017 mbappe@2022 robben haaland haaland@2020 haaland@2022 ibra ibra@2000 gerrard kolomuani emimartinez beckham beckham@2003 neymar yamal maradona zidane zidane@1998 benzema benzema@2022 modric modric@2022`
 - **Coaches / execs** (own outfits via `kit: 'auto'`): `ferguson ferguson@2003 pep pep@2009 rijkaard koeman laporta pellegrini allardyce klopp solskjaer wenger mourinho mourinho@2005 ancelotti`
 - **Players**: `pedri vannistelrooy scholes giggs robertocarlos rivaldo barthez xavi xavi@2009 iniesta iniesta@2009 iniesta@2010 kaka salah salah@2017 firmino mane casillas sneijder bruno rashford henry henry@2000 bergkamp lampard drogba terry vinicius vinicius@2022`
+- **Week 2–7 Dec** (group `week49`, `week49staff`): `baggio baggio@1994 ramos ramos@2014 cantona cantona@1995 pele pele@1966 maradona@1994 gerrard@2014 beckham@1998 ronaldinho@2003 henry@2009 robben@2010 casillas@2010` · coaches `sacchi rodgers capello ramsey hoddle simeone simeone@1998 mourinho@2014 ancelotti@2014 ferguson@1995` · players `taffarel romario suarez dembaba given courtois eusebio`
 - **Generic**: `extra1…extra8 keeper referee linesman journalist journalist2 agent president`
 
 Model sheets: `npx remotion still src/index.ts ModelSheet out/s.png --props='{"yaw":22,"expr":"happy","names":true,"group":"coaches"}'`
-(groups: `main coaches players extras`, or `"keys":[...]`; use `"yaw":75` for profile).
+(groups: `main coaches players extras week49 week49staff`, or `"keys":[...]`; use `"yaw":75` for profile).
 
 ### Adding / tuning a character
 `makeChar(key, NAME, {face, hair, beard, body, acc})` or `variant(base, 'key@YEAR', {...changes})`.
@@ -139,6 +167,7 @@ Accessories `acc`: `glasses {style round|rect|thin, color, tint}`, `cap {color, 
 ## Kits (`src/cast/index.ts`, colours/patterns only — never crests or sponsors)
 Clubs/eras: `barca barca2009 barca2021 real real2022 united united2003 arsenal arsenal2000 chelsea chelsea2005 liverpool liverpool2017 city psg psg2003 bayern juventus milan inter napoli dortmund blackburn sporting2003 monaco2017 miami nassr`
 Nations: `spain spain2010 argentina argentina2022 portugal brazil brazil1998 france france1998 france2022 england croatia netherlands poland`
+Week 2–7 Dec: `italy1994 brazil1994 liverpool2014 chelsea2014 ireland2009 france2009 real2014 atletico2014 argentina1994 argentina1998 united1995away palace1995 brazil1966 portugal1966 netherlands2010 england1998 blackburn2010 dortmund2010`
 Keepers (long sleeves, gloves): `gk gkArg gkGreen gkYellow gkGrey gkBlack gkPurple` · Officials: `ref`
 Outfits: `suit suitGrey suitNavy suitTie coatBlack coatGrey jacketBlack jacketRed tracksuit hoodie`
 Kit fields: `shirt shirt2 pattern(plain|stripes|hoops|sash|halves|sleeves) shorts socks trim number numberColor boots gloves longSleeves style(kit|suit|coat|jacket|tracksuit|hoodie)`.
@@ -163,10 +192,25 @@ Keys interpolate (`ease`: `linear in out inOut back elastic snap`). Framing pres
 ## Props, FX, UI
 Props: `{type:'ball', path:[{t,x,y,scale?,arc?}], size, spin, trail}` (`arc` = parabola height in px for that flight) ·
 `{type:'trophy'|'ballondor'|'contract'|'phone'|'medal'|'boot', x, y, scale, t, pop, float, glow}`
+Grade: `shot.grade` / `ep.grade` = `auto none day night dusk warm cool studio retro teal gold` (auto = from set + time). Shot `filter` = CSS filter.
 FX: `rays warm cool drama sepia letterbox novignette nograin` · `{type:'flash'|'impact'|'confetti'|'speedLines'|'fadeIn'|'fadeOut', t, dur, colors}`
-UI: `title stamp stat score headline lowerThird counter versus` (see `src/engine/ui/Overlays.tsx`).
+UI: `title stamp stat score headline lowerThird counter versus replay clock splitLabel` (see `src/engine/ui/Overlays.tsx`).
+
+## Sound (`src/engine/sound.ts`)
+Automatic for every episode (`ep.sound: false` turns it off). Scene rules: stadium / 3D → crowd bed (louder with
+`hype`), 3D run → boots on grass, tunnel → studs on concrete, locker → room tone, press flashes → shutters,
+whip / zoom cuts → whoosh, newspaper → paper slap, match clock → ticks, trophy → final whistle + chant.
+Exact events come from macros as `shot.cues: [{t, id, gain}]` (real seconds): strike → `kick` / `header`,
+keeper beaten → `net` / `post` + `crowd_swell`, celebration → `crowd_chant`, fans → swell or `crowd_despair`.
+Beds, swells and music duck −9 dB under the voice (from `ep.words`). Files: `public/sfx/<id>.wav`
+(synthetic fallbacks from `python tools/sfx/synth.py`; real CC0 recordings replace them by name, see
+`public/sfx/LICENSES.md`). Master to −14 LUFS: `node scripts/master.mjs out/Id.mp4`.
+Music is our own, code-only: `node scripts/music.mjs <Id>` composes `public/music/<Id>.mp3` (`tools/music/compose.py`:
+synth drums, bass, pad, arp, stabs, piano; tempo and key from the seed; sections follow the story beats:
+hook intro → setup tension → turn action → consequence triumph → stats groove → question calm). Story Shorts
+play it automatically; hand-built ones set `audio: {music: 'music/<Id>.mp3', musicVolume: 0.45}`.
 
 ## Tools
 - `node scripts/qa.mjs [Id]` — static QA (seconds): UI/captions over faces = ERROR; cut faces, overlapping heads, same framing twice, fast lines = WARN.
 - `node scripts/contact-sheet.mjs Id --per-shot 2 --scale 0.3 [--shots 3,5]` → `out/Id-sheet.jpg`.
-- `npx remotion render src/index.ts Id out/Id.mp4` · `npm run studio` for live preview.
+- `npx remotion render src/index.ts Id out/Id.mp4` then `node scripts/master.mjs out/Id.mp4` (−14 LUFS) · `npm run studio` for live preview.

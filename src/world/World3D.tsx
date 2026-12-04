@@ -177,6 +177,8 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 				layer: 99,
 				el: (
 					<g key={i}>
+						{/* bloom: wide soft halo + core */}
+						<circle cx={q[0]} cy={q[1]} r={r * 6.5} fill="url(#w3glow)" opacity={0.22} />
 						<circle cx={q[0]} cy={q[1]} r={r * 2.2} fill="url(#w3glow)" />
 						<circle cx={q[0]} cy={q[1]} r={Math.max(1, r * 0.3)} fill="#fffdf2" />
 					</g>
@@ -358,6 +360,35 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 				const sp = P.p([cam.pos[0] + S.sun[0] * 3000, cam.pos[1] + S.sun[1] * 3000, cam.pos[2] + S.sun[2] * 3000]);
 				const hz0 = P.p([cam.pos[0] + P.f[0] * 2000, 0, cam.pos[2] + P.f[2] * 2000]);
 				return !S.night && sp && (!hz0 || sp[1] < hz0[1] - 40) ? <circle cx={sp[0]} cy={sp[1]} r={W * 0.22} fill="url(#w3sun)" opacity={time === 'dusk' ? 0.8 : 0.4} /> : null;
+			})()}
+			{(() => {
+				// endless land to the horizon: the stadium's ground square ends, the world must not
+				const fl = Math.hypot(P.f[0], P.f[2]);
+				if (fl < 1e-3) return null;
+				const fx = P.f[0] / fl;
+				const fz = P.f[2] / fl;
+				const D = 6000;
+				const a = P.p([cam.pos[0] + fx * D + fz * D * 2, 0, cam.pos[2] + fz * D - fx * D * 2]);
+				const b = P.p([cam.pos[0] + fx * D - fz * D * 2, 0, cam.pos[2] + fz * D + fx * D * 2]);
+				if (!a || !b) return null;
+				const slope = (b[1] - a[1]) / (b[0] - a[0] || 1e-6);
+				const yAt = (x: number) => a[1] + (x - a[0]) * slope;
+				const x0 = -W;
+				const x1 = W * 2;
+				const g = STADIUMS[stadium]?.ground ?? '#6d7a5a';
+				const yh = yAt(W / 2);
+				return (
+					<>
+						<defs>
+							<linearGradient id="w3land" gradientUnits="userSpaceOnUse" x1="0" y1={yh} x2="0" y2={yh + H * 0.35}>
+								<stop offset="0" stopColor={mixHex(g, S.fog, S.night ? 0.6 : 0.72)} />
+								<stop offset="0.25" stopColor={mixHex(g, S.fog, S.night ? 0.4 : 0.45)} />
+								<stop offset="1" stopColor={mixHex(g, S.fog, 0.18)} />
+							</linearGradient>
+						</defs>
+						<path d={`M ${x0},${yAt(x0)} L ${x1},${yAt(x1)} L ${x1},${H * 4} L ${x0},${H * 4} Z`} fill="url(#w3land)" />
+					</>
+				);
 			})()}
 			{(() => {
 				const hz = P.p([cam.pos[0] + P.f[0] * 2000, 0, cam.pos[2] + P.f[2] * 2000]);

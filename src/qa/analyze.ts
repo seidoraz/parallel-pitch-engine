@@ -121,6 +121,31 @@ export const analyze = (ep: Episode): Issue[] => {
 		}
 		if (!s.arena && (s.camera?.length ?? 0) < 2) report({shot: n, level: 'info', code: 'STATIC_CAMERA', msg: 'fewer than 2 camera keys'});
 		if ((s.actors ?? []).length === 1 && !(s.actors![0].acts ?? []).some((x) => x.t > 0.2)) report({shot: n, level: 'info', code: 'NO_ACTING', msg: 'single actor never changes pose/expression'});
+		// pacing: a long shot needs something to happen in it (camera move, acting, moving players, fx)
+		const moves = (s.camera?.length ?? 0) >= 2 || !!s.arena || (s.actors ?? []).some((a) => (a.acts ?? []).some((x) => x.t > 0.2) || (a.moves ?? []).length > 0) || (s.fx ?? []).some((f) => typeof f !== 'string');
+		if (s.dur > 3.2) report({shot: n, level: 'warn', code: 'SLOW_SHOT', msg: `${s.dur.toFixed(1)} s shot: Shorts lose viewers on shots over ~3 s, split or trim it`});
+		else if (s.dur > 2.4 && !moves) report({shot: n, level: 'warn', code: 'SLOW_SHOT', msg: `${s.dur.toFixed(1)} s with nothing moving (camera, acting, fx)`});
 	});
+	const report = (it: Issue) => issues.push(it);
+	// retention rules for the whole Short
+	const looped = ep.shots.length > 1 && ep.shots[ep.shots.length - 1].dur < 0.8;
+	const total = ep.shots.reduce((a, s) => a + s.dur, 0);
+	const spoken = ep.shots.map((s) => (s.say ?? '').trim()).filter(Boolean);
+	const lastLine = spoken[spoken.length - 1] ?? '';
+	if (ep.shots[0]?.beat && total > 22) report({shot: 0, level: 'warn', code: 'TOO_LONG', msg: `${total.toFixed(1)} s: aim for 15-22 s, cut lines`});
+	if (/\b(comment|subscribe|like and|let me know|tell me|below)\b/i.test(lastLine)) report({shot: ep.shots.length - (looped ? 2 : 1), level: 'warn', code: 'CTA_ENDING', msg: `last line "${lastLine}" is a call to action: end on a claim that runs into the first line (loop) and put the question in the pinned comment`});
+	// context: within the first ~6 s the viewer must hear WHEN (a year) — what match and who plays go on screen
+	{
+		let t0 = 0;
+		const early: string[] = [];
+		for (const s of ep.shots) {
+			if (t0 > 6) break;
+			if (s.say) early.push(s.say);
+			t0 += s.dur;
+		}
+		if (ep.shots[0]?.beat && !/\b(1[89]\d\d|20\d\d)\b/.test(early.join(' '))) report({shot: 1, level: 'warn', code: 'NO_CONTEXT', msg: `no year in the first 6 s of voice ("${early.join(' ')}"): say when and what match before the twist`});
+		if (ep.shots[0]?.beat && !ep.shots.some((s) => (s.ui ?? []).some((u) => u.type === 'bug' || u.type === 'lowerThird'))) report({shot: 1, level: 'warn', code: 'NO_CONTEXT', msg: 'no score bug or context card: set "event", "teams" and "score" in the spec'});
+	}
+	if (ep.shots[0]?.beat && !looped) report({shot: ep.shots.length - 1, level: 'warn', code: 'NO_LOOP', msg: 'no loop tail (withLoop): the Short ends instead of restarting seamlessly'});
 	return issues;
 };

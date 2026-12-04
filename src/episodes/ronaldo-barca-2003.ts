@@ -1,15 +1,19 @@
 import {contractSigning, flyover, goalSequence, question, rivalReaction, statReveal, trophyLift} from '../engine/macros';
 import type {Episode} from '../engine/types';
+import {retime, withLoop} from '../engine/retime';
+import VO from './vo/RonaldoBarca2003.json';
 
 const BARCA = ['#a50044', '#004d98', '#edbb00', '#a50044'];
 
 /** Plan: 1 Dec 23:00 — What if Ronaldo signed for Barça, not United (2003) */
 export const ronaldoBarca2003: Episode = {
 	id: 'RonaldoBarca2003',
+	audio: {voice: 'vo/RonaldoBarca2003.mp3', music: 'music/RonaldoBarca2003.mp3', musicVolume: 0.45},
+	words: VO.words,
 	title: 'What if Ronaldo signed for Barça, not United?',
-	shots: [
+	shots: withLoop(retime([
 		flyover({stadium: 'campnou', time: 'day', crowdColors: BARCA, place: 'BARCELONA · 2003', title: 'WHAT IF...', say: 'What if Ronaldo chose Barça over United?'}),
-		...contractSigning({who: 'ronaldo@2003', kit: 'barca2009', witness: 'rijkaard', year: '2003', say: 'Summer 2003. Ronaldo picks Barcelona.', say2: 'Eighteen. Braces. Pure talent.'}),
+		...contractSigning({who: 'ronaldo@2003', kit: 'barca2009', witness: 'rijkaard', year: '2003', say: 'Summer 2003. Ronaldo picks Barça.', say2: 'Eighteen. Pure talent.'}),
 		rivalReaction({who: 'ferguson', kit: 'coatBlack', say: 'Sir Alex is not amused.'}),
 		{
 			dur: 3.2,
@@ -50,5 +54,5 @@ export const ronaldoBarca2003: Episode = {
 		}),
 		statReveal({who: 'ronaldo@2009', kit: 'barca2009', number: 7, color: '#2a1d3a', rows: [['Ballon d’Or', 7], ['Champions Leagues', 6], ['Goals with Messi', 612]], say: 'Ronaldo AND Messi. One dressing room.'}),
 		question({who: 'ronaldo@2009', kit: 'barca2009', number: 7, say: 'Unbeatable forever? Tell me below.'}),
-	],
+	], VO.durs).map((s, i) => ({...s, say: VO.lines[i]}))),
 };

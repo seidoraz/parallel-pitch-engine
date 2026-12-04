@@ -188,7 +188,7 @@ const PressBack: React.FC<SetProps> = ({W, H, opts}) => {
 			const x = -M + c * 230 * u + (r % 2) * 115 * u;
 			const y = 120 * u + r * 130 * u;
 			cells.push(
-				<text key={`${r}-${c}`} x={x} y={y} fontFamily={STYLE.titleFont} fontSize={44 * u} fill="#fff" opacity={(r + c) % 2 ? 0.16 : 0.28}>
+				<text key={`${r}-${c}`} x={x} y={y} fontFamily={STYLE.titleFont} fontSize={44 * u} fill="#fff" opacity={(r + c) % 2 ? 0.06 : 0.11}>
 					{(r + c) % 2 ? 'WHAT IF?' : logo}
 				</text>,
 			);

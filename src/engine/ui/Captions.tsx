@@ -4,9 +4,12 @@ import {clamp, ease} from '../util';
 
 export type Word = {w: string; s: number; e: number; /** hard end (shot cut) */ until?: number};
 
+/** Lilita One only covers Latin-1: strip accents from anything beyond it (Modrić → Modric) so no fallback glyph shows up. */
+export const fontSafe = (s: string) => s.replace(/[^\u0000-\u00FF\u2018-\u201D\u2026]/g, (ch) => ch.normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+
 /** Spread a sentence over [start, end] seconds, weighting by word length. */
 export const timeWords = (text: string, start: number, end: number): Word[] => {
-	const words = text.split(/\s+/).filter(Boolean);
+	const words = fontSafe(text).split(/\s+/).filter(Boolean);
 	const weights = words.map((w) => 1 + w.replace(/[^\p{L}\p{N}]/gu, '').length * 0.35 + (/[,.!?…]$/.test(w) ? 1.2 : 0));
 	const total = weights.reduce((a, b) => a + b, 0);
 	let acc = start;

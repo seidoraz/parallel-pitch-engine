@@ -53,7 +53,9 @@ export const hairY = (h: HairDNA, th: number) => {
 			[0, hl + h.peak * 9],
 			[0.32, hl - h.peak * 2],
 			[0.78, hl - h.recede * 24 + 3],
-			[1.12, hl + 12],
+			// temple -> sideburn: drop almost vertically so profile views don't get a deep skin "V" in front of the ear
+			[1.06, hl + 6],
+			[1.16, -26],
 			[1.3, -2],
 			[1.38, h.fade ? -4 : 6],
 			[1.5, -24],
@@ -185,6 +187,9 @@ export type HairGeo = {
 	bun?: {p: P; z: number; r: number};
 };
 
+/** Horseshoe pattern (bald crown): the hair edge climbs toward the back of the head instead of a flat ring. */
+const baldTopAt = (h: HairDNA, th: number) => (h.baldTop ?? -128) - 30 * Math.max(0, -Math.cos(th)) + 6 * Math.max(0, Math.cos(th));
+
 export const hairGeometry = (proj: HeadProj, S: Section[], h: HairDNA): HairGeo | null => {
 	if (h.style === 'bald') return null;
 	const pts: P[] = [];
@@ -193,7 +198,7 @@ export const hairGeometry = (proj: HeadProj, S: Section[], h: HairDNA): HairGeo 
 		if (s.y > 62) continue;
 		for (let k = 0; k < 36; k++) {
 			const th = -Math.PI + (k / 36) * TAU;
-			if (s.y > hairY(h, th) + 1 || (h.baldTop !== undefined && s.y < h.baldTop)) continue;
+			if (s.y > hairY(h, th) + 1 || (h.baldTop !== undefined && s.y < baldTopAt(h, th))) continue;
 			pts.push(proj.p(surf(S, th, s.y, buzz ? 1.2 : vol(h, th, s.y))));
 		}
 	}
@@ -235,13 +240,13 @@ export const hairGeometry = (proj: HeadProj, S: Section[], h: HairDNA): HairGeo 
 		const maxY = hp.reduce((m, q) => Math.max(m, q[1]), -1e9);
 		hp = hp.map((p, i) => (p[1] > maxY - 25 ? ([p[0], p[1] + (i % 2 ? 10 : -4)] as P) : p));
 	}
-	const run = visibleRun(proj, (th) => (h.baldTop !== undefined && hairY(h, th) < h.baldTop + 4 ? 999 : hairY(h, th)), (th, y) => (buzz ? 1 : Math.min(2, vol(h, th, y))));
+	const run = visibleRun(proj, (th) => (h.baldTop !== undefined && hairY(h, th) < baldTopAt(h, th) + 4 ? 999 : hairY(h, th)), (th, y) => (buzz ? 1 : Math.min(2, vol(h, th, y))));
 	let bun: HairGeo['bun'];
 	if (h.bun) {
 		const r3 = proj.p3([0, h.bun.y, h.bun.z]);
 		bun = {p: [r3[0], r3[1]], z: r3[2], r: h.bun.r};
 	}
-	let cap = surfMesh(proj, S, () => h.baldTop ?? -128, (th) => hairY(h, th), (th, y) => (buzz ? 1.2 : vol(h, th, y))).d;
+	let cap = surfMesh(proj, S, (th) => (h.baldTop !== undefined ? baldTopAt(h, th) : -128), (th) => hairY(h, th), (th, y) => (buzz ? 1.2 : vol(h, th, y))).d;
 	if (h.baldTop === undefined) {
 		// close the hole at the very top of the skull (pole of the mesh)
 		const ring: P[] = [];
@@ -344,6 +349,11 @@ export const HairFront: React.FC<{g: HairGeo | null; h: HairDNA; f: FaceDNA; pro
 				<clipPath id={`ch${uid}`}>
 					<path d={g.hullD} />
 				</clipPath>
+				{/* headband stays on the head: hair hull + skull (it overshot long hair in profile) */}
+				<clipPath id={`hb${uid}`}>
+					<path d={g.hullD} />
+					{skullD && <path d={skullD} />}
+				</clipPath>
 				<linearGradient id={`fd${uid}`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={proj.at(0, -70)[1]} y2={proj.at(Math.PI / 2, -25)[1]}>
 					<stop offset="0" stopColor={f.skin} stopOpacity="0" />
 					<stop offset="1" stopColor={f.skin} stopOpacity="0.7" />
@@ -396,7 +406,17 @@ export const HairFront: React.FC<{g: HairGeo | null; h: HairDNA; f: FaceDNA; pro
 						(() => {
 							// faded sides live on the surface (temples/above the ears), never on the crown
 							const fm = surfMesh(proj, S, (th) => (Math.abs(Math.sin(th)) > 0.55 && Math.cos(th) > -0.35 ? -52 : 999), (th) => Math.max(-51, hairY(h, th)), (th, y) => vol(h, th, y) * 0.5 + 0.6, 48, 3);
-							return <path d={fm.d} fill={f.skin} stroke={f.skin} strokeWidth={1} opacity={0.5} />;
+							// feathered so the faded sides blend into the hair instead of a hard rectangle
+							return (
+								<>
+									<defs>
+										<filter id={`ff${uid}`} x="-20%" y="-20%" width="140%" height="140%">
+											<feGaussianBlur stdDeviation="5" />
+										</filter>
+									</defs>
+									<path d={fm.d} fill={f.skin} opacity={0.5} filter={`url(#ff${uid})`} />
+								</>
+							);
 						})()}
 				</g>
 				{!buzz && (
@@ -427,7 +447,7 @@ export const HairFront: React.FC<{g: HairGeo | null; h: HairDNA; f: FaceDNA; pro
 				(() => {
 					const band = surfMesh(proj, S, () => h.hairline - 20, () => h.hairline - 9, (th, y) => vol(h, th, y) + 2.5, 48, 1);
 					return band.d ? (
-						<g>
+						<g clipPath={`url(#hb${uid})`}>
 							<path d={band.d} fill={h.headband} stroke={h.headband} strokeWidth={1.2} />
 							<path d={band.d} fill="none" stroke={darken(h.headband, 0.35)} strokeWidth={0.8} opacity={0.5} />
 						</g>
@@ -453,8 +473,9 @@ export const beardY = (b: BeardDNA, f: FaceDNA, th: number) => {
 			[0.28, m + 4],
 			[0.48, m - 13],
 			[0.85, b.top + 18],
-			[1.2, b.top + 4],
-			[1.42, b.top - 2],
+			// run the beard up into the sideburn so it never floats as a separate patch in profile
+			[1.2, Math.min(b.top + 4, 4)],
+			[1.42, Math.min(b.top - 2, -6)],
 			[1.55, b.top + 30],
 			[1.8, 62],
 			[2.0, 80],
@@ -470,7 +491,14 @@ export const beardGeometry = (proj: HeadProj, S: Section[], b: BeardDNA, f: Face
 	const stub = b.style === 'stubble';
 	const bottom = S[S.length - 1].y;
 	const out = (th: number, y: number) => (stub ? 0.6 : b.thick * (0.35 + 0.65 * clamp((y - 20) / 60)) * (Math.abs(wrapTh(th)) > 1.5 ? 0.6 : 1));
-	const m = surfMesh(proj, S, (th) => beardY(b, f, th), () => bottom + 0.01, out, 64, 6, 0.0);
+	// lower edge follows the jaw: under the chin at the front, rising toward the ear at the back
+	// (a flat lower edge hung the beard down onto the neck in profile)
+	const lower = (th: number) => {
+		const A = Math.abs(wrapTh(th));
+		const k = Math.pow(clamp((A - 0.6) / 1.4), 1.3);
+		return Math.max(beardY(b, f, th) + 6, bottom + 0.01 - k * (bottom - (f.mouthY + 14)));
+	};
+	const m = surfMesh(proj, S, (th) => beardY(b, f, th), lower, out, 64, 6, 0.0);
 	if (m.pts.length < 3) return null;
 	// chin underside volume
 	const extra: P[] = [];
@@ -505,7 +533,21 @@ export const Beard: React.FC<{g: BeardGeo | null; b: BeardDNA; skullD: string; l
 			</defs>
 			{stub ? (
 				<g clipPath={`url(#bs${uid})`}>
-					<path d={g.mesh} fill={b.color} stroke={b.color} strokeWidth={1} opacity={0.26} />
+					<defs>
+						<filter id={`bf${uid}`} x="-20%" y="-20%" width="140%" height="140%">
+							<feGaussianBlur stdDeviation="4" />
+						</filter>
+						<pattern id={`bp${uid}`} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+							<circle cx="1.5" cy="1.5" r="1.1" fill={darken(b.color, 0.2)} />
+							<circle cx="5" cy="4.6" r="0.9" fill={darken(b.color, 0.2)} />
+						</pattern>
+					</defs>
+					{/* soft-edged shadow of the stubble (no hard "mask" edge) + a stipple texture inside it */}
+					<path d={g.mesh} fill={b.color} opacity={0.16} filter={`url(#bf${uid})`} />
+					<mask id={`bk${uid}`}>
+						<path d={g.mesh} fill="#fff" filter={`url(#bf${uid})`} />
+					</mask>
+					<rect x={-400} y={-400} width={800} height={800} fill={`url(#bp${uid})`} mask={`url(#bk${uid})`} opacity={0.5} />
 				</g>
 			) : (
 				<>

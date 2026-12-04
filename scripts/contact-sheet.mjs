@@ -26,7 +26,7 @@ fs.rmSync(outDir, {recursive: true, force: true});
 fs.mkdirSync(outDir, {recursive: true});
 
 const serveUrl = await bundle({entryPoint: path.join(root, 'src', 'index.ts')});
-const comp = await selectComposition({serveUrl, id});
+const comp = await selectComposition({serveUrl, id, browserExecutable: process.env.REMOTION_BROWSER_EXECUTABLE});
 const ep = comp.props.ep;
 const fps = comp.fps;
 
@@ -46,7 +46,7 @@ ep.shots.forEach((s, i) => {
 let n = 0;
 for (const {shot, frame} of frames) {
 	const file = path.join(outDir, `${String(n).padStart(3, '0')}.jpg`);
-	await renderStill({composition: comp, serveUrl, output: file, frame, scale, imageFormat: 'jpeg', jpegQuality: 85});
+	await renderStill({browserExecutable: process.env.REMOTION_BROWSER_EXECUTABLE, composition: comp, serveUrl, output: file, frame, scale, imageFormat: 'jpeg', jpegQuality: 85});
 	console.log(`shot ${shot} frame ${frame} -> ${path.basename(file)}`);
 	n++;
 }

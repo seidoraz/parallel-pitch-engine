@@ -9,13 +9,14 @@ import {ACTION_POSES, STRIDE_POSES, getPose3, lerpPose} from '../rig/poses';
 import type {Light} from '../rig/types';
 import type {Kit} from './character/types';
 import './fonts';
-import {ScreenFx} from './fx/Fx';
+import {Look, ScreenFx, autoGrade} from './fx/Fx';
 import {PropShape, WorldProp} from './props';
 import {SETS} from './sets';
 import {ArenaView} from '../world/ArenaView';
 import {actorId, actorPos, headInfo, shotCamera} from './sceneMath';
-import {LightCtx} from './style';
-import type {ActorSpec, Episode, Shot} from './types';
+import {LightCtx, STYLE} from './style';
+import type {ActorSpec, Episode, GradeName, Shot} from './types';
+import {DUCK_DB, dbToGain, episodeCues, speechAt} from './sound';
 import {Captions, chunkWords, timeWords, type Word} from './ui/Captions';
 import {NameTag, Overlay} from './ui/Overlays';
 import {clamp, ease, noise1, sampleTrack} from './util';
@@ -187,7 +188,54 @@ const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number; floor:
 /* shot                                                                 */
 /* ------------------------------------------------------------------ */
 
-export const ShotView: React.FC<{shot: Shot; words: Word[]; first?: boolean}> = ({shot, words, first}) => {
+/** Split screen: each half is a full sub-shot, slid so its centre sits in the middle of its half, with a slanted divider. */
+const SplitView: React.FC<{shot: Shot; words: Word[]; epGrade?: GradeName}> = ({shot, words, epGrade}) => {
+	const frame = useCurrentFrame();
+	const {width: W, height: H, fps} = useVideoConfig();
+	const sp = shot.split!;
+	const h = sp.dir === 'h';
+	const k = ease('out', clamp(frame / (fps * 0.35)));
+	const sl = 60; // slant of the divider (px)
+	const clipA = h ? `polygon(0 0, 100% 0, 100% ${50 - (sl / H) * 50}%, 0 ${50 + (sl / H) * 50}%)` : `polygon(0 0, ${50 + (sl / W) * 50}% 0, ${50 - (sl / W) * 50}% 100%, 0 100%)`;
+	const clipB = h ? `polygon(0 ${50 + (sl / H) * 50}%, 100% ${50 - (sl / H) * 50}%, 100% 100%, 0 100%)` : `polygon(${50 + (sl / W) * 50}% 0, 100% 0, 100% 100%, ${50 - (sl / W) * 50}% 100%)`;
+	// stacked halves show the upper-middle band of each sub-shot (where faces sit), not its centre
+	const off = (side: -1 | 1) => (h ? `translateY(${(side < 0 ? -0.22 : 0.56) * H + (1 - k) * side * H * 0.5}px)` : `translateX(${side * (W / 4) + (1 - k) * side * W * 0.5}px)`);
+	const sub = (x: Shot): Shot => ({...x, dur: shot.dur, transition: 'cut', say: undefined});
+	return (
+		<AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
+			<AbsoluteFill style={{clipPath: clipA}}>
+				<AbsoluteFill style={{transform: off(-1)}}>
+					<ShotView shot={sub(sp.a)} words={shot.speaker && sp.a.speaker === shot.speaker ? words : []} epGrade={epGrade} />
+				</AbsoluteFill>
+			</AbsoluteFill>
+			<AbsoluteFill style={{clipPath: clipB}}>
+				<AbsoluteFill style={{transform: off(1)}}>
+					<ShotView shot={sub(sp.b)} words={shot.speaker && sp.b.speaker === shot.speaker ? words : []} epGrade={epGrade} />
+				</AbsoluteFill>
+			</AbsoluteFill>
+			<svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={{position: 'absolute'}}>
+				{h ? (
+					<line x1={0} y1={H / 2 + sl} x2={W * k} y2={H / 2 + sl - 2 * sl * k} stroke={STYLE.accent} strokeWidth={14} strokeLinecap="round" />
+				) : (
+					<line x1={W / 2 + sl} y1={0} x2={W / 2 + sl - 2 * sl * k} y2={H * k} stroke={STYLE.accent} strokeWidth={14} strokeLinecap="round" />
+				)}
+				{(sp.labels ?? []).map((txt, i) =>
+					txt ? <Overlay key={i} W={W} H={H} t={frame / fps} shotDur={shot.dur} u={{type: 'splitLabel', text: txt, side: i ? 'b' : 'a', dir: sp.dir, color: sp.colors?.[i], t: 0.25}} /> : null,
+				)}
+				{(shot.ui ?? []).map((u, i) => (
+					<Overlay key={`u${i}`} W={W} H={H} t={frame / fps} shotDur={shot.dur} u={u} />
+				))}
+			</svg>
+		</AbsoluteFill>
+	);
+};
+
+export const ShotView: React.FC<{shot: Shot; words: Word[]; first?: boolean; epGrade?: GradeName}> = ({shot, words, first, epGrade}) => {
+	if (shot.split) return <SplitView shot={shot} words={words} epGrade={epGrade} />;
+	return <ShotBody shot={shot} words={words} first={first} epGrade={epGrade} />;
+};
+
+const ShotBody: React.FC<{shot: Shot; words: Word[]; first?: boolean; epGrade?: GradeName}> = ({shot, words, first, epGrade}) => {
 	const frame = useCurrentFrame();
 	const {width: W, height: H, fps} = useVideoConfig();
 	const t = (frame / fps) * (shot.speed ?? 1);
@@ -208,6 +256,7 @@ export const ShotView: React.FC<{shot: Shot; words: Word[]; first?: boolean}> = 
 	// whip: overscaled so the frame edge never shows; zoom: light blur only
 	if (tr === 'whip') wrapStyle = {transform: `scale(${1 + (1 - k) * 0.35}) translateX(${(1 - ease('out', k)) * W * 0.12}px)`, filter: k < 1 ? `blur(${(1 - k) * 18}px)` : undefined};
 	if (tr === 'zoom') wrapStyle = {transform: `scale(${1 + (1 - ease('out', k)) * 0.25})`, filter: k < 0.8 ? `blur(${(1 - k) * 6}px)` : undefined};
+	if (shot.filter) wrapStyle = {...wrapStyle, filter: [wrapStyle.filter, shot.filter].filter(Boolean).join(' ')};
 	if (tr === 'glitch' && frame < 6) wrapStyle = {transform: `translate(${(frame % 2 ? -1 : 1) * 30}px, ${(frame % 3) * 8}px)`, filter: 'hue-rotate(90deg) saturate(3)'};
 
 	return (
@@ -256,6 +305,10 @@ export const ShotView: React.FC<{shot: Shot; words: Word[]; first?: boolean}> = 
 							{set.Front && <set.Front {...setProps} />}
 						</LightCtx.Provider>
 					</CamCtx.Provider>}
+					<Look W={W} H={H} grade={(() => {
+						const g = shot.grade ?? epGrade ?? 'auto';
+						return g === 'auto' ? autoGrade(shot.arena ? 'stadium' : shot.set.type, (shot.arena?.time ?? shot.set.time) as string | undefined) : g;
+					})()} />
 					<ScreenFx W={W} H={H} t={t} dur={shot.dur} frame={frame} fx={shot.fx ?? []} />
 					{(shot.ui ?? []).map((u, i) => (
 						<Overlay key={i} W={W} H={H} t={t} shotDur={shot.dur} u={u} />
@@ -324,7 +377,7 @@ export const EpisodeView: React.FC<{ep: Episode}> = ({ep}) => {
 				const d = shotFrames(s, fps);
 				const el = (
 					<Sequence key={i} from={from} durationInFrames={d}>
-						<ShotView shot={s} words={perShot[i]} first={i === 0} />
+						<ShotView shot={s} words={perShot[i]} first={i === 0} epGrade={ep.grade} />
 					</Sequence>
 				);
 				from += d;
@@ -338,7 +391,28 @@ export const EpisodeView: React.FC<{ep: Episode}> = ({ep}) => {
 				</AbsoluteFill>
 			)}
 			{ep.audio?.voice && <Audio src={staticFile(ep.audio.voice)} />}
-			{ep.audio?.music && <Audio src={staticFile(ep.audio.music)} volume={ep.audio.musicVolume ?? 0.25} />}
+			{ep.audio?.music && (
+				<Audio src={staticFile(ep.audio.music)} volume={(f) => (ep.audio?.musicVolume ?? 0.25) * dbToGain(DUCK_DB * speechAt(ep.words, f / fps))} />
+			)}
+			{episodeCues(ep, fps).map((c, i) => {
+				const from = Math.round(c.at * fps);
+				const len = c.dur ? Math.max(1, Math.round(c.dur * fps)) : undefined;
+				return (
+					<Sequence key={`c${i}`} from={from} durationInFrames={len} layout="none">
+						<Audio
+							src={staticFile(c.src)}
+							loop={c.loop}
+							volume={(f) => {
+								const t = f / fps;
+								let g = dbToGain(c.gain);
+								if (c.duck) g *= dbToGain(DUCK_DB * speechAt(ep.words, c.at + t));
+								if (c.fade && c.dur) g *= Math.min(1, t / c.fade, (c.dur - t) / c.fade);
+								return Math.max(0, g);
+							}}
+						/>
+					</Sequence>
+				);
+			})}
 		</AbsoluteFill>
 	);
 };

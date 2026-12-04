@@ -8,9 +8,17 @@ export type UiSpec =
 	| {type: 'stat'; title?: string; rows: [string, string | number][]; t?: number; dur?: number; y?: number; accent?: string}
 	| {type: 'score'; home: string; away: string; hs: number; as: number; minute?: string; t?: number; dur?: number; homeColor?: string; awayColor?: string}
 	| {type: 'headline'; text: string; kicker?: string; t?: number; dur?: number}
-	| {type: 'lowerThird'; text: string; sub?: string; t?: number; dur?: number; color?: string}
+	| {type: 'lowerThird'; text: string; sub?: string; t?: number; dur?: number; color?: string; y?: number}
+	/** TV score bug, top-left: who plays, the score, the minute and the competition (always-on context) */
+	| {type: 'bug'; home: string; away: string; hs: number; as: number; minute?: string; event?: string; t?: number; dur?: number; homeColor?: string; awayColor?: string}
 	| {type: 'counter'; from?: number; to: number; label: string; t?: number; dur?: number; prefix?: string; suffix?: string; y?: number}
-	| {type: 'versus'; left: string; right: string; t?: number; dur?: number; leftColor?: string; rightColor?: string};
+	| {type: 'versus'; left: string; right: string; t?: number; dur?: number; leftColor?: string; rightColor?: string}
+	/** TV replay bug: blinking REPLAY badge + frame corners */
+	| {type: 'replay'; t?: number; dur?: number; label?: string}
+	/** match clock ticking from `from` to `to` minutes (e.g. 89 → 93) */
+	| {type: 'clock'; from: number; to: number; t?: number; dur?: number; label?: string; y?: number}
+	/** big label in one half of a split screen */
+	| {type: 'splitLabel'; text: string; side: 'a' | 'b'; dir?: 'v' | 'h'; color?: string; t?: number; dur?: number};
 
 type P = {W: number; H: number; t: number; shotDur: number};
 
@@ -101,6 +109,46 @@ export const Overlay: React.FC<P & {u: UiSpec}> = ({W, H, t, shotDur, u}) => {
 				</g>
 			);
 		}
+		case 'bug': {
+			const x = W * 0.045;
+			const y = H * 0.045;
+			const h = 64;
+			const cw = 128;
+			const hc = u.homeColor ?? '#c60b1e';
+			const ac = u.awayColor ?? '#ffffff';
+			const mw = u.minute ? 96 : 0;
+			const w = cw * 2 + 110 + mw;
+			return (
+				<g opacity={vis * 0.96} transform={`translate(${x},${y}) scale(1.3)`}>
+					{u.event && (
+						<g>
+							<rect x={0} y={h - 4} width={w} height={44} rx={8} fill="#0e1224" opacity={0.85} />
+							<text x={14} y={h + 30} {...txt(28, '#ffd23f', 'none', 0)}>
+								{u.event}
+							</text>
+						</g>
+					)}
+					<rect x={0} y={0} width={w} height={h} rx={10} fill="#0e1224" stroke={STYLE.outline} strokeWidth={4} />
+					<rect x={0} y={0} width={12} height={h} fill={hc} />
+					<text x={18 + cw / 2} y={h * 0.72} textAnchor="middle" {...txt(38, '#fff', 'none', 0)}>
+						{u.home}
+					</text>
+					<rect x={cw + 12} y={8} width={98} height={h - 16} rx={8} fill="#fff" />
+					<text x={cw + 61} y={h * 0.72} textAnchor="middle" {...txt(38, '#0e1224', 'none', 0)}>
+						{u.hs}-{u.as}
+					</text>
+					<text x={cw + 110 + cw / 2} y={h * 0.72} textAnchor="middle" {...txt(38, '#fff', 'none', 0)}>
+						{u.away}
+					</text>
+					<rect x={cw * 2 + 110 - 12} y={0} width={12} height={h} fill={ac} />
+					{u.minute && (
+						<text x={cw * 2 + 110 + mw / 2} y={h * 0.72} textAnchor="middle" {...txt(36, '#ffd23f', 'none', 0)}>
+							{u.minute}
+						</text>
+					)}
+				</g>
+			);
+		}
 		case 'score': {
 			const y = H * 0.07;
 			const w = W * 0.84;
@@ -135,17 +183,20 @@ export const Overlay: React.FC<P & {u: UiSpec}> = ({W, H, t, shotDur, u}) => {
 		}
 		case 'headline': {
 			const k = ease('out', L.i);
-			const w = W * 0.9;
-			const y = H * 0.08;
+			const w = W * 0.94;
+			const y = H * 0.07;
+			const lines = wrap(u.text, 14);
+			const hh = (110 + lines.length * 108) * s;
 			return (
-				<g opacity={vis} transform={`translate(${W / 2},${y}) rotate(${-4 + 4 * k}) scale(${0.6 + 0.4 * k})`}>
-					<rect x={-w / 2} y={0} width={w} height={300 * s} fill="#f5efe0" stroke={STYLE.outline} strokeWidth={6} />
+				<g opacity={vis} transform={`translate(${W / 2},${y}) rotate(${-7 + 5 * k}) scale(${1.6 - 0.6 * k})`}>
+					<rect x={-w / 2 + 14} y={14} width={w} height={hh} fill="#000" opacity={0.35} />
+					<rect x={-w / 2} y={0} width={w} height={hh} fill="#f5efe0" stroke={STYLE.outline} strokeWidth={6} />
 					<text x={0} y={52 * s} textAnchor="middle" fontFamily="Georgia, serif" fontWeight={700} fontSize={36 * s} fill="#1d1412">
 						{u.kicker ?? 'THE DAILY PITCH'}
 					</text>
 					<line x1={-w / 2 + 20} x2={w / 2 - 20} y1={70 * s} y2={70 * s} stroke="#1d1412" strokeWidth={4} />
-					{wrap(u.text, 18).map((line, i) => (
-						<text key={i} x={0} y={(150 + i * 80) * s} textAnchor="middle" fontFamily={STYLE.titleFont} fontSize={72 * s} fill="#1d1412">
+					{lines.map((line, i) => (
+						<text key={i} x={0} y={(168 + i * 108) * s} textAnchor="middle" fontFamily={STYLE.titleFont} fontSize={100 * s} fill="#1d1412">
 							{line}
 						</text>
 					))}
@@ -155,7 +206,7 @@ export const Overlay: React.FC<P & {u: UiSpec}> = ({W, H, t, shotDur, u}) => {
 		case 'lowerThird': {
 			const k = ease('out', L.i);
 			const c = u.color ?? STYLE.accent;
-			const y = H * 0.6;
+			const y = u.y ?? H * 0.6;
 			return (
 				<g opacity={vis} transform={`translate(${-W * (1 - k)},${y})`}>
 					<rect x={0} y={0} width={W * 0.72} height={96 * s} fill={c} stroke={STYLE.outline} strokeWidth={6} />
@@ -189,15 +240,75 @@ export const Overlay: React.FC<P & {u: UiSpec}> = ({W, H, t, shotDur, u}) => {
 				</g>
 			);
 		}
+		case 'replay': {
+			const k = ease('back', L.i);
+			const blink = Math.floor(t * 2.2) % 2 === 0;
+			const m = 46 * s;
+			const c = 70 * s;
+			const corner = (x: number, y: number, sx: number, sy: number) => <path d={`M ${x},${y + sy * c} L ${x},${y} L ${x + sx * c},${y}`} fill="none" stroke="#fff" strokeWidth={7 * s} strokeLinecap="round" opacity={0.85} />;
+			return (
+				<g opacity={vis}>
+					{corner(m, m + 120 * s, 1, 1)}
+					{corner(W - m, m + 120 * s, -1, 1)}
+					{corner(m, H - m - 260 * s, 1, -1)}
+					{corner(W - m, H - m - 260 * s, -1, -1)}
+					<g transform={`translate(${W - 70 * s},${110 * s}) scale(${k})`}>
+						<rect x={-250 * s} y={-44 * s} width={250 * s} height={88 * s} rx={14 * s} fill="#0e1224" stroke={STYLE.outline} strokeWidth={5} />
+						<circle cx={-210 * s} cy={0} r={15 * s} fill="#ff2d3a" opacity={blink ? 1 : 0.25} />
+						<text x={-110 * s} y={18 * s} textAnchor="middle" {...txt(50 * s, '#fff', 'none', 0)}>
+							{u.label ?? 'REPLAY'}
+						</text>
+					</g>
+				</g>
+			);
+		}
+		case 'clock': {
+			const k = ease('back', L.i);
+			const p = clamp((t - t0) / Math.max(0.1, dur * 0.85));
+			const mins = u.from + (u.to - u.from) * p;
+			const mm = Math.floor(mins);
+			const ss = Math.floor((mins - mm) * 60);
+			const str = `${mm}:${String(ss).padStart(2, '0')}`;
+			const y = u.y ?? H * 0.1;
+			return (
+				<g opacity={vis} transform={`translate(${W / 2},${y}) scale(${k})`}>
+					<rect x={-230 * s} y={-80 * s} width={460 * s} height={160 * s} rx={22 * s} fill="#0b0e18" stroke={STYLE.outline} strokeWidth={7} />
+					<rect x={-214 * s} y={-64 * s} width={428 * s} height={128 * s} rx={14 * s} fill="none" stroke={STYLE.accent} strokeWidth={3} opacity={0.6} />
+					<text x={0} y={38 * s} textAnchor="middle" fontFamily="'Courier New', monospace" fontWeight={700} fontSize={112 * s} fill="#ff4d3a" style={{filter: 'drop-shadow(0 0 10px #ff4d3a)'}}>
+						{str}
+					</text>
+					{u.label && (
+						<text x={0} y={128 * s} textAnchor="middle" {...txt(44 * s, '#fff')}>
+							{u.label}
+						</text>
+					)}
+				</g>
+			);
+		}
+		case 'splitLabel': {
+			const k = ease('back', L.i);
+			const h = (u.dir ?? 'v') === 'h';
+			const x = h ? W * 0.5 : u.side === 'a' ? W * 0.27 : W * 0.73;
+			const y = h ? (u.side === 'a' ? H * 0.08 : H * 0.53) : H * 0.2;
+			return (
+				<g opacity={vis} transform={`translate(${x},${y}) scale(${k}) rotate(${u.side === 'a' ? -3 : 3})`}>
+					<text textAnchor="middle" {...txt(78 * s, u.color ?? '#fff')}>
+						{u.text}
+					</text>
+				</g>
+			);
+		}
 		case 'versus': {
 			const k = ease('back', L.i);
 			const y = H * 0.18;
+			// long names shrink so they never run into the VS badge (each side has ~40% of the width)
+			const fit = (t: string) => 96 * s * Math.min(1, 5.5 / Math.max(1, t.length));
 			return (
 				<g opacity={vis}>
-					<text x={W * 0.27 - (1 - k) * W} y={y} textAnchor="middle" {...txt(96 * s, u.leftColor ?? '#fff')}>
+					<text x={W * 0.24 - (1 - k) * W} y={y} textAnchor="middle" {...txt(fit(u.left), u.leftColor ?? '#fff')}>
 						{u.left}
 					</text>
-					<text x={W * 0.73 + (1 - k) * W} y={y} textAnchor="middle" {...txt(96 * s, u.rightColor ?? '#fff')}>
+					<text x={W * 0.76 + (1 - k) * W} y={y} textAnchor="middle" {...txt(fit(u.right), u.rightColor ?? '#fff')}>
 						{u.right}
 					</text>
 					<g transform={`translate(${W / 2},${y - 30 * s}) scale(${k}) rotate(-8)`}>

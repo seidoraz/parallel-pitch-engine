@@ -1,3 +1,4 @@
+import type {ShotCue} from './sound';
 import type {Kit, Look} from './character/types';
 import type {ExprName as ExpressionName} from '../rig/expressions';
 import type {PoseName3 as PoseName} from '../rig/poses';
@@ -55,6 +56,8 @@ export type Framing = 'wide' | 'full' | 'ms' | 'mcu' | 'cu' | 'ecu' | 'two';
 
 export type CamKey = {
 	t: number;
+	/** multiplies the preset/explicit zoom (replays push in) */
+	zoomMul?: number;
 	/** framing preset relative to actor `on` (or two actors for 'two') */
 	frame?: Framing;
 	on?: string | [string, string];
@@ -95,6 +98,8 @@ export type Shot = {
 	handheld?: number;
 	props?: PropSpec[];
 	fx?: FxSpec[];
+	/** colour grade; default picks one from the set and time of day ('none' turns it off) */
+	grade?: GradeName;
 	ui?: UiSpec[];
 	/** caption / voice line for this shot */
 	say?: string;
@@ -109,7 +114,17 @@ export type Shot = {
 	twos?: boolean;
 	/** time-warp: 0.5 = slow motion for the whole shot */
 	speed?: number;
+	/** split screen: two sub-shots side by side ('v', default) or stacked ('h'); this shot's set/actors are ignored */
+	split?: {a: Shot; b: Shot; dir?: 'v' | 'h'; labels?: [string, string]; colors?: [string, string]};
+	/** CSS filter on the whole shot (replays: 'saturate(0.55) contrast(1.1)') */
+	filter?: string;
+	/** sound events inside the shot (real seconds); scene sounds are added automatically (src/engine/sound.ts) */
+	cues?: ShotCue[];
+	/** story beat this shot belongs to (set by the story engine; drives the music mood) */
+	beat?: string;
 };
+
+export type GradeName = 'auto' | 'none' | 'day' | 'night' | 'dusk' | 'warm' | 'cool' | 'studio' | 'retro' | 'teal' | 'gold';
 
 export type Episode = {
 	id: string;
@@ -119,8 +134,12 @@ export type Episode = {
 	shots: Shot[];
 	/** caption highlight colour */
 	accent?: string;
+	/** episode-wide grade: overrides the automatic per-set grade of every shot that sets none */
+	grade?: GradeName;
 	captions?: boolean;
 	/** optional real voiceover + word timings (seconds, episode-global) */
 	audio?: {voice?: string; music?: string; musicVolume?: number};
 	words?: {w: string; s: number; e: number}[];
+	/** false = no automatic SFX layer */
+	sound?: boolean;
 };

@@ -364,7 +364,7 @@ export const CAST2: Record<string, Character> = {
 		body: {height: 1.03, build: 1.05},
 	}),
 
-	modric: makeChar('modric', 'MODRIĆ', {
+	modric: makeChar('modric', 'MODRIC' /* Lilita One has no Ć glyph */, {
 		face: {
 			skin: SKIN2.light,
 			craniumW: 0.96,

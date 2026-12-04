@@ -1,0 +1,46 @@
+# Render a Short on GitHub's runners (4 cores, Google Fonts and Chrome available) instead of a 2-core sandbox.
+# Actions tab -> "Render Short" -> Run workflow -> id = shorts/<Id>.json. The mp4 and contact sheet come back
+# as an artifact. Voice: committed src/episodes/vo + public/vo are reused; a new voice needs the
+# ELEVENLABS_API_KEY repository secret (Settings -> Secrets -> Actions).
+name: Render Short
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: Short id (shorts/<Id>.json)
+        required: true
+      mode:
+        description: final (1080p, -14 LUFS) or preview (540p)
+        default: final
+        type: choice
+        options: [final, preview]
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install -q numpy scipy
+      - run: ln -sf "$(which python3)" /usr/local/bin/python || true
+      - run: npm ci
+      - name: Render
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          REMOTION_CONCURRENCY: '4'
+        run: npm run short -- "${{ inputs.id }}" --${{ inputs.mode }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.id }}-${{ inputs.mode }}
+          path: |
+            out/${{ inputs.id }}.mp4
+            out/${{ inputs.id }}-540.mp4
+            out/${{ inputs.id }}-sheet.jpg
+          if-no-files-found: error
