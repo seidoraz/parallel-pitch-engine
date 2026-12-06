@@ -73,3 +73,7 @@ Every Short must make clear in the first 3-6 s WHAT match, WHEN, WHO played, bef
 4. ALTERNATE HISTORY: the twist and its consequences.
 5. LOOP: last line runs into the first line. No subscribe call for now.
 The story engine's beats must follow this order (real event → real outcome → logo → alt → loop).
+
+## Sandbox render bug (Dec 2026, Chrome for Testing 158)
+With --concurrency=2 some frames come out as a 2x5 tiled mosaic of the frame. Render with --concurrency=1
+(stills are fine). Check a few frames of every final before uploading.
