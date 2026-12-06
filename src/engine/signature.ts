@@ -37,7 +37,6 @@ export const signature = (o: {
 	const opener: Shot = {
 		...portrait({...o.hero, pose: o.openPose ?? 'confident', expr: o.openExpr ?? 'focused', frame: 'mcu', dur: 2.2, set: {...o.stand, blur: 6}}),
 		ui: [bugUi(o.bug), {type: 'lowerThird' as const, text: o.card.text, sub: o.card.sub, t: 0.05, y: 1920 * 0.17}],
-		fx: [{type: 'flash', t: 0, dur: 0.1}],
 	};
 	const loop: Shot = portrait({...o.hero, pose: 'breathe', expr: o.openExpr ?? 'focused', frame: 'cu', dur: 1.8, set: {...o.stand, blur: 8}});
 	const shots = [opener, ...o.real, brandSting(), ...o.alt, loop];
