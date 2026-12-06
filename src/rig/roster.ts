@@ -533,6 +533,24 @@ P('romario', 'ROMARIO', {
 	beard: {style: 'none', color: HAIR2.black, thick: 0, top: 20, moustache: 0},
 	body: {height: 0.9, build: 0.95},
 });
+P('aguero', 'AGÜERO', {
+	face: {skin: SKIN2.tan, cheekW: 1.02, jawW: 1.0, faceLen: 0.98, eyeW: 15, eyeH: 9.5, hooded: 0.35, browW: 6, noseLen: 33, noseW: 1.12, noseProj: 22, mouthW: 1.02, smileBase: 0.3},
+	hair: {color: HAIR2.dark, hairline: -72, top: 10, front: 8, sides: 3, back: 4, length: 40, texture: 'smooth', part: 0},
+	beard: {style: 'stubble', color: HAIR2.dark, thick: 0.5, top: 18, moustache: 0.2},
+	body: {height: 0.92, build: 1.05},
+});
+P('gyan', 'GYAN', {
+	face: {skin: SKIN2.dark, cheekW: 1.0, jawW: 1.02, faceLen: 1.02, eyeW: 15, eyeH: 10, browW: 5.5, noseLen: 33, noseW: 1.35, noseProj: 20, mouthW: 1.08, lipUpper: 0.65, lipLower: 0.75},
+	hair: {color: HAIR2.black, hairline: -74, top: 3, front: 2, sides: 1, back: 1, length: 30, texture: 'tight'},
+	beard: {style: 'none', color: HAIR2.black, thick: 0, top: 20, moustache: 0},
+	body: {height: 1.02, build: 1.04},
+});
+P('neuer', 'NEUER', {
+	face: {skin: SKIN2.light, cheekW: 1.0, jawW: 1.06, faceLen: 1.08, eyeW: 14.5, eyeH: 9.5, browW: 5.5, noseLen: 36, noseW: 1.05, noseProj: 24, mouthW: 1.0},
+	hair: {color: HAIR2.blond, hairline: -72, top: 7, front: 5, sides: 2, back: 3, length: 34, texture: 'smooth', part: 0},
+	beard: {style: 'none', color: HAIR2.blond, thick: 0, top: 20, moustache: 0},
+	body: {height: 1.12, build: 1.06},
+});
 P('suarez', 'SUAREZ', {
 	face: {skin: SKIN2.olive, cheekW: 0.96, jawW: 0.98, faceLen: 1.04, eyeW: 15.5, eyeH: 10, hooded: 0.4, browW: 6.5, browArch: 3, noseLen: 35, noseW: 1.1, noseProj: 24, mouthW: 1.12, teethSize: 1.9, smileBase: 0.32, lipUpper: 0.3},
 	hair: {color: HAIR2.dark, hairline: -70, top: 12, front: 14, sides: 8, back: 10, length: 50, texture: 'wavy', part: -0.45, frame: true},
