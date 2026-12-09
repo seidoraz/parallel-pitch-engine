@@ -77,3 +77,9 @@ The story engine's beats must follow this order (real event → real outcome →
 ## Sandbox render bug (Dec 2026, Chrome for Testing 158)
 With --concurrency=2 some frames come out as a 2x5 tiled mosaic of the frame. Render with --concurrency=1
 (stills are fine). Check a few frames of every final before uploading.
+
+## Format switch (owner, 10 Dec): back to the "Ronaldo to Barça" format
+Views fell with the signature (event → outcome → brand) Shorts. New Shorts copy src/episodes/ronaldo-barca-2003.ts:
+flyover with "WHAT IF..." + question line → rival reaction → locker room with a teammate → big match goal
+(goalSequence) → crowd/celebration → trophyLift → statReveal (3 alt stats) → question ("So tell me...").
+Megastars, alt career paths, ~12 lines, 25-28 s, voice via tools/vo/voice.py, render --concurrency=1.
