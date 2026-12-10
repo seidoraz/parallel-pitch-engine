@@ -533,6 +533,12 @@ P('romario', 'ROMARIO', {
 	beard: {style: 'none', color: HAIR2.black, thick: 0, top: 20, moustache: 0},
 	body: {height: 0.9, build: 0.95},
 });
+P('zlatan', 'ZLATAN', {
+	face: {skin: SKIN2.olive, cheekW: 0.98, jawW: 1.04, faceLen: 1.14, eyeW: 14, eyeH: 9, hooded: 0.5, browW: 6.5, browAngle: -4, noseLen: 44, noseW: 1.25, noseProj: 32, mouthW: 1.0},
+	hair: {color: HAIR2.dark, hairline: -70, top: 10, front: 6, sides: 4, back: 16, length: 62, texture: 'smooth', part: 0},
+	beard: {style: 'stubble', color: HAIR2.dark, thick: 0.6, top: 18, moustache: 0.3},
+	body: {height: 1.14, build: 1.06},
+});
 P('aguero', 'AGÜERO', {
 	face: {skin: SKIN2.tan, cheekW: 1.02, jawW: 1.0, faceLen: 0.98, eyeW: 15, eyeH: 9.5, hooded: 0.35, browW: 6, noseLen: 33, noseW: 1.12, noseProj: 22, mouthW: 1.02, smileBase: 0.3},
 	hair: {color: HAIR2.dark, hairline: -72, top: 10, front: 8, sides: 3, back: 4, length: 40, texture: 'smooth', part: 0},
