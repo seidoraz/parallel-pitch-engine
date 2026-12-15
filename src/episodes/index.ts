@@ -10,10 +10,11 @@ import {beckham1998, henry2009, pele1966, ramos2014, robben2010} from './sig-wee
 import {aguero2012, lampard2010, suarez2010} from './sig-week50';
 import {messiInter2006} from './messi-inter-2006';
 import {wideTest} from './wide-test';
+import {varWorldCups} from './var-world-cups';
 import {mbappeLiverpool2017, zlatanArsenal2000} from './career-week51';
 import {r9Fit1998} from './r9-fit-1998';
 import {SHORTS} from './shorts.generated';
 import {goalReel} from './goal-reel';
 
 /** Every episode listed here becomes a composition in Remotion Studio. */
-export const EPISODES: Episode[] = [baggio1994, gerrard2014, henry2009, ramos2014, robben2010, beckham1998, pele1966, suarez2010, aguero2012, lampard2010, messiInter2006, wideTest, zlatanArsenal2000, mbappeLiverpool2017, r9Fit1998, messiStays2021, ronaldoBarca2003, flyoverReel, runReel, messiSpain, goalReel, ...SHORTS];
+export const EPISODES: Episode[] = [baggio1994, gerrard2014, henry2009, ramos2014, robben2010, beckham1998, pele1966, suarez2010, aguero2012, lampard2010, messiInter2006, wideTest, varWorldCups, zlatanArsenal2000, mbappeLiverpool2017, r9Fit1998, messiStays2021, ronaldoBarca2003, flyoverReel, runReel, messiSpain, goalReel, ...SHORTS];
