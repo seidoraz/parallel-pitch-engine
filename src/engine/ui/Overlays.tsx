@@ -79,7 +79,7 @@ export const Overlay: React.FC<P & {u: UiSpec}> = ({W, H, t, shotDur, u}) => {
 		}
 		case 'stat': {
 			const acc = u.accent ?? STYLE.accent;
-			const w = W * 0.78;
+			const w = Math.min(W * 0.78, 900 * s);
 			const x = (W - w) / 2;
 			const y = u.y ?? H * 0.1;
 			const rowH = 86 * s;
@@ -151,7 +151,7 @@ export const Overlay: React.FC<P & {u: UiSpec}> = ({W, H, t, shotDur, u}) => {
 		}
 		case 'score': {
 			const y = H * 0.07;
-			const w = W * 0.84;
+			const w = Math.min(W * 0.84, 1000 * s);
 			const k = ease('back', L.i);
 			const hc = u.homeColor ?? '#c60b1e';
 			const ac = u.awayColor ?? '#ffffff';
@@ -183,7 +183,7 @@ export const Overlay: React.FC<P & {u: UiSpec}> = ({W, H, t, shotDur, u}) => {
 		}
 		case 'headline': {
 			const k = ease('out', L.i);
-			const w = W * 0.94;
+			const w = Math.min(W * 0.94, 1100 * s);
 			const y = H * 0.07;
 			const lines = wrap(u.text, 14);
 			const hh = (110 + lines.length * 108) * s;
@@ -209,13 +209,13 @@ export const Overlay: React.FC<P & {u: UiSpec}> = ({W, H, t, shotDur, u}) => {
 			const y = u.y ?? H * 0.6;
 			return (
 				<g opacity={vis} transform={`translate(${-W * (1 - k)},${y})`}>
-					<rect x={0} y={0} width={W * 0.72} height={96 * s} fill={c} stroke={STYLE.outline} strokeWidth={6} />
+					<rect x={0} y={0} width={Math.min(W * 0.72, 820 * s)} height={96 * s} fill={c} stroke={STYLE.outline} strokeWidth={6} />
 					<text x={40 * s} y={70 * s} {...txt(62 * s, '#0e1224', 'none', 0)}>
 						{u.text}
 					</text>
 					{u.sub && (
 						<>
-							<rect x={0} y={96 * s} width={W * 0.55} height={64 * s} fill="#0e1224" stroke={STYLE.outline} strokeWidth={6} />
+							<rect x={0} y={96 * s} width={Math.min(W * 0.55, 640 * s)} height={64 * s} fill="#0e1224" stroke={STYLE.outline} strokeWidth={6} />
 							<text x={40 * s} y={142 * s} {...txt(40 * s, '#fff', 'none', 0)}>
 								{u.sub}
 							</text>

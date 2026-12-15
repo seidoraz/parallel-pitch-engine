@@ -237,7 +237,17 @@ export const ShotView: React.FC<{shot: Shot; words: Word[]; first?: boolean; epG
 
 const ShotBody: React.FC<{shot: Shot; words: Word[]; first?: boolean; epGrade?: GradeName}> = ({shot, words, first, epGrade}) => {
 	const frame = useCurrentFrame();
-	const {width: W, height: H, fps} = useVideoConfig();
+	const {width: VW, height: VH, fps} = useVideoConfig();
+	// 16:9: the 2D world stays a 1080x1920 stage and a wide window is cut out of it (see "stage crop" below);
+	// screen-space layers (look, fx, overlays) use the real video size
+	const wide = VW > VH;
+	const W = wide ? 1080 : VW;
+	const H = wide ? 1920 : VH;
+	const crop = shot.crop ?? {};
+	const cw = crop.w ?? 2560;
+	const ch = (cw * VH) / VW;
+	const ccx = crop.cx ?? 540;
+	const ccy = crop.cy ?? 1200;
 	const t = (frame / fps) * (shot.speed ?? 1);
 	const set = SETS[shot.set.type];
 	if (!set) throw new Error(`Unknown set "${shot.set.type}"`);
@@ -254,7 +264,7 @@ const ShotBody: React.FC<{shot: Shot; words: Word[]; first?: boolean; epGrade?: 
 	const k = clamp(frame / (fps * 0.3));
 	let wrapStyle: React.CSSProperties = {};
 	// whip: overscaled so the frame edge never shows; zoom: light blur only
-	if (tr === 'whip') wrapStyle = {transform: `scale(${1 + (1 - k) * 0.35}) translateX(${(1 - ease('out', k)) * W * 0.12}px)`, filter: k < 1 ? `blur(${(1 - k) * 18}px)` : undefined};
+	if (tr === 'whip') wrapStyle = {transform: `scale(${1 + (1 - k) * 0.35}) translateX(${(1 - ease('out', k)) * VW * 0.12}px)`, filter: k < 1 ? `blur(${(1 - k) * 18}px)` : undefined};
 	if (tr === 'zoom') wrapStyle = {transform: `scale(${1 + (1 - ease('out', k)) * 0.25})`, filter: k < 0.8 ? `blur(${(1 - k) * 6}px)` : undefined};
 	if (shot.filter) wrapStyle = {...wrapStyle, filter: [wrapStyle.filter, shot.filter].filter(Boolean).join(' ')};
 	if (tr === 'glitch' && frame < 6) wrapStyle = {transform: `translate(${(frame % 2 ? -1 : 1) * 30}px, ${(frame % 3) * 8}px)`, filter: 'hue-rotate(90deg) saturate(3)'};
@@ -262,9 +272,9 @@ const ShotBody: React.FC<{shot: Shot; words: Word[]; first?: boolean; epGrade?: 
 	return (
 		<AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
 			<AbsoluteFill style={wrapStyle}>
-				{shot.arena && <AbsoluteFill><ArenaView a={shot.arena} t={t} dur={shot.dur} W={W} H={H} /></AbsoluteFill>}
-				<svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={{display: 'block', position: 'absolute'}}>
-					{!shot.arena && <CamCtx.Provider value={{cam, W, H}}>
+				{shot.arena && <AbsoluteFill><ArenaView a={shot.arena} t={t} dur={shot.dur} W={VW} H={VH} /></AbsoluteFill>}
+				<svg viewBox={`0 0 ${VW} ${VH}`} width={VW} height={VH} style={{display: 'block', position: 'absolute'}}>
+					{!shot.arena && <svg x={0} y={0} width={VW} height={VH} viewBox={wide ? `${ccx - cw / 2} ${ccy - ch / 2} ${cw} ${ch}` : `0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" overflow="hidden"><CamCtx.Provider value={{cam, W, H}}>
 						<LightCtx.Provider value={light}>
 							<defs>
 								<filter id="dof" x="-10%" y="-10%" width="120%" height="120%">
@@ -304,14 +314,14 @@ const ShotBody: React.FC<{shot: Shot; words: Word[]; first?: boolean; epGrade?: 
 							</Layer>
 							{set.Front && <set.Front {...setProps} />}
 						</LightCtx.Provider>
-					</CamCtx.Provider>}
-					<Look W={W} H={H} grade={(() => {
+					</CamCtx.Provider></svg>}
+					<Look W={VW} H={VH} grade={(() => {
 						const g = shot.grade ?? epGrade ?? 'auto';
 						return g === 'auto' ? autoGrade(shot.arena ? 'stadium' : shot.set.type, (shot.arena?.time ?? shot.set.time) as string | undefined) : g;
 					})()} />
-					<ScreenFx W={W} H={H} t={t} dur={shot.dur} frame={frame} fx={shot.fx ?? []} />
+					<ScreenFx W={VW} H={VH} t={t} dur={shot.dur} frame={frame} fx={shot.fx ?? []} />
 					{(shot.ui ?? []).map((u, i) => (
-						<Overlay key={i} W={W} H={H} t={t} shotDur={shot.dur} u={u} />
+						<Overlay key={i} W={VW} H={VH} t={t} shotDur={shot.dur} u={u} />
 					))}
 				</svg>
 			</AbsoluteFill>

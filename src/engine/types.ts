@@ -115,6 +115,8 @@ export type Shot = {
 	/** time-warp: 0.5 = slow motion for the whole shot */
 	speed?: number;
 	/** split screen: two sub-shots side by side ('v', default) or stacked ('h'); this shot's set/actors are ignored */
+	/** 16:9 only: the window cut out of the 1080x1920 stage (centre cx/cy, width w; default 540/1200/2560) */
+	crop?: {cx?: number; cy?: number; w?: number};
 	split?: {a: Shot; b: Shot; dir?: 'v' | 'h'; labels?: [string, string]; colors?: [string, string]};
 	/** CSS filter on the whole shot (replays: 'saturate(0.55) contrast(1.1)') */
 	filter?: string;
