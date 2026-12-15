@@ -247,7 +247,7 @@ const ShotBody: React.FC<{shot: Shot; words: Word[]; first?: boolean; epGrade?: 
 	const cw = crop.w ?? 2560;
 	const ch = (cw * VH) / VW;
 	const ccx = crop.cx ?? 540;
-	const ccy = crop.cy ?? 1200;
+	const ccy = crop.cy ?? 960; // cameras aim their subject at stage centre (540,960)
 	const t = (frame / fps) * (shot.speed ?? 1);
 	const set = SETS[shot.set.type];
 	if (!set) throw new Error(`Unknown set "${shot.set.type}"`);
