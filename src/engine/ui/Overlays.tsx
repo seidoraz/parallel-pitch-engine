@@ -18,6 +18,12 @@ export type UiSpec =
 	/** match clock ticking from `from` to `to` minutes (e.g. 89 → 93) */
 	| {type: 'clock'; from: number; to: number; t?: number; dur?: number; label?: string; y?: number}
 	/** big label in one half of a split screen */
+	/** chapter title card: big year, match line, chapter n/N */
+	| {type: 'chapter'; year: string; title: string; sub?: string; n?: number; of?: number; color?: string; t?: number; dur?: number}
+	/** VAR review: tinted screen, "VAR · CHECKING..." with a blinking dot, then the verdict stamp at `at` seconds */
+	| {type: 'var'; verdict: string; at?: number; color?: string; t?: number; dur?: number}
+	/** World Cup winners strip 1930-2014; flipped titles shake and turn to "?" */
+	| {type: 'tally'; items: {year: number; code: string; color: string; flipped?: boolean; hot?: boolean}[]; t?: number; dur?: number; y?: number}
 	| {type: 'splitLabel'; text: string; side: 'a' | 'b'; dir?: 'v' | 'h'; color?: string; t?: number; dur?: number};
 
 type P = {W: number; H: number; t: number; shotDur: number};
@@ -48,6 +54,92 @@ export const Overlay: React.FC<P & {u: UiSpec}> = ({W, H, t, shotDur, u}) => {
 	const vis = Math.min(1, L.o);
 
 	switch (u.type) {
+		case 'chapter': {
+			const k = ease('out', L.i);
+			const c = u.color ?? STYLE.accent;
+			return (
+				<g opacity={vis}>
+					<rect x={0} y={0} width={W} height={H} fill="#0b1030" opacity={0.82 * k} />
+					<rect x={-W + W * k} y={H * 0.5 - 6 * s} width={W} height={12 * s} fill={c} />
+					{u.n != null && (
+						<text x={W / 2} y={H * 0.3} textAnchor="middle" {...txt(44 * s, '#cfd6ff', 'none', 0)} letterSpacing={8 * s}>
+							{`CHAPTER ${u.n}${u.of ? ` / ${u.of}` : ''}`}
+						</text>
+					)}
+					<text x={W / 2} y={H * 0.46} textAnchor="middle" transform={`translate(0 ${(1 - k) * 40 * s})`} {...txt(230 * s, c)} strokeWidth={30 * s}>
+						{u.year}
+					</text>
+					<text x={W / 2} y={H * 0.62} textAnchor="middle" {...txt(80 * s)} strokeWidth={14 * s}>
+						{u.title}
+					</text>
+					{u.sub && (
+						<text x={W / 2} y={H * 0.71} textAnchor="middle" {...txt(48 * s, '#cfd6ff', 'none', 0)}>
+							{u.sub}
+						</text>
+					)}
+				</g>
+			);
+		}
+		case 'var': {
+			const at = u.at ?? Math.max(0.8, dur * 0.55);
+			const kk = t - t0;
+			const decided = kk >= at;
+			const blink = Math.floor(kk * 3) % 2 === 0;
+			const c = u.color ?? (/NO |RED|OFF/.test(u.verdict) ? '#ff3b3b' : '#2fe6a0');
+			const pop = decided ? ease('back', clamp((kk - at) / 0.25)) : 0;
+			const bw = 760 * s;
+			const bh = 150 * s;
+			return (
+				<g opacity={vis}>
+					<rect x={0} y={0} width={W} height={H} fill="#06122a" opacity={0.28} />
+					{/* scanlines */}
+					{Array.from({length: 24}, (_, i) => (
+						<rect key={i} x={0} y={(i / 24) * H} width={W} height={2} fill="#9fd8ff" opacity={0.05} />
+					))}
+					<g transform={`translate(${W / 2 - bw / 2},${H * 0.08})`}>
+						<rect width={bw} height={bh * 0.6} rx={14 * s} fill="#0e1224" stroke={STYLE.outline} strokeWidth={6} />
+						<circle cx={50 * s} cy={bh * 0.3} r={16 * s} fill={decided ? c : blink ? '#ff3b3b' : '#5a1010'} />
+						<text x={90 * s} y={bh * 0.42} {...txt(52 * s, '#ffffff', 'none', 0)}>
+							{decided ? 'VAR · DECISION' : 'VAR · CHECKING...'}
+						</text>
+					</g>
+					{decided && (
+						<g transform={`translate(${W / 2},${H * 0.5}) scale(${pop}) rotate(-6)`}>
+							<rect x={-bw / 2} y={-bh / 2} width={bw} height={bh} rx={18 * s} fill={c} stroke={STYLE.outline} strokeWidth={10 * s} />
+							<text y={bh * 0.2} textAnchor="middle" {...txt(110 * s, '#ffffff')} strokeWidth={18 * s}>
+								{u.verdict}
+							</text>
+						</g>
+					)}
+				</g>
+			);
+		}
+		case 'tally': {
+			const n = u.items.length;
+			const gap = 8 * s;
+			const cw = Math.min(110 * s, (W * 0.94 - gap * (n - 1)) / n);
+			const x0 = (W - (cw * n + gap * (n - 1))) / 2;
+			const y = u.y ?? H * 0.05;
+			const k = ease('out', L.i);
+			return (
+				<g opacity={vis * k}>
+					{u.items.map((it, i) => {
+						const shake = it.flipped ? Math.sin((t - t0) * 30 + i) * 4 * s * clamp((t - t0) / 0.3) : 0;
+						return (
+							<g key={it.year} transform={`translate(${x0 + i * (cw + gap) + shake},${y})`}>
+								<rect width={cw} height={cw * 1.15} rx={10 * s} fill={it.flipped ? '#2a2f45' : it.color} stroke={it.hot ? STYLE.accent : STYLE.outline} strokeWidth={it.hot ? 8 * s : 4 * s} />
+								<text x={cw / 2} y={cw * 0.5} textAnchor="middle" {...txt(cw * 0.32, '#ffffff')}>
+									{it.flipped ? '?' : it.code}
+								</text>
+								<text x={cw / 2} y={cw * 0.98} textAnchor="middle" {...txt(cw * 0.24, '#ffffff', 'none', 0)}>
+									{String(it.year).slice(2)}
+								</text>
+							</g>
+						);
+					})}
+				</g>
+			);
+		}
 		case 'title': {
 			const k = ease('back', L.i);
 			const y = u.y ?? H * 0.2;
