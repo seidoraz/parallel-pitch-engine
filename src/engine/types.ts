@@ -189,4 +189,10 @@ export type Episode = {
 	words?: {w: string; s: number; e: number}[];
 	/** false = no automatic SFX layer */
 	sound?: boolean;
+	/**
+	 * long videos: chapter starts (episode seconds, on shot boundaries) and the music's identity per chapter
+	 * (scripts/music.mjs → tools/music/compose.py): key offset (semitones), tempo offset (bpm), level offset (dB),
+	 * `style: 'piano'` = piano-led and sparse (no drums) in every non-drop section of the chapter.
+	 */
+	chapters?: {id: string; start: number; key?: number; bpm?: number; db?: number; style?: 'piano'}[];
 };

@@ -51,6 +51,8 @@ export type Cue = {
 	/** follows the voice ducking envelope */
 	duck?: boolean;
 	fade?: number;
+	/** drop windows [from, to] (episode seconds) in which this cue is silent (see `dropMute`) */
+	mute?: [number, number][];
 };
 
 const FILE: Record<CueId, string[]> = {
@@ -82,6 +84,13 @@ const FILE: Record<CueId, string[]> = {
 /** loop when given a `dur`, but do not duck under the voice */
 const LOOPS = new Set<CueId>(['heartbeat']);
 const BEDS = new Set<CueId>(['crowd_bed', 'room_tone', 'boots_run', 'crowd_chant']);
+/** crowd / ambience beds that go silent in a music `drop` (the drop is real silence, not just no music) */
+const DROP_BEDS = new Set<CueId>([...BEDS, 'tunnel_steps', 'heartbeat']);
+/** the hard gate's fade into a drop (s), and the beds' fade back in after it */
+export const DROP_GATE = 0.03;
+/** Remotion applies a volume curve per audio packet (~20–40 ms late on a hard step), so the gate closes one frame early */
+const DROP_LEAD = 1 / 30;
+const DROP_RELEASE = 0.15;
 
 const src = (id: CueId, k: number) => `sfx/${FILE[id][k % FILE[id].length]}.wav`;
 
@@ -126,7 +135,8 @@ const ruleCues = (s: Shot): ShotCue[] => {
 		const t0 = u.t ?? 0;
 		if (u.type === 'headline') out.push({t: t0 + 0.12, id: 'paper', gain: -7});
 		if (u.type === 'clock') for (let k = Math.ceil(t0); k < D; k++) out.push({t: k, id: 'tick', gain: -14});
-		if (u.type === 'stamp') out.push({t: t0 + 0.06, id: 'stamp', gain: -12});
+		// stamps are punctuation: −15 dB by default; −6 is kept for VAR verdicts and the decide reveal only
+		if (u.type === 'stamp') out.push({t: t0 + 0.06, id: 'stamp', gain: -15});
 		if (u.type === 'var') {
 			out.push({t: t0, id: 'var_beep', gain: -12});
 			const at = u.at ?? Math.max(0.8, (u.dur ?? D - t0) * 0.55);
@@ -150,7 +160,7 @@ const ruleCues = (s: Shot): ShotCue[] => {
 			if (u.style === 'badge') {
 				if (u.from !== undefined && u.from !== u.to) {
 					out.push({t: t0 + (u.at ?? 0.4), id: 'tile_flip', gain: -8});
-					out.push({t: t0 + (u.at ?? 0.4), id: 'stamp', gain: -10});
+					out.push({t: t0 + (u.at ?? 0.4), id: 'stamp', gain: -15});
 				}
 			} else for (let k = 0; k < (u.dur ?? 1.5) / 0.12 && k < 14; k++) out.push({t: t0 + k * 0.12, id: 'tick', gain: -22});
 		}
@@ -158,7 +168,7 @@ const ruleCues = (s: Shot): ShotCue[] => {
 			const tm = decideTimes(u);
 			out.push({t: t0, id: 'var_beep', gain: -10});
 			for (const c of tm.counts) out.push({t: t0 + c, id: 'tick', gain: -8});
-			out.push({t: t0 + tm.reveal, id: 'stamp', gain: u.answer !== undefined ? -6 : -10});
+			out.push({t: t0 + tm.reveal, id: 'stamp', gain: -6});
 			if (u.answer !== undefined) out.push({t: t0 + tm.reveal, id: 'impact', gain: -9});
 		}
 	}
@@ -169,10 +179,44 @@ const ruleCues = (s: Shot): ShotCue[] => {
 	return out;
 };
 
+/** the episode's music drops (shots with `beat: 'drop'`, neighbours merged), episode seconds on the frame grid */
+export const dropWindows = (ep: Episode, fps = 30): [number, number][] => {
+	const out: [number, number][] = [];
+	let f = 0;
+	for (const s of ep.shots) {
+		const n = Math.max(1, Math.round(s.dur * fps));
+		if (s.beat === 'drop') {
+			const last = out[out.length - 1];
+			if (last && Math.abs(last[1] - f / fps) < 1e-6) last[1] = (f + n) / fps;
+			else out.push([f / fps, (f + n) / fps]);
+		}
+		f += n;
+	}
+	return out;
+};
+
+/**
+ * gain (0..1) of a cue at episode second `t` given its drop windows: a 30 ms cosine fade that reaches 0 one frame
+ * before the drop's start (so the rendered audio is silent on it), 0 inside, a short fade back in after it (beds;
+ * one-shots get an open-ended window)
+ */
+export const dropMute = (mute: [number, number][] | undefined, t: number) => {
+	if (!mute?.length) return 1;
+	let g = 1;
+	for (const [a0, b] of mute) {
+		const a = a0 - DROP_LEAD;
+		if (t >= a && t < b) return 0;
+		if (t >= a - DROP_GATE && t < a) g = Math.min(g, 0.5 + 0.5 * Math.cos((Math.PI * (t - (a - DROP_GATE))) / DROP_GATE));
+		if (t >= b && t < b + DROP_RELEASE) g = Math.min(g, (t - b) / DROP_RELEASE);
+	}
+	return g;
+};
+
 /** All cues of an episode (episode seconds). */
 export const episodeCues = (ep: Episode, fps = 30): Cue[] => {
 	if (ep.sound === false) return [];
 	const cues: Cue[] = [];
+	const drops = dropWindows(ep, fps);
 	let start = 0;
 	ep.shots.forEach((s, i) => {
 		const D = Math.max(1, Math.round(s.dur * fps)) / fps;
@@ -190,14 +234,22 @@ export const episodeCues = (ep: Episode, fps = 30): Cue[] => {
 				t = 0;
 			}
 			if (t >= D || t < -0.001 || (len !== undefined && len <= 0)) continue;
+			const at = Math.max(0, start + t - (c.id === 'whoosh' ? 0.12 : 0));
+			const playLen = bed || lp ? Math.min(len ?? D, D - t) + (bed ? 0.12 : 0) : c.dur;
+			// drops: beds are silent inside every drop they overlap; a one-shot that starts before a drop is cut at
+			// its start (its tail never rings into the silence); a sound that starts INSIDE a drop is the plan's hit
+			const mute: [number, number][] = DROP_BEDS.has(c.id)
+				? drops.filter(([a, b]) => b > at && a < at + (playLen ?? 0))
+				: drops.filter(([a]) => a > at + 1e-6 && a < at + 8).slice(0, 1).map(([a]) => [a, 1e9] as [number, number]);
 			cues.push({
-				at: Math.max(0, start + t - (c.id === 'whoosh' ? 0.12 : 0)),
+				at,
 				src: src(c.id, i),
 				gain: c.gain ?? -8,
-				dur: bed || lp ? Math.min(len ?? D, D - t) + (bed ? 0.12 : 0) : c.dur,
+				dur: playLen,
 				loop: bed || lp,
 				duck: bed || c.id === 'crowd_swell',
 				fade: bed || lp ? 0.15 : 0,
+				...(mute.length ? {mute} : {}),
 			});
 		}
 		start += D;

@@ -605,7 +605,7 @@
   {
    "i": 4,
    "line": "Goal-line technology arrived in 2014. VAR in 2018. We switch both on for every World Cup before that.",
-   "dur": 7.98,
+   "dur": 7.528,
    "intent": "Goal-line tech: modern replay, the ball in off the post freezes on the line with a ring, stamp 2014. Cut on 'VAR' to a young modern referee, finger to his ear: VAR 2018. Cut on 'We switch both on' to old Wembley with both 1966 teams lined up, a year counter rolling 2018 back to 1930.",
    "macro": "replayFreeze",
    "args": {
@@ -643,7 +643,7 @@
     {
      "type": "stamp",
      "text": "2014",
-     "t": 1.78,
+     "t": 1.679,
      "x": 1450,
      "y": 400,
      "color": "#ffd23f"
@@ -652,7 +652,7 @@
    "beat": "stats",
    "cuts": [
     {
-     "at": 3.15,
+     "at": 2.972,
      "macro": "refereeCall.0",
      "args": {
       "who": "extra2",
@@ -676,7 +676,7 @@
      "acts": {
       "referee": [
        {
-        "t": 0,
+        "t": -0.0,
         "pose": "idle",
         "expr": "focused",
         "look": [
@@ -685,7 +685,7 @@
         ]
        },
        {
-        "t": 0.3,
+        "t": 0.283,
         "pose": "thinking",
         "expr": "focused",
         "look": [
@@ -699,7 +699,7 @@
       {
        "type": "stamp",
        "text": "VAR · 2018",
-       "t": 0.63,
+       "t": 0.594,
        "x": 1450,
        "y": 400,
        "color": "#2fe6a0"
@@ -716,14 +716,14 @@
      ],
      "punch": [
       {
-       "t": 0.63,
+       "t": 0.594,
        "mul": 1.25
       }
      ],
      "beat": "stats"
     },
     {
-     "at": 5.0,
+     "at": 4.717,
      "macro": "flyover",
      "args": {
       "stadium": "highbury",
@@ -758,8 +758,8 @@
        "from": 2018,
        "to": 1930,
        "label": "VAR SWITCHED ON · BACK TO",
-       "t": 0.2,
-       "dur": 2.6,
+       "t": 0.189,
+       "dur": 2.453,
        "y": 420
       },
       {
@@ -774,7 +774,7 @@
      ],
      "punch": [
       {
-       "t": 1.0,
+       "t": 0.943,
        "mul": 1.15
       }
      ],
@@ -785,7 +785,7 @@
   {
    "i": 5,
    "line": "Twenty tournaments. Clear and obvious errors only.",
-   "dur": 3.9,
+   "dur": 3.679,
    "intent": "Full-screen grid: the 20 World Cups 1930-2014 deal in left to right; stamps CLEAR & OBVIOUS on 'Clear', ONLY on 'only'.",
    "macro": "brandSting",
    "args": {
@@ -808,7 +808,7 @@
      "type": "tally",
      "flipped": [],
      "hot": [],
-     "t": 0.08,
+     "t": 0.075,
      "y": 600,
      "scale": 2,
      "rows": 2,
@@ -817,7 +817,7 @@
     {
      "type": "stamp",
      "text": "CLEAR & OBVIOUS",
-     "t": 1.48,
+     "t": 1.396,
      "x": 820,
      "y": 230,
      "color": "#ffd23f"
@@ -825,7 +825,7 @@
     {
      "type": "stamp",
      "text": "ONLY",
-     "t": 2.88,
+     "t": 2.717,
      "x": 1560,
      "y": 250,
      "color": "#ff3b3b"
@@ -848,7 +848,7 @@
   {
    "i": 6,
    "line": "First up: the most famous goal that maybe never went in.",
-   "dur": 4.7,
+   "dur": 4.168,
    "intent": "England fans at Wembley 1966 celebrating a goal: 'the most famous goal'; GOAL? stamp on 'never went in'.",
    "macro": "crowdCutaway",
    "args": {
@@ -867,7 +867,7 @@
     {
      "type": "stamp",
      "text": "1966",
-     "t": 1.38,
+     "t": 1.302,
      "x": 1450,
      "y": 360,
      "color": "#ffd23f"
@@ -875,7 +875,7 @@
     {
      "type": "stamp",
      "text": "GOAL?",
-     "t": 2.82,
+     "t": 2.66,
      "x": 1500,
      "y": 560,
      "color": "#ff3b3b"
@@ -892,11 +892,11 @@
    ],
    "punch": [
     {
-     "t": 1.78,
+     "t": 1.679,
      "mul": 1.2
     },
     {
-     "t": 3.14,
+     "t": 2.962,
      "mul": 1.2
     }
    ],
@@ -1697,7 +1697,7 @@
   {
    "i": 15,
    "line": "No goal.",
-   "dur": 0.74,
+   "dur": 2.04,
    "intent": "'No goal.' in silence: Hurst, hands on head; VAR NO GOAL slams under his chin with a red flash, stamp + impact and a shake; groan.",
    "macro": "refereeCall.1",
    "args": {
@@ -1728,12 +1728,12 @@
    "patch": {
     "camera": [
      {
-      "t": 0,
+      "t": 0.6,
       "frame": "ms",
       "on": "keeper"
      },
      {
-      "t": 0.74,
+      "t": 1.34,
       "frame": "ms",
       "on": "keeper"
      }
@@ -1743,21 +1743,21 @@
     {
      "type": "var",
      "verdict": "NO GOAL",
-     "t": 0.0,
-     "at": 0.3
+     "t": 0.6,
+     "at": 0.9
     }
    ],
    "add": {
     "shake": [
      {
-      "t": 0.3,
+      "t": 0.9,
       "amt": 1.8,
       "dur": 0.4
      }
     ],
     "sfx": [
      {
-      "t": 0.34,
+      "t": 0.94,
       "src": "sfx/crowd_despair.wav",
       "volume": 0.4
      }
@@ -1919,7 +1919,7 @@
   {
    "i": 18,
    "line": "And keep an eye on the team that lost that day. West Germany will be back. Twice.",
-   "dur": 6.38,
+   "dur": 6.08,
    "intent": "Franz Beckenbauer (West Germany #4, 1966), arms crossed, looks back at the lost final, then turns and points at the viewer on 'West Germany'; TWICE stamp on 'Twice'.",
    "macro": "portrait",
    "args": {
@@ -1948,7 +1948,7 @@
    "acts": {
     "extra1": [
      {
-      "t": 0,
+      "t": 0.0,
       "pose": "crossed",
       "expr": "angry",
       "look": [
@@ -2774,7 +2774,7 @@
   {
    "i": 26,
    "line": "Now, before you type it in the comments: yes, we checked Zidane. And Lampard. And the worst foul in World Cup history.",
-   "dur": 7.91,
+   "dur": 7.393,
    "intent": "Pattern break, to the viewer: mixed fans (France, England, Uruguay, Netherlands colours) shouting at the screen, WHAT ABOUT...? Cut on 'we checked' to Zidane | Lampard, each stamped CHECKED on his name. Cut on 'the worst foul' to Harald Schumacher's glare in close-up (1982 tease).",
    "macro": "crowdCutaway",
    "args": {
@@ -2794,7 +2794,7 @@
     {
      "type": "stamp",
      "text": "WHAT ABOUT...?",
-     "t": 1.58,
+     "t": 1.477,
      "x": 1440,
      "y": 380,
      "color": "#ffd23f"
@@ -2811,18 +2811,18 @@
    ],
    "punch": [
     {
-     "t": 0.54,
+     "t": 0.505,
      "mul": 1.15
     },
     {
-     "t": 2.46,
+     "t": 2.299,
      "mul": 1.2
     }
    ],
    "beat": "stats",
    "cuts": [
     {
-     "at": 3.0,
+     "at": 2.804,
      "macro": "splitScreen",
      "args": {
       "a": {
@@ -2899,7 +2899,7 @@
       {
        "type": "stamp",
        "text": "CHECKED",
-       "t": 0.66,
+       "t": 0.617,
        "x": 480,
        "y": 660,
        "color": "#2fe6a0"
@@ -2907,7 +2907,7 @@
       {
        "type": "stamp",
        "text": "CHECKED",
-       "t": 1.7,
+       "t": 1.589,
        "x": 1440,
        "y": 660,
        "color": "#2fe6a0"
@@ -2925,7 +2925,7 @@
      "beat": "stats"
     },
     {
-     "at": 5.6,
+     "at": 5.234,
      "macro": "rivalReaction",
      "args": {
       "who": "schumacher",
@@ -2943,7 +2943,7 @@
      "acts": {
       "schumacher": [
        {
-        "t": 0,
+        "t": -0.0,
         "pose": "crossed",
         "expr": "focused",
         "look": [
@@ -2952,7 +2952,7 @@
         ]
        },
        {
-        "t": 0.4,
+        "t": 0.373,
         "pose": "defiant",
         "expr": "angry",
         "look": [
@@ -2966,7 +2966,7 @@
       {
        "type": "stamp",
        "text": "1982",
-       "t": 1.74,
+       "t": 1.626,
        "x": 1480,
        "y": 380,
        "color": "#ffd23f"
@@ -2984,10 +2984,10 @@
      "add": {
       "cues": [
        {
-        "t": 0,
+        "t": -0.0,
         "id": "heartbeat",
         "gain": -14,
-        "dur": 2.31
+        "dur": 2.139
        }
       ]
      },
@@ -2998,7 +2998,7 @@
   {
    "i": 27,
    "line": "Zidane's headbutt, 2006? He was sent off anyway. VAR changes nothing.",
-   "dur": 5.65,
+   "dur": 5.28,
    "intent": "Zidane (France #10) headbutts Materazzi (Italy #23) in the 2006 final: slow motion into the hit, freeze with a push-in; SENT OFF stamp; 'VAR changes nothing': NO CHANGE stamp and a pull-out punch.",
    "macro": "duel",
    "args": {
@@ -3050,13 +3050,13 @@
      "type": "lowerThird",
      "text": "ZIDANE · MATERAZZI",
      "sub": "BERLIN 2006",
-     "t": 0.1,
-     "dur": 0.7
+     "t": 0.093,
+     "dur": 0.654
     },
     {
      "type": "stamp",
      "text": "SENT OFF",
-     "t": 2.65,
+     "t": 2.477,
      "x": 1450,
      "y": 330,
      "color": "#ff3b3b"
@@ -3064,7 +3064,7 @@
     {
      "type": "stamp",
      "text": "NO CHANGE",
-     "t": 4.17,
+     "t": 3.897,
      "x": 1450,
      "y": 560,
      "color": "#ffd23f"
@@ -3082,7 +3082,7 @@
    "add": {
     "sfx": [
      {
-      "t": 3.85,
+      "t": 3.598,
       "src": "sfx/var_beep.wav",
       "volume": 0.35
      }
@@ -3090,7 +3090,7 @@
    },
    "punch": [
     {
-     "t": 4.65,
+     "t": 4.346,
      "mul": 1.1,
      "rot": -3
     }
@@ -3100,7 +3100,7 @@
   {
    "i": 28,
    "line": "Suárez's handball, 2010? Red card and penalty, already given.",
-   "dur": 4.56,
+   "dur": 4.262,
    "intent": "Suárez (Uruguay) palms the header off the line in 2010; cut on 'Red card' to the referee (bald) showing red, whistle; PENALTY and GIVEN stamps on the words.",
    "macro": "goalSequence.2",
    "args": {
@@ -3140,8 +3140,8 @@
      "type": "lowerThird",
      "text": "LUIS SUÁREZ",
      "sub": "URUGUAY #9",
-     "t": 0.1,
-     "dur": 1.6
+     "t": 0.093,
+     "dur": 1.495
     },
     {
      "type": "counter",
@@ -3155,13 +3155,13 @@
    ],
    "punch": [
     {
-     "t": 1.2,
+     "t": 1.121,
      "mul": 1.2
     }
    ],
    "cuts": [
     {
-     "at": 2.0,
+     "at": 1.869,
      "macro": "refereeCall.0",
      "args": {
       "who": "suarez",
@@ -3187,7 +3187,7 @@
       {
        "type": "stamp",
        "text": "PENALTY",
-       "t": 0.68,
+       "t": 0.636,
        "x": 1450,
        "y": 380,
        "color": "#ffd23f"
@@ -3195,7 +3195,7 @@
       {
        "type": "stamp",
        "text": "GIVEN",
-       "t": 1.88,
+       "t": 1.757,
        "x": 1450,
        "y": 580,
        "color": "#2fe6a0"
@@ -3212,7 +3212,7 @@
      ],
      "punch": [
       {
-       "t": 0.68,
+       "t": 0.636,
        "mul": 1.2
       }
      ],
@@ -3224,7 +3224,7 @@
   {
    "i": 29,
    "line": "Lampard's ghost goal, 2010? VAR gives it. Germany still win 4-1.",
-   "dur": 5.17,
+   "dur": 4.832,
    "intent": "Split: Lampard strikes (2010) | replay freezes with the ball ringed well over the line past Neuer. GOAL stamp on 'gives it', then GER 4-1 FT on 'win 4-1' (both on the grass, clear of the ring).",
    "macro": "splitScreen",
    "args": {
@@ -3298,16 +3298,16 @@
     {
      "type": "stamp",
      "text": "GOAL",
-     "t": 2.52,
+     "t": 2.355,
      "x": 1500,
      "y": 800,
      "color": "#2fe6a0",
-     "dur": 1.0
+     "dur": 0.935
     },
     {
      "type": "stamp",
      "text": "GER 4-1 · FT",
-     "t": 3.96,
+     "t": 3.701,
      "x": 1500,
      "y": 800,
      "color": "#ffd23f"
@@ -3316,7 +3316,7 @@
    "add": {
     "sfx": [
      {
-      "t": 2.32,
+      "t": 2.168,
       "src": "sfx/var_beep.wav",
       "volume": 0.35
      }
@@ -3327,7 +3327,7 @@
   {
    "i": 30,
    "line": "De Jong's kung-fu kick in the 2010 final? VAR makes it red. Spain win anyway.",
-   "dur": 5.81,
+   "dur": 5.43,
    "intent": "De Jong (Netherlands #8) plants his boot in Xabi Alonso's chest in the 2010 final: slow motion, freeze, push-in; RED CARD stamp on 'red'; pull out on 'Spain win' as the bug flips to 0-1 AET.",
    "macro": "duel",
    "args": {
@@ -3368,7 +3368,7 @@
      "homeColor": "#ff6c00",
      "awayColor": "#1b1f3b",
      "t": 0.0,
-     "dur": 4.41
+     "dur": 4.121
     },
     {
      "type": "bug",
@@ -3380,19 +3380,19 @@
      "event": "WORLD CUP FINAL 2010",
      "homeColor": "#ff6c00",
      "awayColor": "#1b1f3b",
-     "t": 4.41
+     "t": 4.121
     },
     {
      "type": "lowerThird",
      "text": "NIGEL DE JONG",
      "sub": "ON XABI ALONSO",
-     "t": 2.3,
-     "dur": 1.9
+     "t": 2.15,
+     "dur": 1.776
     },
     {
      "type": "stamp",
      "text": "RED CARD",
-     "t": 3.77,
+     "t": 3.523,
      "x": 1450,
      "y": 330,
      "color": "#ff3b3b"
@@ -3400,7 +3400,7 @@
     {
      "type": "stamp",
      "text": "SPAIN WIN",
-     "t": 4.81,
+     "t": 4.495,
      "x": 1450,
      "y": 560,
      "color": "#ffd23f"
@@ -3418,12 +3418,12 @@
    "add": {
     "sfx": [
      {
-      "t": 2.81,
+      "t": 2.626,
       "src": "sfx/var_beep.wav",
       "volume": 0.35
      },
      {
-      "t": 4.41,
+      "t": 4.121,
       "src": "sfx/tile_flip.wav",
       "volume": 0.4
      }
@@ -3431,7 +3431,7 @@
    },
    "punch": [
     {
-     "t": 4.41,
+     "t": 4.121,
      "mul": 0.8
     }
    ],
@@ -3440,7 +3440,7 @@
   {
    "i": 31,
    "line": "And Seville, 1982. Keeper Harald Schumacher charges out and smashes straight into Patrick Battiston.",
-   "dur": 7.0,
+   "dur": 6.542,
    "intent": "Seville 1982 at night, West Germany (white) and France (blue) lined up, Schumacher in goal; 1982 slams in. Cut to the charge: Schumacher leaps hip-first into Battiston in slow motion, freeze on impact.",
    "macro": "flyover",
    "args": {
@@ -3477,8 +3477,8 @@
     {
      "type": "title",
      "text": "1982",
-     "t": 0.92,
-     "dur": 1.3,
+     "t": 0.86,
+     "dur": 1.215,
      "y": 300,
      "sub": "SEVILLE · SEMI-FINAL"
     },
@@ -3495,7 +3495,7 @@
    "add": {
     "sfx": [
      {
-      "t": 0.92,
+      "t": 0.86,
       "src": "sfx/impact.wav",
       "volume": 0.45
      }
@@ -3503,14 +3503,14 @@
    },
    "punch": [
     {
-     "t": 0.92,
+     "t": 0.86,
      "mul": 1.15
     }
    ],
    "beat": "setup",
    "cuts": [
     {
-     "at": 2.3,
+     "at": 2.15,
      "macro": "duel",
      "args": {
       "a": {
@@ -3547,21 +3547,21 @@
        "event": "SEMI-FINAL 1982",
        "homeColor": "#ffffff",
        "awayColor": "#1f3a8a",
-       "t": 0.0
+       "t": -0.0
       },
       {
        "type": "lowerThird",
        "text": "HARALD SCHUMACHER",
        "sub": "WEST GERMANY GK",
-       "t": 0.1,
-       "dur": 1.4
+       "t": 0.093,
+       "dur": 1.308
       },
       {
        "type": "lowerThird",
        "text": "PATRICK BATTISTON",
        "sub": "FRANCE",
-       "t": 3.5,
-       "dur": 1.15
+       "t": 3.271,
+       "dur": 1.075
       },
       {
        "type": "counter",
@@ -3576,7 +3576,7 @@
      "add": {
       "sfx": [
        {
-        "t": 2.22,
+        "t": 2.074,
         "src": "sfx/impact.wav",
         "volume": 0.4
        }
@@ -3584,7 +3584,7 @@
      },
      "punch": [
       {
-       "t": 3.5,
+       "t": 3.271,
        "mul": 1.2
       }
      ],
@@ -3595,7 +3595,7 @@
   {
    "i": 32,
    "line": "Broken teeth, cracked ribs, a damaged vertebra. And no punishment at all.",
-   "dur": 5.24,
+   "dur": 4.897,
    "intent": "Battiston slumped on the grass, then out cold; the injury card rows land on 'teeth', 'ribs', 'vertebra'. Cut on 'And no punishment' to Schumacher bouncing the ball, bored, then a smug shrug: NO CARD. Music drops out after 'at all'.",
    "macro": "statReveal",
    "args": {
@@ -3642,13 +3642,13 @@
     },
     "camera": [
      {
-      "t": 0,
+      "t": 0.0,
       "x": 540,
       "y": 1120,
       "zoom": 1.0
      },
      {
-      "t": 3.2,
+      "t": 2.991,
       "x": 540,
       "y": 1150,
       "zoom": 1.12
@@ -3658,7 +3658,7 @@
    "acts": {
     "extra7": [
      {
-      "t": 0,
+      "t": 0.0,
       "pose": "hurtSlump",
       "expr": "pain",
       "look": [
@@ -3667,7 +3667,7 @@
       ]
      },
      {
-      "t": 1.7,
+      "t": 1.589,
       "pose": "lyingOut",
       "expr": "unconscious"
      }
@@ -3691,29 +3691,29 @@
        "damaged"
       ]
      ],
-     "t": 0.05,
+     "t": 0.047,
      "y": 150,
      "rowAt": [
-      0.32,
-      1.28,
-      2.32
+      0.299,
+      1.196,
+      2.168
      ]
     }
    ],
    "punch": [
     {
-     "t": 0.32,
+     "t": 0.299,
      "mul": 1.1
     },
     {
-     "t": 1.84,
+     "t": 1.72,
      "mul": 1.12
     }
    ],
    "beat": "setup",
    "cuts": [
     {
-     "at": 3.2,
+     "at": 2.991,
      "macro": "portrait",
      "args": {
       "who": "schumacher",
@@ -3741,12 +3741,12 @@
      "acts": {
       "schumacher": [
        {
-        "t": 0,
+        "t": -0.0,
         "pose": "idle",
         "expr": "bored"
        },
        {
-        "t": 0.6,
+        "t": 0.56,
         "pose": "shrug",
         "expr": "smug"
        }
@@ -3756,7 +3756,7 @@
       {
        "type": "stamp",
        "text": "NO CARD",
-       "t": 0.56,
+       "t": 0.523,
        "x": 1450,
        "y": 380,
        "color": "#ff3b3b"
@@ -3773,14 +3773,14 @@
      ],
      "punch": [
       {
-       "t": 0.56,
+       "t": 0.523,
        "mul": 1.2
       }
      ],
      "beat": "setup"
     },
     {
-     "at": 4.85,
+     "at": 4.533,
      "beat": "drop"
     }
    ]
@@ -3788,7 +3788,7 @@
   {
    "i": 33,
    "line": "VAR sends Schumacher off. France could reach the final instead of West Germany.",
-   "dur": 4.46,
+   "dur": 4.168,
    "intent": "Silence, then the boom on 'off': referee Charles Corver (grey hair) shows the red card, VAR RED CARD under his chin with a red flash and a shake. Cut on 'France' to French fans erupting: ALT TIMELINE, FRANCE IN THE FINAL.",
    "macro": "refereeCall.0",
    "args": {
@@ -3815,12 +3815,12 @@
    "patch": {
     "camera": [
      {
-      "t": 0,
+      "t": 0.0,
       "frame": "ms",
       "on": "referee"
      },
      {
-      "t": 4.46,
+      "t": 4.148,
       "frame": "ms",
       "on": "referee"
      }
@@ -3831,34 +3831,34 @@
      "type": "var",
      "verdict": "RED CARD",
      "t": 0.0,
-     "at": 1.44
+     "at": 1.346
     },
     {
      "type": "lowerThird",
      "text": "CHARLES CORVER",
      "sub": "REFEREE",
-     "t": 0.1,
-     "dur": 1.0,
+     "t": 0.093,
+     "dur": 0.935,
      "y": 820
     }
    ],
    "add": {
     "shake": [
      {
-      "t": 1.44,
+      "t": 1.346,
       "amt": 1.8,
-      "dur": 0.45
+      "dur": 0.421
      }
     ]
    },
    "beat": "drop",
    "cuts": [
     {
-     "at": 1.4,
+     "at": 1.308,
      "beat": "consequence"
     },
     {
-     "at": 2.0,
+     "at": 1.869,
      "macro": "crowdCutaway",
      "args": {
       "colors": [
@@ -3878,8 +3878,8 @@
        "type": "lowerThird",
        "text": "ALT TIMELINE",
        "sub": "FRANCE IN THE FINAL?",
-       "t": 0.2,
-       "dur": 2.1
+       "t": 0.187,
+       "dur": 1.963
       },
       {
        "type": "counter",
@@ -3893,7 +3893,7 @@
      ],
      "punch": [
       {
-       "t": 1.52,
+       "t": 1.421,
        "mul": 1.2
       }
      ]
@@ -3903,7 +3903,7 @@
   {
    "i": 34,
    "line": "But the champion is still Italy. VAR fixes mistakes. It doesn't rewrite every legend.",
-   "dur": 7.1,
+   "dur": 6.636,
    "intent": "Calm piano: Dino Zoff lifts the 1982 World Cup in Madrid (bug ITA 3-1 FRG). Cut on 'VAR fixes mistakes' to Zoff with the trophy, calm then a thumbs-up; the strip shows 1982 ITA solid; UNCHANGED on 'rewrite'. The music drops out after 'legend'.",
    "macro": "trophyLift",
    "args": {
@@ -3955,7 +3955,7 @@
    ],
    "punch": [
     {
-     "t": 1.26,
+     "t": 1.178,
      "mul": 1.2
     }
    ],
@@ -3965,7 +3965,7 @@
    },
    "cuts": [
     {
-     "at": 2.1,
+     "at": 1.963,
      "macro": "portrait",
      "args": {
       "who": "keeper",
@@ -3992,12 +3992,12 @@
      "acts": {
       "keeper": [
        {
-        "t": 0,
+        "t": -0.0,
         "pose": "crossed",
         "expr": "calm"
        },
        {
-        "t": 1.9,
+        "t": 1.775,
         "pose": "thumbsUp",
         "expr": "grin"
        }
@@ -4013,13 +4013,13 @@
        "hot": [
         1982
        ],
-       "t": 1.0,
+       "t": 0.934,
        "y": 760
       },
       {
        "type": "stamp",
        "text": "UNCHANGED",
-       "t": 2.52,
+       "t": 2.355,
        "x": 1450,
        "y": 380,
        "color": "#2fe6a0"
@@ -4028,8 +4028,8 @@
        "type": "lowerThird",
        "text": "DINO ZOFF",
        "sub": "ITALY · CHAMPIONS 1982",
-       "t": 0.2,
-       "dur": 0.75
+       "t": 0.187,
+       "dur": 0.701
       },
       {
        "type": "counter",
@@ -4043,18 +4043,18 @@
      ],
      "punch": [
       {
-       "t": 0.52,
+       "t": 0.486,
        "mul": 1.15
       },
       {
-       "t": 2.52,
+       "t": 2.355,
        "mul": 1.25
       }
      ],
      "beat": "question"
     },
     {
-     "at": 5.75,
+     "at": 5.374,
      "beat": "drop"
     }
    ]
@@ -6217,7 +6217,7 @@
   {
    "i": 58,
    "line": "Two more. And they come fast.",
-   "dur": 2.31,
+   "dur": 2.1,
    "intent": "Glitch sting, the music lifts: TWO MORE slams in, the strip with 2002 and 2006 outlined, FAST stamp; a riser into the next cut.",
    "macro": "brandSting",
    "args": {
@@ -6239,8 +6239,8 @@
     {
      "type": "title",
      "text": "TWO MORE",
-     "t": 0.06,
-     "dur": 2.2,
+     "t": 0.055,
+     "dur": 2.0,
      "y": 330
     },
     {
@@ -6255,14 +6255,14 @@
       2002,
       2006
      ],
-     "t": 0.9,
+     "t": 0.818,
      "y": 600,
      "scale": 1.2
     },
     {
      "type": "stamp",
      "text": "FAST",
-     "t": 1.74,
+     "t": 1.582,
      "x": 1500,
      "y": 860,
      "color": "#ff3b3b"
@@ -6280,7 +6280,7 @@
    "add": {
     "sfx": [
      {
-      "t": 0.31,
+      "t": 0.282,
       "src": "sfx/riser.wav",
       "volume": 0.4
      }
@@ -6291,15 +6291,15 @@
    },
    "beat": "build",
    "stingAt": [
-    0.06,
-    0.9,
-    1.74
+    0.055,
+    0.818,
+    1.582
    ]
   },
   {
    "i": 59,
    "line": "2002. Spain against South Korea. Two Spanish goals ruled out.",
-   "dur": 5.14,
+   "dur": 4.673,
    "intent": "2002 slams in over Spain (white) heading at goal against South Korea (red); SPAIN v SOUTH KOREA. Cut on 'Two Spanish goals' to a split of both goals; RULED OUT stamps on 'ruled out' with a whistle.",
    "macro": "goalSequence.1",
    "args": {
@@ -6332,15 +6332,15 @@
     {
      "type": "title",
      "text": "2002",
-     "t": 0.09,
-     "dur": 1.2,
+     "t": 0.082,
+     "dur": 1.091,
      "y": 420
     },
     {
      "type": "versus",
      "left": "SPAIN",
      "right": "SOUTH KOREA",
-     "t": 1.37,
+     "t": 1.245,
      "leftColor": "#ffffff",
      "rightColor": "#ff5a5a"
     },
@@ -6357,7 +6357,7 @@
    "add": {
     "sfx": [
      {
-      "t": 0.09,
+      "t": 0.082,
       "src": "sfx/impact.wav",
       "volume": 0.4
      }
@@ -6365,14 +6365,14 @@
    },
    "punch": [
     {
-     "t": 2.17,
+     "t": 1.973,
      "mul": 1.2
     }
    ],
    "beat": "turn",
    "cuts": [
     {
-     "at": 3.25,
+     "at": 2.955,
      "macro": "splitScreen",
      "args": {
       "a": {
@@ -6447,7 +6447,7 @@
       {
        "type": "stamp",
        "text": "RULED OUT",
-       "t": 1.16,
+       "t": 1.054,
        "x": 480,
        "y": 660,
        "color": "#ff3b3b"
@@ -6455,7 +6455,7 @@
       {
        "type": "stamp",
        "text": "RULED OUT",
-       "t": 1.3,
+       "t": 1.181,
        "x": 1440,
        "y": 660,
        "color": "#ff3b3b"
@@ -6473,7 +6473,7 @@
      "add": {
       "sfx": [
        {
-        "t": 1.16,
+        "t": 1.054,
         "src": "sfx/whistle_short.wav",
         "volume": 0.3
        }
@@ -6486,7 +6486,7 @@
   {
    "i": 60,
    "line": "With VAR, Spain could get them back. And the bracket opens wide.",
-   "dur": 4.42,
+   "dur": 4.018,
    "intent": "Spain's scorer (Morientes) celebrating as VAR says GOAL on 'back' (green flash, under his chin); then BRACKET OPENS: SEMI-FINAL SPAIN v GERMANY?; tilted punch on 'bracket'.",
    "macro": "goalSequence.3",
    "args": {
@@ -6522,20 +6522,20 @@
      "type": "var",
      "verdict": "GOAL",
      "t": 0.0,
-     "at": 1.85,
-     "dur": 2.3
+     "at": 1.682,
+     "dur": 2.091
     },
     {
      "type": "lowerThird",
      "text": "BRACKET OPENS",
      "sub": "SEMI-FINAL: SPAIN v GERMANY?",
-     "t": 2.6,
-     "dur": 1.8
+     "t": 2.364,
+     "dur": 1.634
     }
    ],
    "punch": [
     {
-     "t": 2.81,
+     "t": 2.555,
      "mul": 1.25,
      "rot": 3
     }
@@ -6545,7 +6545,7 @@
   {
    "i": 61,
    "line": "Same tournament. Belgium's Marc Wilmots heads in against Brazil. Disallowed.",
-   "dur": 5.1,
+   "dur": 4.636,
    "intent": "Marc Wilmots (Belgium, red) in close-up, focused. Cut on 'heads in' to his header against Brazil; DISALLOWED stamp and whistle on 'Disallowed'.",
    "macro": "portrait",
    "args": {
@@ -6588,8 +6588,8 @@
      "type": "lowerThird",
      "text": "MARC WILMOTS",
      "sub": "BELGIUM",
-     "t": 1.0,
-     "dur": 1.15
+     "t": 0.909,
+     "dur": 1.045
     },
     {
      "type": "counter",
@@ -6603,14 +6603,14 @@
    ],
    "punch": [
     {
-     "t": 1.21,
+     "t": 1.1,
      "mul": 1.2
     }
    ],
    "beat": "turn",
    "cuts": [
     {
-     "at": 2.2,
+     "at": 2.0,
      "macro": "goalSequence.1",
      "args": {
       "scorer": "extra3",
@@ -6647,7 +6647,7 @@
       {
        "type": "stamp",
        "text": "DISALLOWED",
-       "t": 1.97,
+       "t": 1.791,
        "x": 1480,
        "y": 380,
        "color": "#ff3b3b"
@@ -6665,7 +6665,7 @@
      "add": {
       "sfx": [
        {
-        "t": 1.97,
+        "t": 1.791,
         "src": "sfx/whistle_short.wav",
         "volume": 0.3
        }
@@ -6673,7 +6673,7 @@
      },
      "punch": [
       {
-       "t": 0.75,
+       "t": 0.682,
        "mul": 1.2
       }
      ],
@@ -6684,7 +6684,7 @@
   {
    "i": 62,
    "line": "The referee later admitted he got it wrong.",
-   "dur": 2.34,
+   "dur": 2.127,
    "intent": "Referee Peter Prendergast at a press table, embarrassed, then a resigned shrug; WRONG stamp on 'wrong'.",
    "macro": "pressConference",
    "args": {
@@ -6709,7 +6709,7 @@
    "acts": {
     "ref_young": [
      {
-      "t": 0,
+      "t": 0.0,
       "pose": "talk",
       "expr": "embarrassed",
       "look": [
@@ -6718,7 +6718,7 @@
       ]
      },
      {
-      "t": 1.37,
+      "t": 1.245,
       "pose": "shrug",
       "expr": "sad",
       "look": [
@@ -6733,13 +6733,13 @@
      "type": "lowerThird",
      "text": "PETER PRENDERGAST",
      "sub": "REFEREE · 2002",
-     "t": 0.1,
-     "dur": 1.4
+     "t": 0.091,
+     "dur": 1.273
     },
     {
      "type": "stamp",
      "text": "WRONG",
-     "t": 2.01,
+     "t": 1.827,
      "x": 1480,
      "y": 380,
      "color": "#ff3b3b"
@@ -6756,11 +6756,11 @@
    ],
    "punch": [
     {
-     "t": 0.77,
+     "t": 0.7,
      "mul": 1.15
     },
     {
-     "t": 2.01,
+     "t": 1.827,
      "mul": 1.3
     }
    ],
@@ -6769,7 +6769,7 @@
   {
    "i": 63,
    "line": "VAR says goal. The eventual champions are suddenly in a real fight. That's five.",
-   "dur": 6.1,
+   "dur": 6.045,
    "intent": "In silence, VAR rules: Wilmots' header goes in, VAR GOAL lands on 'goal' with the boom. Cut to a split, Ronaldo (#9) and Rivaldo (#10), Brazil 2002, both suddenly worried: REAL FIGHT; badge 4/6 to 5/6 on 'five'.",
    "macro": "goalSequence.2",
    "args": {
@@ -6797,18 +6797,18 @@
     {
      "type": "var",
      "verdict": "GOAL",
-     "t": 0.0,
-     "at": 1.13
+     "t": 0.5,
+     "at": 1.527
     }
    ],
    "beat": "drop",
    "cuts": [
     {
-     "at": 1.1,
+     "at": 1.5,
      "beat": "consequence"
     },
     {
-     "at": 1.9,
+     "at": 2.227,
      "macro": "splitScreen",
      "args": {
       "a": {
@@ -6870,14 +6870,14 @@
        "type": "lowerThird",
        "text": "BRAZIL",
        "sub": "EVENTUAL CHAMPIONS",
-       "t": 0.1,
-       "dur": 1.9,
+       "t": 0.091,
+       "dur": 1.727,
        "y": 760
       },
       {
        "type": "stamp",
        "text": "REAL FIGHT",
-       "t": 2.51,
+       "t": 2.282,
        "x": 960,
        "y": 760,
        "color": "#ff3b3b"
@@ -6891,7 +6891,7 @@
        "of": 6,
        "t": -1,
        "dur": 99,
-       "at": 3.63
+       "at": 3.3
       }
      ],
      "beat": "consequence"
@@ -6901,7 +6901,7 @@
   {
    "i": 64,
    "line": "2006. Italy against Australia. Last seconds. Fabio Grosso goes down.",
-   "dur": 6.06,
+   "dur": 5.509,
    "intent": "2006 slams in over Kaiserslautern at night, Italy (blue) and Australia lined up. Cut on 'Last seconds' to the box: Lucas Neill slides, Fabio Grosso goes down in slow motion; whistle.",
    "macro": "flyover",
    "args": {
@@ -6938,15 +6938,15 @@
     {
      "type": "title",
      "text": "2006",
-     "t": 0.09,
-     "dur": 1.2,
+     "t": 0.082,
+     "dur": 1.091,
      "y": 300
     },
     {
      "type": "versus",
      "left": "ITALY",
      "right": "AUSTRALIA",
-     "t": 1.37,
+     "t": 1.245,
      "leftColor": "#5aa9ff",
      "rightColor": "#ffd23f"
     },
@@ -6963,7 +6963,7 @@
    "add": {
     "sfx": [
      {
-      "t": 0.09,
+      "t": 0.082,
       "src": "sfx/impact.wav",
       "volume": 0.4
      }
@@ -6971,14 +6971,14 @@
    },
    "punch": [
     {
-     "t": 1.37,
+     "t": 1.245,
      "mul": 1.15
     }
    ],
    "beat": "turn",
    "cuts": [
     {
-     "at": 3.1,
+     "at": 2.818,
      "macro": "duel",
      "args": {
       "a": {
@@ -7020,8 +7020,8 @@
        "type": "lowerThird",
        "text": "FABIO GROSSO",
        "sub": "ITALY #3",
-       "t": 0.4,
-       "dur": 1.2
+       "t": 0.364,
+       "dur": 1.091
       },
       {
        "type": "counter",
@@ -7036,7 +7036,7 @@
      "add": {
       "sfx": [
        {
-        "t": 2.45,
+        "t": 2.227,
         "src": "sfx/whistle_short.wav",
         "volume": 0.3
        }
@@ -7044,7 +7044,7 @@
      },
      "punch": [
       {
-       "t": 1.23,
+       "t": 1.118,
        "mul": 1.15
       }
      ],
@@ -7055,7 +7055,7 @@
   {
    "i": 65,
    "line": "Penalty. Italy go through, and go on to lift the trophy.",
-   "dur": 3.62,
+   "dur": 3.291,
    "intent": "Referee Luis Medina Cantalejo points to the spot. Cut on 'Italy go through' to Fabio Cannavaro lifting the 2006 World Cup in Berlin with Grosso and Totti.",
    "macro": "refereeCall.0",
    "args": {
@@ -7105,7 +7105,7 @@
    "beat": "turn",
    "cuts": [
     {
-     "at": 0.95,
+     "at": 0.864,
      "macro": "trophyLift",
      "args": {
       "who": "extra4",
@@ -7135,8 +7135,8 @@
        "type": "lowerThird",
        "text": "FABIO CANNAVARO",
        "sub": "ITALY · CHAMPIONS 2006",
-       "t": 0.9,
-       "dur": 1.6
+       "t": 0.818,
+       "dur": 1.455
       },
       {
        "type": "counter",
@@ -7150,7 +7150,7 @@
      ],
      "punch": [
       {
-       "t": 1.78,
+       "t": 1.618,
        "mul": 1.2
       }
      ],
@@ -7161,7 +7161,7 @@
   {
    "i": 66,
    "line": "VAR takes a long look at that dive. Six.",
-   "dur": 4.61,
+   "dur": 3.895,
    "intent": "VAR takes a long look: replay wipe, Grosso's fall in very slow motion, freeze with a ring on the contact, VAR CHECKING. Cut on 'Six' to Cannavaro with the trophy turning to dread; badge 5/6 to 6/6; riser into the recount.",
    "macro": "replayFreeze",
    "args": {
@@ -7206,18 +7206,18 @@
    "ui": [],
    "punch": [
     {
-     "t": 0.89,
+     "t": 0.809,
      "mul": 1.15
     }
    ],
    "beat": "review",
    "cuts": [
     {
-     "at": 2.3,
+     "at": 2.091,
      "beat": "drop"
     },
     {
-     "at": 2.7,
+     "at": 2.455,
      "macro": "portrait",
      "args": {
       "who": "extra4",
@@ -7244,12 +7244,12 @@
      "acts": {
       "extra4": [
        {
-        "t": 0,
+        "t": -0.0,
         "pose": "crossed",
         "expr": "calm"
        },
        {
-        "t": 0.19,
+        "t": 0.172,
         "pose": "slump",
         "expr": "dread"
        }
@@ -7265,19 +7265,19 @@
        "of": 6,
        "t": -1,
        "dur": 99,
-       "at": 0.19
+       "at": 0.172
       }
      ],
      "punch": [
       {
-       "t": 0.19,
+       "t": 0.172,
        "mul": 1.25
       }
      ],
      "add": {
       "sfx": [
        {
-        "t": 0.0,
+        "t": -0.0,
         "src": "sfx/riser.wav",
         "volume": 0.4
        }
@@ -7285,7 +7285,7 @@
      },
      "beat": "build",
      "stingAt": [
-      0.19
+      0.172
      ]
     }
    ]
@@ -7478,7 +7478,7 @@
   {
    "i": 69,
    "line": "And that trophy cabinet I said gets turned upside down? It's West Germany's.",
-   "dur": 4.02,
+   "dur": 4.92,
    "intent": "The loop closes: the silhouette team and its '?' board from the hook return, the frame tilts on 'upside down'; silence; on 'It's' a white flash reveals West Germany lifting the 1990 World Cup in Rome (Matthäus, Völler, Brehme): WEST GERMANY.",
    "macro": "trophyLift",
    "args": {
@@ -7564,7 +7564,7 @@
      "beat": "drop"
     },
     {
-     "at": 2.85,
+     "at": 3.75,
      "macro": "trophyLift",
      "args": {
       "who": "extra4",
@@ -7598,7 +7598,7 @@
        "text": "WEST GERMANY",
        "sub": "1966 · 1974 · 1990",
        "t": 0.25,
-       "dur": 0.92
+       "dur": 0.9
       },
       {
        "type": "counter",

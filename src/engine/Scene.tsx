@@ -16,7 +16,7 @@ import {ArenaView} from '../world/ArenaView';
 import {actorId, actorPos, ballAt, headInfo, markPoint, shotCamera, shotClocks} from './sceneMath';
 import {LightCtx, STYLE} from './style';
 import type {ActorSpec, Episode, GradeName, MarkSpec, Shot} from './types';
-import {DUCK_DB, dbToGain, episodeCues, speechAt} from './sound';
+import {DUCK_DB, dbToGain, dropMute, episodeCues, speechAt} from './sound';
 import {Captions, chunkWords, timeWords, type Word} from './ui/Captions';
 import {NameTag, Overlay} from './ui/Overlays';
 import {clamp, ease, noise1, sampleTrack} from './util';
@@ -600,6 +600,7 @@ export const EpisodeView: React.FC<{ep: Episode}> = ({ep}) => {
 								let g = dbToGain(c.gain);
 								if (c.duck) g *= dbToGain(duck * speechAt(ep.words, c.at + t));
 								if (c.fade && c.dur) g *= Math.min(1, t / c.fade, (c.dur - t) / c.fade);
+								if (c.mute) g *= dropMute(c.mute, c.at + t);
 								return Math.max(0, g);
 							}}
 						/>

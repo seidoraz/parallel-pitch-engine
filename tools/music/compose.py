@@ -4,9 +4,13 @@ Parallel Pitch music composer: procedural background score, code only (no sample
 Input JSON (written by scripts/music.mjs):
   {"id": "...", "total": 27.4, "seed": "...", "sections": [{"start": 0, "end": 4.1, "mood": "intro"}, ...]}
   optional "hits": [seconds, ...]  (tom + kick stings, from shot.stingAt)
+  optional "chapters": [{"start": s, "key": semitones, "bpm": +-bpm, "db": +-dB, "style": "piano"}, ...] with
+    "chapter": index on each section (long videos): every chapter gets its own key and tempo (offsets from the
+    seed's root and bpm), a level offset (0.4 s ramps at the chapter starts) and optionally a piano-led sparse style.
 Moods: intro, tension, build, action, triumph, groove, calm, review, drop.
   review: heartbeat tension (kick lub-dub on every bar's beats, 16th hats, dark Phrygian pad, tension arp)
-  drop:   silence (only the previous section's reverb tail); a boom lands on the first beat of the next section
+  drop:   HARD silence: everything that started before the drop (music, drums, bass, their reverb tails) is cut
+          with a 30 ms cosine fade that ends exactly on the drop's start; a boom lands on the first frame after it
 
 Sound: hybrid sports/cinematic score. Synthesised drums (kick, snare, clap, hats, toms), sub bass that
 follows the chords, detuned saw pad, plucked arpeggio, brass-like stabs, felt-piano for calm parts, risers
@@ -241,14 +245,21 @@ LAYERS = {
 }
 
 
+GATE = 0.03  # s: the cosine fade that closes everything before a drop
+
+
+def gate_fade(k):
+    """k samples of a cosine fade 1 -> 0"""
+    return 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, max(1, k)))
+
+
 def compose(tl):
     seed = tl.get('seed', tl['id'])
     rng = np.random.default_rng(H(seed) % (2 ** 32))
     total = float(tl['total'])
-    bpm = [100, 104, 110, 116, 120, 124][H(seed + 'bpm') % 6]
-    beat = 60.0 / bpm
-    bar = 4 * beat
-    root = 45 + (H(seed + 'key') % 7)  # A2..D#3 region for bass, chords an octave+ up
+    bpm0 = [100, 104, 110, 116, 120, 124][H(seed + 'bpm') % 6]
+    root0 = 45 + (H(seed + 'key') % 7)  # A2..D#3 region for bass, chords an octave+ up
+    chapters = tl.get('chapters') or []
     n = int((total + 3) * SR)
     drums = np.zeros((n, 2))
     music = np.zeros((n, 2))
@@ -258,7 +269,9 @@ def compose(tl):
     K, S, C = kick(rng), snare(rng), clap(rng)
     HC, HO = hat(rng), hat(rng, True)
 
-    def put(buf, x, at, gain=1.0, pan=0.0):
+    cut_at = [None]  # the drop start that closes the sounds being placed (None = no gate)
+
+    def put(buf, x, at, gain=1.0, pan=0.0, gate=True):
         i = int(at * SR)
         if i >= len(buf) or i < 0:
             return
@@ -266,39 +279,72 @@ def compose(tl):
             l, r = (1 - max(0, pan)), (1 + min(0, pan))
             x = np.stack([x * l, x * r], 1) if buf.ndim == 2 else x
         k = min(len(x), len(buf) - i)
-        buf[i:i + k] += x[:k] * gain
+        x = x[:k] * gain
+        c = cut_at[0] if gate else None
+        if c is not None:
+            # hard gate: nothing placed before a drop sounds inside it (30 ms cosine fade ending on the drop)
+            j = int(round(c * SR)) - i
+            if j <= 0:
+                return
+            if j < k:
+                g = int(GATE * SR)
+                x = x[:j].copy()
+                a = max(0, j - g)
+                shp = gate_fade(j - a)
+                x[a:j] *= shp[:, None] if x.ndim == 2 else shp
+                k = j
+        buf[i:i + k] += x
 
     secs = tl['sections']
-    # snap section starts to the beat grid, except at drops: a drop starts and ends exactly on its cut, so the
-    # silence and the boom after it land on the picture
+    # per section: chapter key / tempo / style
+    for s in secs:
+        ch = chapters[s['chapter']] if chapters and s.get('chapter') is not None and s['chapter'] < len(chapters) else {}
+        s['bpm'] = bpm0 + int(ch.get('bpm', 0))
+        s['root'] = root0 + int(ch.get('key', 0))
+        s['style'] = ch.get('style')
+    # snap section starts to the beat grid (of the section's own tempo), except at drops: a drop starts and ends
+    # exactly on its cut, so the silence and the boom after it land on the picture
     for i, s in enumerate(secs):
         at_drop = s['mood'] == 'drop' or (i > 0 and secs[i - 1]['mood'] == 'drop')
-        s['qs'] = s['start'] if at_drop else round(s['start'] / beat) * beat
+        bt = 60.0 / s['bpm']
+        s['qs'] = s['start'] if at_drop else round(s['start'] / bt) * bt
+        if i > 0:
+            s['qs'] = max(s['qs'], secs[i - 1]['qs'])
+    drops = [s['qs'] for s in secs if s['mood'] == 'drop']
+    next_drop = lambda t: next((d for d in drops if d > t + 1e-6), None)
+    bpm, root = secs[0]['bpm'] if secs else bpm0, secs[0]['root'] if secs else root0
     for si, s in enumerate(secs):
+        bpm, root = s['bpm'], s['root']
+        beat = 60.0 / bpm
+        bar = 4 * beat
+        piano_only = s['style'] == 'piano' and s['mood'] != 'drop'
+        cut_at[0] = None if s['mood'] == 'drop' else next_drop(s['qs'] - 1e-3)
         mood = s['mood'] if s['mood'] in LAYERS else 'groove'
         mode, prog = PROG[mood]
         kk, sn, hh, bs, pd, ar, st, pn, tm = LAYERS[mood]
+        if piano_only:  # piano-led, sparse: felt piano + a low soft pad + a bass note per bar, no drums
+            kk, sn, hh, bs, pd, ar, st, pn, tm = 0, 0, 0, 1, 1, 0, 0, 1, 0
         a = s['qs']
         b = secs[si + 1]['qs'] if si + 1 < len(secs) else total + 0.5
         nxt = secs[si + 1]['mood'] if si + 1 < len(secs) else None
         if mood == 'drop':
             # silence; the next section enters on a boom (and a short riser inside the drop leads into it)
             if si + 1 < len(secs):
-                put(music, boom(rng), b, 0.8)
-                put(music, HO, b, 0.45)
+                put(music, boom(rng), b, 0.8, gate=False)
+                put(music, HO, b, 0.45, gate=False)
                 if nxt in ('action', 'triumph', 'review') and b - a > 0.6:
                     d = min(1.2, (b - a) * 0.6)
-                    put(music, np.stack([riser(d, rng)] * 2, 1), b - d, 0.3)
+                    put(music, np.stack([riser(d, rng)] * 2, 1), b - d, 0.3, gate=False)
             continue
         if b - a < beat * 0.5:
             continue
         prev = secs[si - 1]['mood'] if si > 0 else None
         # big hit when entering action / triumph (not after a drop: the drop already put its boom here)
-        if mood in ('action', 'triumph') and si > 0 and prev != 'drop':
+        if mood in ('action', 'triumph') and si > 0 and prev != 'drop' and not piano_only:
             put(music, boom(rng), a, 0.75)
             put(music, HO, a, 0.5)
         # riser into the next big section, and into a review bed
-        if nxt in ('action', 'triumph', 'review') and b - a > 1.2:
+        if nxt in ('action', 'triumph', 'review') and b - a > 1.2 and not piano_only:
             d = min(2.0, b - a)
             put(music, np.stack([riser(d, rng)] * 2, 1), b - d, 0.35)
         t = a
@@ -311,15 +357,18 @@ def compose(tl):
             if bi % 4 == 0 or t == a:
                 dur = min(bar, b - t)
                 if pd:
-                    put(music, pad_chord(ch, dur + 0.3, 0.75 if mood in ('triumph', 'action') else 0.0 if mood == 'review' else 0.35), t, 0.9 if mood != 'calm' else 0.7)
+                    put(music, pad_chord(ch, dur + 0.3, 0.1 if piano_only else 0.75 if mood in ('triumph', 'action') else 0.0 if mood == 'review' else 0.35), t, 0.6 if piano_only else 0.9 if mood != 'calm' else 0.7)
                 if pn:
                     for k, m in enumerate(ch):
-                        put(music, piano(m + 12, dur), t + k * 0.12, 0.8, pan=(k - 1) * 0.3)
+                        put(music, piano(m + 12, dur), t + k * (beat * 0.5 if piano_only else 0.12), 1.5 if piano_only else 0.8, pan=(k - 1) * 0.3)
             if bs:
                 bm = chord(root - 12, mode, deg)[0]
-                if mood in ('action', 'triumph', 'groove'):
+                if mood in ('action', 'triumph', 'groove') and not piano_only:
                     for h8 in (0, 0.5):
                         put(bassbus, bass_note(bm + (12 if (h8 and step % 2) else 0), beat / 2 * 0.95, 1.6), t + h8 * beat)
+                elif piano_only:
+                    if bi % 4 == 0 or t == a:
+                        put(bassbus, bass_note(bm, beat * 3.5, 1.0), t, 0.7)
                 elif bi % 2 == 0 or mood in ('tension', 'review'):
                     put(bassbus, bass_note(bm, beat * (2 if mood not in ('tension', 'review') else 1) * 0.95, 1.2), t)
             if ar:
@@ -355,7 +404,7 @@ def compose(tl):
                 if mood != 'intro':
                     put(drums, tom(note_hz(root - 5), rng), t + beat * 0.75, 0.4)
             # snare roll in the last bar before triumph
-            if nxt == 'triumph' and b - t <= bar + 1e-6 and sn:
+            if nxt == 'triumph' and b - t <= bar + 1e-6 and sn and not piano_only:
                 for q in range(4):
                     put(drums, S, t + q * beat / 4, 0.25 + 0.15 * q)
             t += beat
@@ -363,7 +412,10 @@ def compose(tl):
 
     # stings from the plan (shot.stingAt): tom + kick on each, so a build climbs audibly with every hit
     for h in tl.get('hits', []):
-        put(drums, tom(note_hz(root - 7), rng), h, 0.8)
+        hs = next((x for x in reversed(secs) if x['qs'] <= h + 1e-6), secs[0] if secs else None)
+        hr = hs['root'] if hs else root0
+        cut_at[0] = next_drop(h)
+        put(drums, tom(note_hz(hr - 7), rng), h, 0.8)
         put(drums, K, h, 0.9)
         hits.append(h)
 
@@ -376,29 +428,54 @@ def compose(tl):
             env[i:i + k] = np.minimum(env[i:i + k], 1 - 0.55 * np.exp(-np.arange(k) / SR / 0.09))
     music *= env[:, None]
     bassbus *= env
-    # room reverb on the music bus
+    # room reverb on the music bus, one slice per stretch between drops: a slice's tail is gated at the next drop
+    # start (30 ms cosine), so no reverb rings into a drop or comes back after it
     irn = int(1.6 * SR)
     t = np.arange(irn) / SR
-    rv = np.zeros_like(music)
+    irs = []
     for c in range(2):
         ir = rng.standard_normal(irn) * np.exp(-t / 0.35)
         ir = lpf(ir, 5000)
         ir /= np.sqrt((ir ** 2).sum()) * 6
-        rv[:, c] = signal.fftconvolve(music[:, c], ir)[:n]
+        irs.append(ir)
+    rv = np.zeros_like(music)
+    edges = [0] + [int(round(d * SR)) for d in drops] + [n]
+    for a0, b0 in zip(edges[:-1], edges[1:]):
+        if b0 <= a0:
+            continue
+        for c in range(2):
+            y = signal.fftconvolve(music[a0:b0, c], irs[c])
+            if b0 < n:  # gate at the drop
+                y = y[:b0 - a0]
+                g = min(int(GATE * SR), len(y))
+                y[len(y) - g:] *= gate_fade(g)
+            k = min(len(y), n - a0)
+            rv[a0:a0 + k, c] += y[:k]
     mix = drums * 0.9 + music + rv * 0.6 + np.stack([lpf(bassbus, 900)] * 2, 1) * 0.9
     mix = hpf(mix.T, 28).T
     mix = np.tanh(mix * 1.3) / np.tanh(1.3)
     mix = mix[: int(total * SR)]
+    # per-chapter level (dB), 0.4 s ramps at the chapter starts
+    if chapters:
+        tt_ = np.arange(len(mix)) / SR
+        lvl = np.zeros(len(mix))
+        prev_db = 0.0
+        for c in chapters:
+            db = float(c.get('db', 0))
+            k = np.clip((tt_ - c['start']) / 0.4, 0, 1)
+            lvl += (db - prev_db) * k
+            prev_db = db
+        mix *= (10 ** (lvl / 20))[:, None]
     # loop-friendly ends: short fades so the restart of the Short is clean
     f = int(0.25 * SR)
     mix[:f] *= np.linspace(0, 1, f)[:, None]
     mix[-f:] *= np.linspace(1, 0, f)[:, None]
     mix /= np.abs(mix).max() + 1e-9
-    return (mix * 0.89), bpm, root
+    return (mix * 0.89), bpm0, root0
 
 
 if __name__ == '__main__':
     tl = json.load(open(sys.argv[1], encoding='utf8'))
     out, bpm, root = compose(tl)
     wavfile.write(sys.argv[2], SR, (out * 32767).astype(np.int16))
-    print(f'{tl["id"]}: {len(out) / SR:.1f}s, {bpm} bpm, root midi {root}')
+    print(f'{tl["id"]}: {len(out) / SR:.1f}s, {bpm} bpm, root midi {root}' + (f', {len(tl["chapters"])} chapters' if tl.get('chapters') else ''))

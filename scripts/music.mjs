@@ -5,9 +5,13 @@
 // When ANY shot of an episode has a `beat`, the plan rules: shots without one keep the previous shot's mood
 // (no guessing from the shot content). Episodes with no beats at all fall back to the shot heuristics.
 // `stingAt` on a shot (shot seconds) adds a tom + kick hit at each time (e.g. every tally flip).
+// `ep.chapters` (long videos): sections never merge across a chapter start; each section carries its chapter index
+// and the chapter list (key / bpm / dB offsets, style) goes to the composer.
+// Loudness: one static gain to the target (measured with loudnorm), so the per-chapter levels and the drops stay
+// as composed (a dynamic loudnorm would flatten them).
 // Usage: node scripts/music.mjs <Id> [--lufs -20]  (same level the old beds used; episodes play it at musicVolume ~0.45)
 import {build} from 'esbuild';
-import {execFileSync} from 'node:child_process';
+import {execFileSync, spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
@@ -56,7 +60,8 @@ const raw = ep.shots.map((s, i) => {
 	const m = s.beat ? moodOf(s.beat) : planned ? prevMood : i > lastReal ? 'calm' : guess(s, i, ep.shots.length);
 	prevMood = m;
 	for (const h of s.stingAt ?? []) if (h >= 0 && h < d) hits.push(+(t + h).toFixed(3));
-	const r = {start: t, end: t + d, mood: m};
+	const ch = (ep.chapters ?? []).reduce((k, c, j) => (c.start <= t + 1e-3 ? j : k), 0);
+	const r = {start: t, end: t + d, mood: m, chapter: ep.chapters ? ch : undefined};
 	t += d;
 	return r;
 });
@@ -65,7 +70,7 @@ const raw = ep.shots.map((s, i) => {
 const sections = [];
 for (const r of raw) {
 	const last = sections[sections.length - 1];
-	if (last && (last.mood === r.mood || (r.end - r.start < 1.5 && !UNMERGED.includes(r.mood) && !UNMERGED.includes(last.mood)))) last.end = r.end;
+	if (last && last.chapter === r.chapter && (last.mood === r.mood || (r.end - r.start < 1.5 && !UNMERGED.includes(r.mood) && !UNMERGED.includes(last.mood)))) last.end = r.end;
 	else sections.push({...r});
 }
 // seamless loop: compose LOOP s past the end, then fold that overhang onto the start (crossfade), so when the
@@ -73,12 +78,12 @@ for (const r of raw) {
 const LOOP = 1.2;
 const looped = ep.shots.length > 1 && ep.shots[ep.shots.length - 1].dur < 0.8; // has a withLoop tail
 if (looped) sections[sections.length - 1].end += LOOP;
-const tl = {id, total: looped ? t + LOOP : t, seed: ep.id, sections, hits};
+const tl = {id, total: looped ? t + LOOP : t, seed: ep.id, sections, hits, ...(ep.chapters ? {chapters: ep.chapters} : {})};
 const json = path.join(tmp, `${id}.json`);
 fs.writeFileSync(json, JSON.stringify(tl, null, 1));
 const wav = path.join(tmp, `${id}.wav`);
 console.log(execFileSync('python', [path.join(root, 'tools', 'music', 'compose.py'), json, wav], {encoding: 'utf8'}).trim());
-console.log(sections.map((s) => `${s.start.toFixed(1)}-${s.end.toFixed(1)} ${s.mood}`).join(' | '));
+console.log(sections.map((s) => `${s.start.toFixed(1)}-${s.end.toFixed(1)} ${s.mood}${s.chapter !== undefined ? `@${s.chapter}` : ''}`).join(' | '));
 const mp3 = path.join(root, 'public', 'music', `${id}.mp3`);
 let src = wav;
 if (looped) {
@@ -88,6 +93,12 @@ if (looped) {
 	const fc = `[0]atrim=start=0:end=${T},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=${LOOP}:curve=qsin[m];[1]atrim=start=${T}:end=${E},asetpts=PTS-STARTPTS,afade=t=out:st=0:d=${LOOP}:curve=qsin,apad[o];[m][o]amix=inputs=2:duration=first:normalize=0[a]`;
 	execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', wav, '-i', wav, '-filter_complex', fc, '-map', '[a]', src]);
 }
-execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', src, '-af', `loudnorm=I=${lufs}:TP=-1.5:LRA=11`, '-ar', '44100', '-b:a', '192k', mp3]);
+// static gain to the target loudness (measured first); a limiter guards the true peak only when the gain is positive
+const meas = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', src, '-af', 'loudnorm=print_format=json', '-f', 'null', '-'], {encoding: 'utf8'}).stderr;
+const inI = Number(JSON.parse(meas.slice(meas.lastIndexOf('{'), meas.lastIndexOf('}') + 1)).input_i);
+const gain = lufs - inI;
+const af = `volume=${gain.toFixed(2)}dB${gain > 0 ? ',alimiter=limit=0.84:level=false' : ''}`;
+execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', src, '-af', af, '-ar', '44100', '-b:a', '192k', mp3]);
+console.log(`loudness: ${inI.toFixed(1)} LUFS -> ${lufs} (static ${gain >= 0 ? '+' : ''}${gain.toFixed(1)} dB)`);
 if (looped) console.log(`loop: last ${LOOP} s folded onto the start`);
 console.log('->', path.relative(root, mp3));

@@ -123,7 +123,7 @@ Shape of one cut: `{at, macro?, args?, crop?, grade?, camera?, ui?, add?, remove
 | `question` | calm | felt piano, no drums |
 | `build` | build | minor, toms |
 | `review` | review | **heartbeat**: lub-dub kick, 16th hats at low level, dark Phrygian pad (lpf 900 Hz), tension arp; a riser leads into it |
-| `drop` | drop | **silence** (only the previous section's reverb tail), then a boom (gain 0.8) on the first frame of the next section; a short riser inside the drop when the next is action/triumph/review |
+| `drop` | drop | **hard silence** (v7): music, drums, bass and their reverb tails are cut by a 30 ms cosine fade that ends on the drop's first frame; crowd/ambience beds (`crowd_bed`, `room_tone`, `boots_run`, `crowd_chant`, `tunnel_steps`, `heartbeat`) are muted for the whole drop and fade back in 0.15 s after it; any other automatic cue that started before the drop is cut at its start. Sounds that START inside the drop (a `var` pill's beep, plan `sfx`, the verdict stamp) play: that is the hit in the silence. Then a boom (gain 0.8) on the first frame of the next section; a short riser inside the drop when the next is action/triumph/review |
 
   A mood name (`intro`, `tension`, `action`, `triumph`, `groove`, `calm`, `review`, `drop`, `build`) is also accepted
   as `beat`. An unknown value stops `scripts/music.mjs` with an error.
@@ -136,6 +136,17 @@ Shape of one cut: `{at, macro?, args?, crop?, grade?, camera?, ui?, add?, remove
 * `stingAt` (shot seconds; per cut segment = segment seconds): a tom + kick hit in the music at each time (the
   recount: one per flip, so the build climbs). Use it only on build-ups; tally flips already get their SFX (§6).
 * Run `node scripts/music.mjs VarWorldCups` after any plan change that moves beats.
+* **Chapters (v7).** `episode.chapters` (VarWorldCups: from the VO chapters, `CHAPTER_MUSIC` in
+  `src/episodes/var-world-cups.ts`) gives each chapter its own key (semitones) and tempo (bpm) offset, a level
+  offset (dB, 0.4 s ramp) and optionally `style: 'piano'` (piano-led, no drums; c4_nochange). Sections never merge
+  across a chapter start. The music is brought to −20 LUFS with one static gain, so these levels and the drops survive.
+* **VO re-pacing (v7).** `python3 tools/vo/repace.py <spec>` (spec: `tools/vo/specs/var-v7.json`; checks:
+  `tools/vo/test_repace.py`) time-stretches chapters (atempo), changes chapter end gaps, inserts silence before /
+  after / inside lines, and moves every plan time of the touched lines with the words (macro `args` excepted: the
+  retime rescales them). A pre-pause or an inside-line pause only stretches the macro (retime): if the picture must
+  wait for the word, move the macro's own keys in `args` by hand.
+* **Frame grid (v7).** Each VO line now ends on the frame nearest its VO end (the last segment of the line absorbs
+  the rounding of its cuts), so the picture no longer drifts against the voice (v6: up to 0.15 s).
 
 ---
 
@@ -294,17 +305,17 @@ CueIds for `cues` / file names for `sfx`:
 
 | trigger | sound (gain) |
 |---|---|
-| `ui` `stamp` | `stamp` at `t + 0.06` (−12) |
+| `ui` `stamp` | `stamp` at `t + 0.06` (**−15**, v7: stamps are punctuation; −6 is kept for verdicts) |
 | `ui` `var` | `var_beep` at `t` (−12); if the verdict lands inside the shot: `stamp` (−6) + `impact` (−6 red verdict / −9 green) at the verdict |
 | `ui` `chapter` | `impact` (−9) + `whoosh` (−14) at `t` |
 | `ui` `tally` | `tile_flip` at `t` when `t > 0.05` and no `deal` (−10); with `deal`: a soft `tile_flip` every second tile (−20); every `flips` year: `tile_flip` (−8) |
 | `ui` `score` | `tile_flip` at `t` when `t > 0.05` (−10) |
-| `ui` `counter` badge | on the change (`at`): `tile_flip` (−8) + `stamp` (−10) |
+| `ui` `counter` badge | on the change (`at`): `tile_flip` (−8) + `stamp` (−15) |
 | `ui` `counter` big | `tick` every 0.12 s while counting (−22, max 14) |
 | `ui` `lowerThird` | faint `whoosh` (−26) |
 | `ui` `headline` | `paper` (−7) |
 | `ui` `clock` | `tick` every second (−14) |
-| `ui` `decide` | `var_beep` at `t` (−10), `tick` per count number (−8), at the reveal `stamp` (−6) + `impact` (−9); open poll: `stamp` (−10) only |
+| `ui` `decide` | `var_beep` at `t` (−10), `tick` per count number (−8), at the reveal `stamp` (−6) + `impact` (−9); open poll: `stamp` (−6) only |
 | `transition` `whip` / `zoom` / `glitch` / `wipe` | `whoosh` −15 / `whoosh` −18 / `glitch` −12 / `whoosh` −12 at the cut |
 | split screen | `whoosh` (−12) |
 | set `stadium` / arena | `crowd_bed` (−14 + hype × 5), ducked |

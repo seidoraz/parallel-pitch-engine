@@ -194,11 +194,55 @@ const expandCuts = (main: Shot, cuts: Cut[]): Shot[] => {
 /** interpret a plan: one entry per VO line (durs = the VO line lengths), cuts expanded after the retime */
 export const planShots = (plan: PlanShot[], durs: number[], lines: string[]): Shot[] => {
 	if (plan.length !== durs.length) throw new Error(`var-world-cups: ${plan.length} plan shots for ${durs.length} VO lines`);
+	// every line ends on the frame nearest its VO end: the cut segments of a line are rounded to frames one by one,
+	// so without this the picture drifts against the voice (v6: up to 0.15 s late by the end); the last segment of
+	// each line absorbs the rounding
+	const fps = 30;
+	let cum = 0;
 	return retime(plan.map((p) => build(p)), durs).flatMap((s, i) => {
 		const p = plan[i];
 		const out = dress({...s, say: lines[i]}, p, {plan: p});
-		return p.cuts?.length ? expandCuts(out, p.cuts) : [out];
+		const segs = p.cuts?.length ? expandCuts(out, p.cuts) : [out];
+		const want = Math.round((cum + durs[i]) * fps) - Math.round(cum * fps);
+		cum += durs[i];
+		const have = segs.reduce((a, x) => a + Math.max(1, Math.round(x.dur * fps)), 0);
+		const last = segs[segs.length - 1];
+		const lf = Math.max(1, Math.round(last.dur * fps)) + want - have;
+		if (lf < 1) throw new Error(`var-world-cups: line ${i}: last segment too short to absorb frame rounding`);
+		segs[segs.length - 1] = {...last, dur: lf / fps};
+		return segs;
 	});
+};
+
+/**
+ * music identity per chapter (docs/var-edit2.md §3.2, docs/var-retention2.md P2): key / tempo offsets from the
+ * seed's root and bpm, level offsets (myths −3 dB, rapid fire +2 dB, recount +3 dB), the 1982 / myths block piano-led
+ */
+const CHAPTER_MUSIC: Record<string, {key: number; bpm: number; db: number; style?: 'piano'}> = {
+	c0_hook: {key: 0, bpm: 0, db: 0},
+	c1_rules: {key: 0, bpm: 0, db: 0},
+	c2_1966: {key: -2, bpm: 0, db: 0},
+	c3_1974: {key: 3, bpm: -6, db: 0},
+	c4_nochange: {key: -4, bpm: -10, db: -3, style: 'piano'},
+	c5_1986: {key: 1, bpm: 4, db: 0},
+	c6_1990: {key: -2, bpm: 0, db: 0},
+	c7_rapid: {key: 5, bpm: 10, db: 2},
+	c8_recount: {key: 0, bpm: 6, db: 3},
+};
+/** chapter starts on the frame grid: the first shot of a line is the one that carries `say` */
+const chapterStarts = (shots: Shot[], fps = 30): number[] => {
+	const firstLine = VO.chapters.map((c) => VO.chapters.slice(0, VO.chapters.indexOf(c)).reduce((a, x) => a + x.n, 0));
+	const out: number[] = [];
+	let line = -1, f = 0;
+	for (const s of shots) {
+		if (s.say !== undefined) {
+			line++;
+			if (firstLine.includes(line)) out.push(f / fps);
+		}
+		f += Math.max(1, Math.round(s.dur * fps));
+	}
+	if (out.length !== VO.chapters.length) throw new Error(`var-world-cups: found ${out.length} chapter starts for ${VO.chapters.length} chapters`);
+	return out;
 };
 
 export const varWorldCups: Episode = (() => {
@@ -217,5 +261,6 @@ export const varWorldCups: Episode = (() => {
 		audio: {voice: 'vo/VarWorldCups6.mp3', music: 'music/VarWorldCups.mp3', musicVolume: 0.5, duckDb: -6},
 		words: VO.words as Episode['words'],
 		shots,
+		chapters: chapterStarts(shots).map((start, i) => ({id: VO.chapters[i].id, start, ...CHAPTER_MUSIC[VO.chapters[i].id]})),
 	};
 })();
