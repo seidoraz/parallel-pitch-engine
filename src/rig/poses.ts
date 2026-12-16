@@ -75,6 +75,11 @@ export const POSES3 = {
 	kneeSlide: p({ll: {swing: 70, knee: 120, spread: 10, ankle: 30}, rl: {swing: 70, knee: 120, spread: 10, ankle: 30}, l: {raise: 120, swing: 20, bend: 20, inward: 0}, r: {raise: 120, swing: 20, bend: 20, inward: 0}, lh: 'fist', rh: 'fist', lean: -22, headPitch: 28, bob: 0}),
 	slide: p({yaw: 90, ll: {swing: 85, knee: 5, ankle: -10}, rl: {swing: 20, knee: 95}, l: {raise: 60, swing: -60, bend: 10, inward: 0}, r: {raise: 40, swing: 40, bend: 30, inward: 0}, lh: 'open', rh: 'open', lean: -40, bob: 0}),
 	bicycle: p({yaw: 90, lean: -150, ll: {swing: 110, knee: 10, ankle: -10}, rl: {swing: 40, knee: 60}, l: {raise: 70, swing: 0, bend: 10, inward: 0}, r: {raise: 70, swing: 20, bend: 10, inward: 0}, lh: 'open', rh: 'open', air: 260, headPitch: -20}),
+	/** hurt, sitting on the grass: legs out in front, hunched over, one hand clutching the ribs, the other arm limp
+	 * on the thigh, head hanging (Battiston 1982 after the impact) */
+	hurtSlump: p({yaw: 35, lean: -8, spinePitch: 30, spineRoll: 6, ll: {swing: 90, knee: 8, spread: 8, ankle: 20}, rl: {swing: 88, knee: 16, spread: 12, ankle: 20}, r: {swing: 28, raise: 12, bend: 112, inward: 1}, rh: 'open', l: {swing: 30, raise: 12, bend: 24, inward: 0.3}, lh: 'relaxed', headPitch: -24, headRoll: 12, headYaw: 6}),
+	/** lying flat on his back, motionless, arms loose at his sides, head rolled to one side (knocked out) */
+	lyingOut: p({yaw: 90, lean: -76, ll: {swing: 16, knee: 6, spread: 6, ankle: -20}, rl: {swing: 24, knee: 22, spread: 10, ankle: -20}, l: {swing: 10, raise: 30, bend: 18, inward: 0}, r: {swing: -6, raise: 22, bend: 30, inward: 0}, lh: 'relaxed', rh: 'relaxed', headPitch: -10, headRoll: 18, headYaw: -40}),
 	defiant: p({l: {raise: 38, bend: 100, inward: 0.85, swing: -10}, r: {raise: 38, bend: 100, inward: 0.85, swing: -10}, lh: 'fist', rh: 'fist', ll: {spread: 13}, rl: {spread: 13}, headPitch: 12}),
 } satisfies Record<string, Pose3>;
 
@@ -275,20 +280,26 @@ DYN3.fallBack = (t) => {
 		headRoll: 4 * w,
 	});
 };
-/** sliding tackle along the grass: hip down, lead leg straight out along the ground, trailing leg folded, hand behind */
+/**
+ * sliding tackle along the grass: the tackler drops onto his hip and slides in on the turf, lead leg straight
+ * out along the ground (boot at ball / ankle height), trailing leg folded flat under him, torso leaning back
+ * on the trailing-side hand. Pelvis ends ~60 px over the floor (ground plant = pelvis + 60), never propped up.
+ */
 DYN3.slideTackle = (t) => {
-	const k = sm(t, 0, 0.2);
+	// legs shoot forward and the hip drops first (0-0.18 s); the torso only tips back once he is down (0.06-0.26 s)
+	const k = sm(t, 0, 0.18);
+	const kt = sm(t, 0.06, 0.26);
 	return p({
 		yaw: 90,
-		lean: -52 * k,
-		ll: {swing: 10 + 28 * k, knee: 30 - 30 * k, ankle: -15, spread: 4},
-		rl: {swing: 10 + 22 * k, knee: 40 + 95 * k, spread: 10},
-		l: {swing: -20 - 35 * k, raise: 20, bend: 10, inward: 0},
-		r: {swing: 30 + 30 * k, raise: 30 + 15 * k, bend: 25, inward: 0},
+		lean: -84 * k,
+		spinePitch: 84 * k - 54 * kt,
+		ll: {swing: 10, knee: 20 - 18 * k, ankle: -25 * k, spread: 4},
+		rl: {swing: 10 + 4 * k, knee: 40 + 132 * k, ankle: 40 * k, spread: 10},
+		l: {swing: -20 - 30 * kt, raise: 20 + 6 * kt, bend: 10 + 90 * kt, inward: 0},
+		r: {swing: 30 + 30 * kt, raise: 30 + 20 * kt, bend: 25, inward: 0},
 		lh: 'open',
 		rh: 'open',
-		headPitch: -28 * k,
-		spinePitch: 10 * k,
+		headPitch: 4 - 18 * kt,
 	});
 };
 /** goalkeeper leaps hip- and knee-first into an opponent (Schumacher 1982) */

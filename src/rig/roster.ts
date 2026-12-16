@@ -38,6 +38,15 @@ add(variant(C.mbappe, 'mbappe@2017', {face: {cheekW: 0.95, jawW: 0.9, faceLen: 0
 add(variant(C.mbappe, 'mbappe@2022', {}));
 add(variant(C.ibra, 'ibra@2000', {hair: {bun: undefined, length: 34, top: 9, front: 8, sides: 4, back: 6, part: -0.2}, beard: {style: 'none'}, face: {age: 0, nasolabial: 0.25}, body: {build: 1.0}}));
 add(variant(C.zidane, 'zidane@1998', {face: {age: 0.15, bags: 0.25}, beard: {style: 'none'}}));
+// Zidane 2006 (Berlin final): head shaved close all over (only a faint shadow at the sides/back, nothing on top),
+// grey-dark stubble, older face. `zidane@2006` is the same look under the era-key convention.
+const zidane2006 = {
+	face: {age: 0.5, bags: 0.5, nasolabial: 0.7},
+	hair: {style: 'buzz' as const, color: '#4a3c34', hairline: -85, recede: 0, top: 0, front: 0, sides: 1, back: 1, length: 24, texture: 'tight' as const, baldTop: -34, fade: true},
+	beard: {style: 'stubble' as const, color: '#3e3430', thick: 1.2, top: 14, moustache: 0.5},
+};
+add(variant(C.zidane, 'zidane2006', zidane2006));
+add(variant(C.zidane, 'zidane@2006', zidane2006));
 add(variant(C.pep, 'pep@2009', {face: {age: 0.3, bags: 0.3}, beard: {color: '#4a4440'}}));
 add(variant(C.benzema, 'benzema@2022', {}));
 add(variant(C.modric, 'modric@2022', {}));
@@ -568,6 +577,13 @@ P('zidane', 'ZIDANE', {
 	hair: {color: HAIR2.dark, hairline: -40, recede: 0.9, top: 1, front: 1, sides: 2, back: 3, length: 20, texture: 'smooth', part: 0},
 	beard: {style: 'stubble', color: HAIR2.dark, thick: 0.5, top: 18, moustache: 0.2},
 	body: {height: 1.06, build: 1.0},
+});
+// Materazzi 2006: very tall and broad, dark short hair (not bald), dark stubble but no beard, long heavy jaw
+P('materazzi', 'MATERAZZI', {
+	face: {skin: SKIN2.fair, cheekW: 0.94, jawW: 1.12, chinW: 1.08, chinLen: 8, faceLen: 1.16, eyeW: 14, eyeH: 9, hooded: 0.5, eyeColor: '#3a2a1e', browW: 7.5, browAngle: -4, noseLen: 39, noseW: 1.15, noseProj: 27, mouthW: 0.96, lipUpper: 0.3, lipLower: 0.4, cheekbones: 0.5, nasolabial: 0.4, age: 0.25},
+	hair: {color: HAIR2.black, hairline: -74, recede: 0.2, top: 7, front: 5, sides: 4, back: 5, length: 30, texture: 'smooth'},
+	beard: {style: 'stubble', color: HAIR2.black, thick: 1.4, top: 16, moustache: 0.5},
+	body: {height: 1.14, build: 1.1, chest: 1.08},
 });
 P('voller', 'VÖLLER', {
 	face: {skin: SKIN2.light, cheekW: 1.0, jawW: 1.0, faceLen: 1.04, eyeW: 15, eyeH: 9.5, browW: 6, noseLen: 36, noseW: 1.05, noseProj: 24, mouthW: 1.0},

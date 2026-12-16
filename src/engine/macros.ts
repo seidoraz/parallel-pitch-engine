@@ -5,7 +5,7 @@ import {pickFlyover, pickPlayerCam, type CamMove, type FlyStyle, type PlayerCam}
 import type {ActorSpec, JointName, MarkPt, MarkSpec, Shot} from './types';
 import type {ShotCue} from './sound';
 import type {PathKey} from './props';
-import {actorJoint, ballAt, unwarpTime, warpTime} from './sceneMath';
+import {actorJoint, ballAt, markPoint, unwarpTime, warpTime} from './sceneMath';
 import type {UiSpec} from './ui/Overlays';
 
 /**
@@ -120,7 +120,10 @@ export const contractSigning = (o: Base & {who: string; kit?: K; witness?: strin
 ];
 
 
-export type Beaten = 'front' | 'net' | 'chip' | 'post' | 'arena' | 'saved' | 'wide';
+export type Beaten = 'front' | 'net' | 'chip' | 'post' | 'barDown' | 'arena' | 'saved' | 'wide';
+/** goal line y on the 2D stadium stage (GoalMouth: H * 0.83, line drawn 4 px lower) and the crossbar's underside */
+export const GOAL_LINE_Y = 1920 * 0.83 + 4;
+const BAR_UNDER_Y = 1920 * 0.83 - 400 + 17;
 
 /** Shot 3 of a goal: the keeper is beaten, five ways. */
 const beatenShot = (o: {keeper?: string; keeperKit?: K; mirror?: boolean; beaten?: Beaten; scorer: string; kit: K; number?: number | string; stadium?: string; time?: 'day' | 'dusk' | 'night'; crowdColors?: string[]; oppKit?: K}, st: Shot['set']): Shot => {
@@ -168,6 +171,29 @@ const beatenShot = (o: {keeper?: string; keeperKit?: K; mirror?: boolean; beaten
 				shake: [{t: 0.5, amt: 1.5}],
 				fx: [{type: 'flash', t: 0.5, dur: 0.1}, {type: 'impact', t: 0.5}],
 			};
+		case 'barDown': {
+			// Wembley 1966: the ball smashes against the underside of the crossbar, drops straight down and bounces
+			// on (just in front of) the goal line, then spins back up and out. Bar and line stay in frame throughout.
+			// The goal is drawn at depth 1 here so the ball, the drawn line and replayFreeze's goalLine measure agree.
+			const r = 30; // ball radius at the line (size 60 x scale 0.5)
+			const bounceY = GOAL_LINE_Y + 40 - r; // contact point 40 px in front of the line: the ball straddles it
+			return {
+				dur: 2.0,
+				set: {...st, hype: 0.6, goal: true, goalDepth: 1},
+				actors: [{...gk, x: mx(450), y: 1600, scale: 0.7, facing: m > 0 ? 1 : -1, acts: [{t: 0, pose: 'gk', expr: 'focused'}, {t: 0.12, pose: 'leapReach', expr: 'scared', look: [m * 0.6, -0.8]}, {t: 0.95, pose: 'gk', expr: 'shock', look: [m * 0.5, 0.3]}]}],
+				props: [{type: 'ball', size: 60, trail: true, path: [
+					{t: 0, x: mx(600), y: 1900, scale: 1.6},
+					{t: 0.45, x: mx(700), y: BAR_UNDER_Y + r * 0.96, ease: 'out', scale: 0.48},
+					{t: 0.68, x: mx(712), y: bounceY, ease: 'in', scale: 0.5},
+					{t: 1.1, x: mx(650), y: 1230, ease: 'out', scale: 0.72},
+					{t: 2.0, x: mx(540), y: 760, ease: 'linear', scale: 1.05},
+				]}],
+				// bar (y 1177) to the line (y 1598) plus the keeper fit even with replay()'s x1.2 push (use crop cy 960)
+				camera: [{t: 0, x: mx(560), y: 1400, zoom: 0.94}, {t: 0.45, x: mx(570), y: 1405, zoom: 0.98, ease: 'out'}, {t: 2.0, x: mx(570), y: 1410, zoom: 1.02}],
+				shake: [{t: 0.45, amt: 1.6}, {t: 0.68, amt: 0.5}],
+				fx: [{type: 'flash', t: 0.45, dur: 0.1}, {type: 'impact', t: 0.45}],
+			};
+		}
 		case 'saved':
 			// the keeper gets there: full-stretch dive, ball held at his hands
 			return {
@@ -246,7 +272,8 @@ export const goalSequence = (
 		flipStrike?: boolean;
 		/** keeper dives the other way (ball into the left corner) */
 		mirror?: boolean;
-		/** how the keeper is beaten: front dive | from inside the net | chip | in off the post | 3D behind the goal (experimental, not picked automatically) */
+		/** how the keeper is beaten: front dive | from inside the net | chip | in off the post | off the underside of the bar
+		 * down onto the line (barDown: hit 0.45 s, bounce on the line 0.68 s, out again by 1.1 s; Hurst 1966) | 3D behind the goal (experimental, not picked automatically) */
 		beaten?: Beaten;
 		lines?: [string?, string?, string?, string?];
 	},
@@ -339,6 +366,8 @@ export const goalSequence = (
 					? [{t: 0.55, id: 'crowd_despair', gain: -6}]
 					: o.beaten === 'post'
 					? [{t: 0.5, id: 'post', gain: -4}, {t: 0.85, id: 'net', gain: -8}, {t: 0.9, id: 'crowd_swell', gain: -5}]
+					: o.beaten === 'barDown'
+					? [{t: 0.45, id: 'post', gain: -3}, {t: 0.7, id: 'crowd_swell', gain: -5}]
 					: o.beaten === 'arena'
 						? [{t: 0.7, id: 'net', gain: -7}, {t: 0.75, id: 'crowd_swell', gain: -5}]
 						: [{t: hit, id: 'net', gain: o.beaten === 'net' ? -3 : -7}, {t: hit + 0.05, id: 'crowd_swell', gain: -5}];
@@ -866,27 +895,33 @@ export const duel = (
 	switch (k) {
 		case 'trip':
 		case 'slide': {
-			// B dribbles toward the left; A slides in from the left. trip: A's boot takes B's standing leg.
-			// slide: A's boot reaches the ball first, then B goes over the leg.
-			const ts = Math.max(0.05, C - 0.34);
+			// B dribbles toward the left; A chases from behind (from the right, also facing left) and goes to ground:
+			// hip on the turf, lead leg out along the grass. trip: A's boot takes B's standing ankle. slide: the boot
+			// reaches the ball under B's feet and the ankle together. B then pitches forward over the leg, diving
+			// face-down to the left, well clear of A, who stays down on the grass behind him.
+			const ts = Math.max(0.05, C - 0.3);
 			mkB = () => ({
 				...base(o.b, idB, -1, 22),
-				moves: [...run(Bc + 600, Bc, C), {t: C + 0.65, x: Bc - (k === 'slide' ? 380 : 400), ease: 'out'}],
-				acts: [{t: 0, pose: 'dribble'}, {t: C + (k === 'slide' ? 0.1 : 0.02), pose: 'fall'}, ...exB],
+				moves: [...run(Bc + 600, Bc, C), {t: C + 0.75, x: Bc - 390, ease: 'out'}],
+				acts: [{t: 0, pose: 'dribble'}, {t: C + (k === 'slide' ? 0.06 : 0.02), pose: 'fall'}, ...exB],
 			});
 			mkA = (X) => ({
-				...base(o.a, idA, 1, -26),
-				moves: [...run(X - 700, X - 170, ts, 520), {t: C, x: X, ease: 'linear'}, {t: C + 0.3, x: X + 15, ease: 'out'}],
-				acts: [{t: 0, pose: 'run'}, {t: ts, pose: 'slideTackle'}, ...exA, {t: C + 1.1, expr: 'worried', look: [0.6, -0.3]}],
+				...base(o.a, idA, -1, -26),
+				moves: [...run(X + 760, X + 260, ts, 560), {t: C, x: X, ease: 'out'}, {t: C + 0.45, x: X - 70, ease: 'out'}],
+				acts: [{t: 0, pose: 'run'}, {t: ts, pose: 'slideTackle'}, ...exA, {t: C + 0.9, expr: 'worried', look: [-0.5, -0.2]}],
 			});
 			const ballPt = (B: ActorSpec, t: number) => [actorJoint(B, 'pelvis', t)[0] - 95, FLOOR + 22 - BALL] as [number, number];
 			aim =
 				k === 'trip'
 					? {aj: 'frontFoot', target: (B) => {
 						const f = actorJoint(B, footDown(B, C), C);
-						return [f[0] + 10, f[1]];
+						return [f[0] + 18, f[1]];
 					}}
-					: {aj: 'frontFoot', target: (B) => [ballPt(B, C)[0] - BALL * 0.8, FLOOR]};
+					: {aj: 'frontFoot', target: (B) => {
+						// between the ball and B's standing foot: the boot takes both
+						const f = actorJoint(B, footDown(B, C), C);
+						return [Math.min(f[0], ballPt(B, C)[0] + BALL) + 6, FLOOR];
+					}};
 			ball = (A, B) => {
 				const at0 = ballPt(B, 0);
 				const atC = ballPt(B, C);
@@ -896,14 +931,15 @@ export const duel = (
 						{t: C, x: atC[0], y: atC[1], ease: 'linear'},
 						{t: C + 1.0, x: atC[0] - 1150, y: FLOOR + 22 - BALL, ease: 'out'},
 					];
+				// slide: the boot pokes it away, it skips on ahead
 				return [
 					{t: 0, x: at0[0], y: at0[1]},
 					{t: C - 0.02, x: atC[0], y: atC[1], ease: 'linear'},
-					{t: C + 0.55, x: atC[0] + 430, y: FLOOR - BALL - 40, ease: 'out', arc: 170},
-					{t: C + 1.1, x: atC[0] + 640, y: FLOOR - BALL, ease: 'out', arc: 40},
+					{t: C + 0.45, x: atC[0] - 640, y: FLOOR + 10 - BALL, ease: 'out', arc: 40},
+					{t: C + 1.1, x: atC[0] - 1250, y: FLOOR + 22 - BALL, ease: 'out', arc: 14},
 				];
 			};
-			focus = (A, B) => (k === 'trip' ? [{actor: idA, joint: frontFoot(A, C)}, {actor: idB, joint: footDown(B, C)}] : [{ball: true}]);
+			focus = (A, B) => (k === 'trip' ? [{actor: idA, joint: frontFoot(A, C)}, {actor: idB, joint: footDown(B, C)}] : [{actor: idA, joint: frontFoot(A, C)}, {ball: true}]);
 			break;
 		}
 		case 'charge': {
@@ -1217,18 +1253,27 @@ export function replayFreeze(a: Shot | (ReplayFreezeOpts & {shot: Shot}), b?: Re
 					{
 						type: 'measure' as const,
 						from: o.measure.from === 'ball' ? ({ball: true} as const) : o.measure.from,
-						...(o.measure.to === 'goalLine' ? {toY: 1920 * 0.83 + 4} : {to: o.measure.to}),
+						...(o.measure.to === 'goalLine' ? {toY: GOAL_LINE_Y} : {to: o.measure.to}),
 						label: o.measure.label,
 						t: o.measure.at ?? fR + 0.6,
 					},
 				]
 			: []),
 	];
+	// a contact ring on the feet (trip / slide) would put the faces out of the top of the window when the push
+	// centres it: aim the push between the contact and the players' heads instead
+	const pushAt = (() => {
+		if (o.ring !== 'contact' || !ringAt || !s.actors || s.actors.length < 2) return {};
+		const [px, py] = markPoint(s, ringAt, fA);
+		const hs = s.actors.slice(0, 2).map((a) => actorJoint(a, 'head', fA));
+		const hy = (hs[0][1] + hs[1][1]) / 2;
+		return py - hy > 200 ? {x: px, y: py + (hy - py) * 0.45} : {};
+	})();
 	return {
 		...r,
 		dur: o.dur,
 		freezeAt: fA,
-		freezeCam: {t: fR, zoom: o.zoomTo ?? 1.3, dur: 0.7},
+		freezeCam: {t: fR, zoom: o.zoomTo ?? 1.3, dur: 0.7, ...pushAt},
 		marks,
 		filter: 'saturate(0.45) contrast(1.12) brightness(1.04)',
 		fx: [...(r.fx ?? []), {type: 'flash', t: fA, dur: 0.1}],

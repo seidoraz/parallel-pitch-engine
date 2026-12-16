@@ -34,7 +34,7 @@ export const SKY: Record<TimeOfDay, {sky: [string, string, string]; stand: strin
 const tod = (o: Record<string, unknown>): TimeOfDay => (o.time as TimeOfDay) ?? 'night';
 
 /** Goal frame + net + six-yard box, seen from the penalty spot. Goal line sits at H*0.83. */
-const GoalMouth: React.FC<{W: number; H: number; u: number; t: number; hit: number}> = ({W, H, u, t, hit}) => {
+const GoalMouth: React.FC<{W: number; H: number; u: number; t: number; hit: number; depth?: number}> = ({W, H, u, t, hit, depth = 0.95}) => {
 	const base = H * 0.83;
 	const gh = 400 * u;
 	const gw = 1000 * u;
@@ -54,7 +54,7 @@ const GoalMouth: React.FC<{W: number; H: number; u: number; t: number; hit: numb
 		lines.push(<line key={`h${j}`} x1={x0} y1={y} x2={x1} y2={y + bulge * (j / 9)} stroke="#ffffff" strokeWidth={2 * u} opacity={0.45} />);
 	}
 	return (
-		<Layer depth={0.95}>
+		<Layer depth={depth}>
 			<rect x={x0} y={top} width={gw} height={gh} fill="#0d1420" opacity={0.35} />
 			<rect x={x0} y={top + back * 0.4} width={gw} height={gh - back * 0.7} fill="#dfe8ef" opacity={0.12} />
 			{lines}
@@ -248,7 +248,7 @@ const Back: React.FC<SetProps> = ({W, H, t, frame, opts}) => {
 				)}
 				<ellipse cx={W / 2} cy={H * 0.86} rx={W * 0.75} ry={300 * u} fill="#ffffff" opacity={night ? 0.08 : 0.04} />
 			</Layer>
-			{opts.goal ? <GoalMouth W={W} H={H} u={u} t={t} hit={(opts.netHit as number) ?? -1} /> : null}
+			{opts.goal ? <GoalMouth W={W} H={H} u={u} t={t} hit={(opts.netHit as number) ?? -1} depth={(opts.goalDepth as number) ?? 0.95} /> : null}
 		</>
 	);
 };

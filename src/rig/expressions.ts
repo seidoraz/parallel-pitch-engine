@@ -52,6 +52,12 @@ export const EXPR = {
 	love: x({curve: 0.9, mouthW: 1.05, lid: 0.35, lidLow: 0.35, cheek: 0.7, browY: 6, browAngle: 10, blush: 1}),
 	embarrassed: x({curve: 0.3, asym: -0.4, mouthW: 0.9, browAngle: 14, browY: 4, blush: 1, sweat: 1, lid: 0.25}),
 	disgust: x({browY: -4, browAngle: -10, lid: 0.35, lidLow: 0.3, curve: -0.5, asym: 0.5, sneer: 1, mouthW: 1.0, teeth: 0.4, open: 0.08}),
+	/** hurt: eyes squeezed, brows knotted up, teeth clenched in a grimace */
+	pain: x({browY: 5, browAngle: 24, browIn: 1, lid: 0.78, lidLow: 0.4, lidAngle: -8, curve: -0.7, open: 0.22, mouthW: 1.2, teeth: 1, lowerTeeth: 1, asym: 0.3, cheek: 0.3, sweat: 1, gloom: 0.4}),
+	/** groggy: heavy half-closed lids, slack jaw, unfocused small pupils */
+	dazed: x({browY: 2, browAngle: 10, browIn: 0.3, lid: 0.62, lidAngle: -6, lidLow: 0.1, pupil: 0.55, curve: -0.3, open: 0.2, jawDrop: 0.2, mouthW: 0.85, asym: -0.3, gloom: 0.6}),
+	/** knocked out: eyes shut, mouth slack */
+	unconscious: x({browY: 0, browAngle: 6, lid: 1, lidLow: 0.2, curve: -0.2, open: 0.18, jawDrop: 0.25, mouthW: 0.8, asym: 0.2, gloom: 0.7}),
 	smirk: x({curve: 0.35, asym: 1, mouthW: 0.95, lid: 0.3, browY: 2, browAngle: -6, cheek: 0.25}),
 } satisfies Record<string, Expr>;
 
