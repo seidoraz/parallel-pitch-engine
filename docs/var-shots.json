@@ -1,0 +1,6067 @@
+{
+ "title": "What If VAR Existed at Every World Cup? — shot plan v2",
+ "notes": [
+  "One entry per VO line, same order, dur = VarWorldCups.json durs[i]; sum 383.68 s.",
+  "macro: 'name' = call the macro; 'name.N' = element N of an array macro (goalSequence: 0 = 3D run/build-up, 1 = strike, 2 = keeper beaten, 3 = celebration; refereeCall: 0 = referee whistle/point/card, 1 = player reaction); 'replay(X)' = replay(X(args.inner.args), {speed, label}); new macros: duel, varMonitor, replayFreeze (see newMacros).",
+  "TIMES: every t / at / dur in ui, acts, patch and in new-macro args is in FINAL seconds of that shot (VO clock). Build the macro shot, retime() it to the VO duration, THEN append plan.ui, replace actor acts with plan.acts (key = actor id), and spread plan.patch. Word onsets in the VO were used for the stamps/score flips (e.g. line 88 tally flips at 2.89/4.21/5.57/6.93/8.05/9.17).",
+  "ui 'tally' is shorthand {flipped:number[], hot:number[], t, dur, y}: expand with the draft's tally() helper (CUPS list) into the real UiSpec. y is output px (1080 high): 760 = under a subject's chest, 420 = centre for graphic shots, 70 = top strip.",
+  "All args were type-checked with tsc against src/engine/macros.ts (new macros against the signatures in newMacros).",
+  "Sub-shots in splitScreen carry their own crop (and grade); outer ui goes on the split shot only.",
+  "Grades: archive moments 1966-1990 = 'retro'; every VAR-monitor/referee-review shot = 'cool' so the 'VAR world' reads differently from the archive; 2002+ = auto.",
+  "Referee/VAR shots: 12 (lines 2, 3, 16, 18, 28, 29, 39, 40, 49, 63, 73, 77). VAR overlay only on lines 3, 18, 21, 29, 31, 39, 40, 49, 51, 63, 71, 74, 77, 80, 81, 82, 83, 92; a verdict stamp only where the verdict is spoken, else at:99 = 'CHECKING...' only.",
+  "Inline kits: Argentina 1986 v England and 1990 final wore the dark-blue change kit (inline). France 2006 final white (inline). Spain v Korea 2002 assumed white change kit: VERIFY before render.",
+  "No roster id -> extra + kit + number + lowerThird: Hurst='keeper' look ENG66 #10, Bobby Moore=extra3 #6, Beckenbauer=extra1 FRG #4 (recurring 'REMEMBER ME' thread: 1966 player, 1990 coach in suitNavy, recount), Cruyff=extra7 NED #14, Hölzenbein=extra4 #17, Jansen=extra3, Battiston=extra7, Zoff='keeper' look, Shilton='keeper' look gkGrey, Sensini=extra4, Brehme=extra1 #3, Goycochea='keeper' gkYellow #12, Lineker=extra1 ENG86 #10, Morientes=extra7, Wilmots=extra3, Neill=extra1 AUS #2, Grosso=extra7 ITA #3, Cannavaro=extra4 #5, Cafu=extra5 #2, Materazzi=extra6 #23, de Jong=extra2 NED10 #8, Xabi Alonso=extra4 ESP10 #14, Matthäus=extra4 #10. Real ids used: maradona, schumacher, voller, zidane, suarez, lampard, neuer, r9, rivaldo, referee, linesman."
+ ],
+ "cropDefaults": {
+  "_how": "16:9 window cut from the 1080x1920 stage AFTER the 2D camera (Scene.tsx ShotBody): viewBox = cx-w/2, cy-h/2, w, h with h = w*1080/1920. Default {540,1200,2560} shows stage y 480..1920, so any head above y~480 is cut. Values below were measured with sceneMath (headInfo/shotCamera) at t=0, mid and end of each macro (actor scale 1.5): head-top / chin in stage px. Arena (3D) shots ignore crop. Sets draw world x -864..1944, so with zoom ~1 shots keep cx=540 at w=2560; high-zoom shots (portrait, clockShot, celebration) can shift cx freely.",
+  "default": {
+   "cx": 540,
+   "cy": 1200,
+   "w": 2560
+  },
+  "portrait.ms": {
+   "cx": 540,
+   "cy": 800,
+   "w": 2560,
+   "_measured": "head top 261->185, chin 694->818 (ms pushes to mcu)"
+  },
+  "portrait.mcu": {
+   "cx": 540,
+   "cy": 800,
+   "w": 2560,
+   "_measured": "head top 185, chin 819; head centre at 31% of frame"
+  },
+  "portrait.cu": {
+   "cx": 540,
+   "cy": 820,
+   "w": 2560,
+   "_measured": "head top 175, chin 1069"
+  },
+  "rivalReaction": {
+   "cx": 540,
+   "cy": 860,
+   "w": 2560,
+   "_measured": "cu->ecu: head top 175->160, chin 1069->1521 (ECU crops the crown by design)"
+  },
+  "refereeCall.0": {
+   "cx": 540,
+   "cy": 820,
+   "w": 2560,
+   "_measured": "mcu->cu: head top 185->174, chin 819->1062"
+  },
+  "refereeCall.1": {
+   "cx": 540,
+   "cy": 820,
+   "w": 2560
+  },
+  "clockShot": {
+   "cx": 540,
+   "cy": 820,
+   "w": 2560,
+   "_note": "use clockShot.sideL when a score/clock overlay is on screen"
+  },
+  "pressConference": {
+   "cx": 540,
+   "cy": 820,
+   "w": 2560
+  },
+  "question": {
+   "cx": 540,
+   "cy": 800,
+   "w": 2560
+  },
+  "contractSigning.0": {
+   "cx": 540,
+   "cy": 800,
+   "w": 2560
+  },
+  "contractSigning.1": {
+   "cx": 540,
+   "cy": 820,
+   "w": 2560
+  },
+  "statReveal": {
+   "cx": 540,
+   "cy": 720,
+   "w": 2200,
+   "_measured": "actor (scale 1.8, zoom 1) head top 674-711, so the window puts the head below the stat card (card y 110..~450 output px) and cuts at the waist"
+  },
+  "versus": {
+   "cx": 540,
+   "cy": 1100,
+   "w": 2560,
+   "_measured": "heads 640-870, feet ~1490"
+  },
+  "headlineInsert": {
+   "cx": 540,
+   "cy": 1000,
+   "w": 2560,
+   "_measured": "head top 951-978, chin ~1280: lower half of frame, under the newspaper"
+  },
+  "crowdCutaway": {
+   "cx": 540,
+   "cy": 1150,
+   "w": 2560,
+   "_measured": "fan heads 658-760"
+  },
+  "trophyLift": {
+   "cx": 540,
+   "cy": 1050,
+   "w": 2560,
+   "_measured": "heads 730-807, trophy above the head ~430; use a 'bug' (top-left), not a centred 'score', so it doesn't cover the cup"
+  },
+  "goalSequence.0": null,
+  "goalSequence.1": {
+   "cx": 540,
+   "cy": 950,
+   "w": 2560,
+   "_measured": "strike snap-zoom: head top 296 at t=0.8 (default crop cuts the head)"
+  },
+  "goalSequence.2": {
+   "cx": 540,
+   "cy": 1200,
+   "w": 2560,
+   "_note": "chip: cy 1150 (ball apex 520); replay() of it: cy 1150 (zoomMul 1.2)"
+  },
+  "goalSequence.3": {
+   "cx": 1000,
+   "cy": 1100,
+   "w": 2560,
+   "_measured": "head top 641->561; cx shifted so the scorer sits on the left third and the 'GOAL!' title (output x 960, y 210) does not sit on his head"
+  },
+  "flyover": null,
+  "tactics": null,
+  "brandSting": {
+   "cx": 540,
+   "cy": 1200,
+   "w": 2560
+  },
+  "splitScreen": "crop goes on each sub-shot (a/b), not on the split shot; v-split centres each sub-shot in its half",
+  "sideL": {
+   "cx": 1400,
+   "cy": 820,
+   "w": 2560,
+   "_note": "mcu/cu subject at output x~320 (left), leaves the centre for score/clock/stat overlays"
+  },
+  "sideR": {
+   "cx": -320,
+   "cy": 820,
+   "w": 2560,
+   "_note": "subject at output x~1600 (right)"
+  },
+  "duel (new)": {
+   "cx": 540,
+   "cy": 1100,
+   "w": 2560,
+   "_note": "two full bodies + ball: frame 'two' on both actors"
+  },
+  "varMonitor (new)": {
+   "cx": 540,
+   "cy": 1000,
+   "w": 2560
+  },
+  "replayFreeze (new)": "inherits the wrapped shot's crop; with zoomTo push use cy 1100"
+ },
+ "newMacros": [
+  {
+   "name": "duel",
+   "why": "Every key incident is a contact between two NAMED players (Hölzenbein/Jansen, Schumacher/Battiston, Maradona/Shilton, Völler/Sensini, Grosso/Neill, Zidane/Materazzi, de Jong/Alonso). No existing macro puts two players in contact; goalSequence/refereeCall are single-actor.",
+   "signature": "duel(o: Base & {a: Who; b: Who; kind: 'trip'|'slide'|'charge'|'aerial'|'handball'|'headbutt'|'highKick'; contactAt: number; freezeAt?: number; slowmo?: boolean; time?: 'day'|'dusk'|'night'; crowdColors?: string[]; dur: number}): Shot",
+   "renders": "2D set {type:'stadium', area:'box', time, crowd, hype:0.5, blur:3}. Actor A (the one who commits the act) enters from the left, B from the right, both scale 1.5, floor y. Camera: frame 'two' on [a,b] at t0, push in (zoomMul 1.25, ease 'in') to contactAt, hold. At contactAt: fx impact + flash 0.08, shake 1.2, cue 'kick' (or 'header' for headbutt/aerial). Choreography by kind: trip = A 'slide' along the floor into B's standing leg, B 'run' -> 'dive' (falls forward) after contact; slide = same but A's slide reaches the ball first (ball prop at A's boot at contactAt), B falls; charge = A (keeper) 'run' then 'dive' airborne hip-first (moves y -120) into B 'run', B 'armsOut' knocked backwards and 'slump' on the floor; aerial = both 'jump' (moves y -180), A 'pointUp' arm raised, B 'armsUp' keeper reach, ball at the apex between them, no contact; handball = as aerial but A's raised fist meets the ball at contactAt and the ball flies past B into the net side (ball path), B lands 'handsOnHead'; headbutt = A 'walk' toward B, at contactAt A leans forward (acts turn 0.4, pose 'defiant'), B 'armsOut' then falls 'slump'; highKick = A 'kick' with the leg raised to B's chest height (moves y -60), B 'armsOut' falls back. slowmo: speed 0.5 from contactAt-0.4 to contactAt+0.6. freezeAt: animation time clamps at freezeAt (same mechanism as replayFreeze) with a white flash and 'shutter' cue. Default exprs: A 'determined' -> 'shout', B 'focused' -> 'shock'/'scared'."
+  },
+  {
+   "name": "varMonitor",
+   "why": "The review lines must show a referee AT a pitchside monitor with the incident on its screen. refereeCall only does whistle/card.",
+   "signature": "varMonitor(o: Base & {ref?: string; inner: Shot; time?: 'day'|'dusk'|'night'; crowdColors?: string[]; dur: number}): Shot",
+   "renders": "2D stadium set (blur 4). Referee (who ref ?? 'referee', kit 'ref') at x 300, turn 0.6, acts: t0 'walk' focused, t0.5 'thinking' focused look [0.8,-0.1], t dur*0.7 'point' determined. A monitor on a stand at stage x 760, y ~1150 (new prop type 'monitor': dark bezel 520x300, VAR label) whose screen renders `inner` through the same nested ShotView path SplitView already uses (clipped to the screen rect, filter 'saturate(0.2) contrast(1.15)', REPLAY corner tag). Camera: t0 frame 'two'-style wide on ref+monitor (x 540, zoom 1.6), ease to the screen (x 760, y 1150, zoom 2.6) at dur*0.6. Cue 'whoosh' at 0, 'tick' loop. The VAR banner/stamp is NOT built in: add {type:'var'} from the plan only where the line speaks it."
+  },
+  {
+   "name": "replayFreeze",
+   "why": "Lines about evidence (6 cm, contact point, fist, ball first?, ball over the line) need a replay that stops and marks the detail. replay() cannot freeze or highlight.",
+   "signature": "replayFreeze(s: Shot, o: {freezeAt: number; ring?: 'ball'|'contact'|{x: number; y: number; r: number}; measure?: {from: 'ball'|[number, number]; to: 'goalLine'|[number, number]; label: string; at?: number}; label?: string; speed?: number; zoomTo?: number; dur: number}): Shot",
+   "renders": "= replay(s, {speed: o.speed ?? 0.5, label: o.label}) plus a new Shot field freezeAt: ShotBody uses t = min(t, freezeAt) for actors/props/camera (overlays keep running). At freezeAt: flash 0.1, cue 'shutter', camera zoomMul eases to zoomTo (default 1.3) toward the ring centre. ring: white 10 px circle (stage coords, drawn in the world Layer) popping with ease 'back'; 'ball' = position of the ball prop at freezeAt; 'contact' = midpoint between the two actors' heads/feet at freezeAt (duel) or the first actor's raised hand for 'handball'. measure: a yellow dimension line with end ticks from the ball's edge to the goal line (stage x of the goal line in the beaten 'post' shot) and a label pill (e.g. '≈ 6 CM SHORT') appearing at measure.at."
+  }
+ ],
+ "shots": [
+  {
+   "i": 0,
+   "line": "England's only World Cup.",
+   "dur": 2.02,
+   "intent": "Bobby Moore (England #6) lifts the Jules Rimet at Wembley with Hurst and Jack Charlton jumping beside him; freeze-flash on the last frame.",
+   "macro": "trophyLift",
+   "args": {
+    "who": "extra3",
+    "kit": "england1966",
+    "number": 6,
+    "mates": [
+     {
+      "who": "keeper",
+      "number": 10
+     },
+     {
+      "who": "extra6",
+      "number": 5
+     }
+    ],
+    "crowdColors": [
+     "#d0161e",
+     "#ffffff",
+     "#1b2a6b",
+     "#ffffff"
+    ],
+    "time": "day",
+    "board": "WEMBLEY 1966  •  "
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "ENG",
+     "away": "FRG",
+     "hs": 4,
+     "as": 2,
+     "minute": "FT",
+     "event": "WORLD CUP FINAL 1966",
+     "homeColor": "#d0161e",
+     "awayColor": "#ffffff",
+     "t": 0.1
+    },
+    {
+     "type": "stamp",
+     "text": "1966",
+     "t": 0.5,
+     "x": 1480,
+     "y": 320
+    }
+   ],
+   "crop": null,
+   "grade": "retro",
+   "patch": {
+    "fx": [
+     {
+      "type": "confetti",
+      "t": 0.1
+     },
+     {
+      "type": "flash",
+      "t": 1.85,
+      "dur": 0.15
+     }
+    ]
+   }
+  },
+  {
+   "i": 1,
+   "line": "Argentina's Hand of God.",
+   "dur": 2.13,
+   "intent": "Maradona (Argentina #10, dark-blue 1986 away kit) rises above Peter Shilton and punches the ball; frame freezes on fist-meets-ball.",
+   "macro": "duel",
+   "args": {
+    "a": {
+     "who": "maradona",
+     "kit": {
+      "shirt": "#1d3a8f",
+      "shorts": "#111111",
+      "socks": "#1d3a8f",
+      "trim": "#ffffff",
+      "numberColor": "#ffffff"
+     },
+     "number": 10
+    },
+    "b": {
+     "who": "keeper",
+     "kit": "gkGrey",
+     "number": 1
+    },
+    "kind": "handball",
+    "contactAt": 0.9,
+    "time": "day",
+    "crowdColors": [
+     "#8fd0ff",
+     "#ffffff",
+     "#1d3a8f",
+     "#d0161e"
+    ],
+    "dur": 2.13,
+    "freezeAt": 1.0
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "ARG",
+     "away": "ENG",
+     "hs": 0,
+     "as": 0,
+     "minute": "51'",
+     "event": "QUARTER-FINAL 1986",
+     "homeColor": "#1d3a8f",
+     "awayColor": "#ffffff",
+     "t": 0.1
+    },
+    {
+     "type": "stamp",
+     "text": "1986",
+     "t": 0.4,
+     "x": 1480,
+     "y": 320
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 2,
+   "line": "Germany's 1990 penalty.",
+   "dur": 2.27,
+   "intent": "Referee Edgardo Codesal points to the spot in Rome 1990; the whistle hits as the arm goes out.",
+   "macro": "refereeCall.0",
+   "args": {
+    "who": "voller",
+    "kit": "westgermany",
+    "number": 9,
+    "ref": "referee",
+    "point": "spot",
+    "time": "night",
+    "crowdColors": [
+     "#ffffff",
+     "#111111",
+     "#8fd0ff",
+     "#1d3a8f"
+    ]
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "FRG",
+     "away": "ARG",
+     "hs": 0,
+     "as": 0,
+     "minute": "85'",
+     "event": "WORLD CUP FINAL 1990",
+     "homeColor": "#ffffff",
+     "awayColor": "#1d3a8f",
+     "t": 0.1
+    },
+    {
+     "type": "stamp",
+     "text": "1990",
+     "t": 0.4,
+     "x": 1480,
+     "y": 320
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 3,
+   "line": "Put VAR in the stadium, and every one of them goes to review.",
+   "dur": 4.55,
+   "intent": "A referee walks to a pitchside VAR monitor; on its screen the three moments we just saw (Hand of God replay) play; 'VAR · CHECKING...' banner; title slams in on 'review'.",
+   "macro": "varMonitor",
+   "args": {
+    "ref": "referee",
+    "inner": {
+     "macro": "duel",
+     "args": {
+      "a": {
+       "who": "maradona",
+       "kit": {
+        "shirt": "#1d3a8f",
+        "shorts": "#111111",
+        "socks": "#1d3a8f",
+        "trim": "#ffffff",
+        "numberColor": "#ffffff"
+       },
+       "number": 10
+      },
+      "b": {
+       "who": "keeper",
+       "kit": "gkGrey",
+       "number": 1
+      },
+      "kind": "handball",
+      "contactAt": 0.9,
+      "time": "day",
+      "crowdColors": [
+       "#8fd0ff",
+       "#ffffff",
+       "#1d3a8f",
+       "#d0161e"
+      ],
+      "dur": 2.4
+     }
+    },
+    "time": "night",
+    "crowdColors": [
+     "#ffffff",
+     "#111111",
+     "#8fd0ff",
+     "#1d3a8f"
+    ],
+    "dur": 4.55
+   },
+   "ui": [
+    {
+     "type": "var",
+     "verdict": "CHECKING",
+     "at": 99,
+     "t": 0.3
+    },
+    {
+     "type": "title",
+     "text": "WHAT IF VAR",
+     "sub": "EXISTED AT EVERY WORLD CUP?",
+     "t": 2.9,
+     "y": 520
+    }
+   ],
+   "crop": null,
+   "grade": "cool"
+  },
+  {
+   "i": 4,
+   "line": "Here's the deal.",
+   "dur": 0.87,
+   "intent": "Glitch hit: 'VAR — SWITCHED ON' slams on screen.",
+   "macro": "brandSting",
+   "args": {
+    "dur": 0.87,
+    "color": "#0b1030",
+    "accent": "#2fe6d6",
+    "patch": {
+     "ui": [
+      {
+       "type": "title",
+       "text": "VAR",
+       "sub": "SWITCHED ON",
+       "t": 0.05,
+       "y": 470
+      }
+     ]
+    }
+   },
+   "ui": [],
+   "crop": null,
+   "grade": null
+  },
+  {
+   "i": 5,
+   "line": "Goal-line technology arrived at the World Cup in 2014. VAR arrived in 2018.",
+   "dur": 5.89,
+   "intent": "Night drone orbit over a modern stadium; stat card: goal-line tech 2014, VAR 2018.",
+   "macro": "flyover",
+   "args": {
+    "stadium": "lusail",
+    "time": "night",
+    "style": "orbit",
+    "seed": "var-tech",
+    "crowdColors": [
+     "#2fe6d6",
+     "#ffffff",
+     "#1b2a6b"
+    ]
+   },
+   "ui": [
+    {
+     "type": "stat",
+     "title": "THE TECH",
+     "rows": [
+      [
+       "Goal-line technology",
+       "2014"
+      ],
+      [
+       "VAR",
+       "2018"
+      ]
+     ],
+     "t": 0.4,
+     "y": 120
+    }
+   ],
+   "crop": null,
+   "grade": null
+  },
+  {
+   "i": 6,
+   "line": "So we switch it on for every tournament before that. 1930 to 2014.",
+   "dur": 5.38,
+   "intent": "Camera rises over old Wembley in sepia as a year counter runs backwards 2014 → 1930 on '1930 to 2014'.",
+   "macro": "flyover",
+   "args": {
+    "stadium": "highbury",
+    "time": "day",
+    "style": "rise",
+    "seed": "var-back",
+    "crowdColors": [
+     "#d0161e",
+     "#ffffff",
+     "#1b2a6b",
+     "#ffffff"
+    ]
+   },
+   "ui": [
+    {
+     "type": "counter",
+     "from": 2014,
+     "to": 1930,
+     "label": "VAR SWITCHED ON BACK TO",
+     "t": 2.4,
+     "dur": 2.9,
+     "y": 300
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 7,
+   "line": "Twenty World Cups. Twenty trophies.",
+   "dur": 2.51,
+   "intent": "Maradona lifts the World Cup (1986 final, striped home kit) while the 20-cup strip fills underneath.",
+   "macro": "trophyLift",
+   "args": {
+    "who": "maradona",
+    "kit": "argentina1994",
+    "number": 10,
+    "mates": [
+     {
+      "who": "extra4",
+      "number": 9
+     },
+     {
+      "who": "extra7",
+      "number": 7
+     }
+    ],
+    "crowdColors": [
+     "#8fd0ff",
+     "#ffffff",
+     "#1d3a8f",
+     "#d0161e"
+    ],
+    "time": "day",
+    "board": "MEXICO 1986  •  "
+   },
+   "ui": [
+    {
+     "type": "tally",
+     "flipped": [],
+     "hot": [],
+     "t": 0.2,
+     "y": 780
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 1050,
+    "w": 2560
+   },
+   "grade": "retro"
+  },
+  {
+   "i": 8,
+   "line": "Every clear and obvious error gets a second look.",
+   "dur": 3.25,
+   "intent": "TV replay (desaturated, REPLAY bug) of a ball cannoning off the woodwork: the 'second look'.",
+   "macro": "replay(goalSequence.2)",
+   "args": {
+    "inner": {
+     "macro": "goalSequence.2",
+     "args": {
+      "scorer": "keeper",
+      "kit": "england1966",
+      "number": 10,
+      "keeper": "extra1",
+      "keeperKit": "gkBlack",
+      "beaten": "post",
+      "time": "day",
+      "crowdColors": [
+       "#d0161e",
+       "#ffffff",
+       "#1b2a6b",
+       "#ffffff"
+      ]
+     }
+    },
+    "speed": 0.45,
+    "label": "SECOND LOOK"
+   },
+   "ui": [],
+   "crop": {
+    "cx": 540,
+    "cy": 1150,
+    "w": 2560
+   },
+   "grade": "retro"
+  },
+  {
+   "i": 9,
+   "line": "No bias. No hindsight. Just the footage, and the rules.",
+   "dur": 4.05,
+   "intent": "Top-down 'footage' view of the 1966 final, 22 tokens moving; three stamps land on 'No bias', 'No hindsight', 'Just the rules'.",
+   "macro": "tactics",
+   "args": {
+    "stadium": "highbury",
+    "home": {
+     "kit": "england1966",
+     "formation": "442",
+     "keeperKit": "gkYellow"
+    },
+    "away": {
+     "kit": "westgermany",
+     "formation": "433",
+     "keeperKit": "gkBlack"
+    },
+    "players": [
+     {
+      "who": "keeper",
+      "kit": "england1966",
+      "number": 10,
+      "path": [
+       {
+        "t": 0,
+        "at": [
+         0,
+         6
+        ]
+       },
+       {
+        "t": 4.05,
+        "at": [
+         30,
+         4
+        ]
+       }
+      ]
+     }
+    ],
+    "ball": [
+     {
+      "t": 0,
+      "at": [
+       1,
+       0.11,
+       6
+      ]
+     },
+     {
+      "t": 4.05,
+      "at": [
+       31,
+       0.11,
+       4
+      ]
+     }
+    ],
+    "dur": 4.05
+   },
+   "ui": [
+    {
+     "type": "stamp",
+     "text": "NO BIAS",
+     "t": 0.15,
+     "x": 520,
+     "y": 330
+    },
+    {
+     "type": "stamp",
+     "text": "NO HINDSIGHT",
+     "t": 1.2,
+     "x": 1400,
+     "y": 330
+    },
+    {
+     "type": "stamp",
+     "text": "JUST THE RULES",
+     "t": 2.5,
+     "x": 960,
+     "y": 720,
+     "color": "#2fe6a0"
+    }
+   ],
+   "crop": null,
+   "grade": null
+  },
+  {
+   "i": 10,
+   "line": "And some of these trophies start to wobble.",
+   "dur": 2.34,
+   "intent": "Bobby Moore holding the trophy: proud grin turns to worry as the frame shakes; the six cups in question glow on the strip.",
+   "macro": "portrait",
+   "args": {
+    "who": "extra3",
+    "kit": "england1966",
+    "number": 6,
+    "hold": "trophy",
+    "pose": "lift",
+    "expr": "joy",
+    "pose2": "thinking",
+    "expr2": "worried",
+    "frame": "ms",
+    "set": {
+     "type": "stadium",
+     "time": "day",
+     "crowd": [
+      "#d0161e",
+      "#ffffff",
+      "#1b2a6b",
+      "#ffffff"
+     ],
+     "blur": 6
+    }
+   },
+   "ui": [
+    {
+     "type": "tally",
+     "flipped": [],
+     "hot": [
+      1966,
+      1974,
+      1986,
+      1990,
+      2002,
+      2006
+     ],
+     "t": 0.2,
+     "y": 760
+    }
+   ],
+   "crop": null,
+   "grade": "retro",
+   "patch": {
+    "shake": [
+     {
+      "t": 1.2,
+      "amt": 0.9,
+      "dur": 0.8
+     }
+    ]
+   }
+  },
+  {
+   "i": 11,
+   "line": "Let's start with the most famous goal that maybe wasn't.",
+   "dur": 4.06,
+   "intent": "Drone dives into old Wembley, the 1966 cup glowing on the strip at the top.",
+   "macro": "flyover",
+   "args": {
+    "stadium": "highbury",
+    "time": "day",
+    "style": "dive",
+    "seed": "wembley-dive",
+    "crowdColors": [
+     "#d0161e",
+     "#ffffff",
+     "#1b2a6b",
+     "#ffffff"
+    ]
+   },
+   "ui": [
+    {
+     "type": "tally",
+     "flipped": [],
+     "hot": [
+      1966
+     ],
+     "t": 0,
+     "y": 70,
+     "dur": 1.8
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 12,
+   "line": "Wembley. 1966. The final, England against West Germany.",
+   "dur": 5.43,
+   "intent": "Wembley 1966 orbit: both teams lined up for kick-off, England red, West Germany white; chapter card 1966 THE GHOST GOAL.",
+   "macro": "flyover",
+   "args": {
+    "stadium": "highbury",
+    "time": "day",
+    "style": "orbit",
+    "seed": "wembley-ko",
+    "crowdColors": [
+     "#d0161e",
+     "#ffffff",
+     "#1b2a6b",
+     "#ffffff"
+    ],
+    "place": "WEMBLEY · 1966",
+    "teams": {
+     "home": "england1966",
+     "away": "westgermany",
+     "hero": {
+      "who": "keeper",
+      "number": 10
+     }
+    }
+   },
+   "ui": [
+    {
+     "type": "chapter",
+     "year": "1966",
+     "title": "THE GHOST GOAL",
+     "sub": "ENG v FRG · WORLD CUP FINAL",
+     "n": 1,
+     "of": 8,
+     "t": 0,
+     "dur": 2.2
+    },
+    {
+     "type": "versus",
+     "left": "ENGLAND",
+     "right": "WEST GERMANY",
+     "t": 2.5,
+     "leftColor": "#d0161e",
+     "rightColor": "#ffffff"
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 13,
+   "line": "Extra time. 101st minute. 2-2.",
+   "dur": 3.78,
+   "intent": "Geoff Hurst (England #10) breathing hard, clock ticking to 101', big score 2-2.",
+   "macro": "clockShot",
+   "args": {
+    "who": "keeper",
+    "kit": "england1966",
+    "number": 10,
+    "from": 100,
+    "to": 101,
+    "label": "EXTRA TIME",
+    "expr": "focused",
+    "time": "day",
+    "crowdColors": [
+     "#d0161e",
+     "#ffffff",
+     "#1b2a6b",
+     "#ffffff"
+    ]
+   },
+   "ui": [
+    {
+     "type": "score",
+     "home": "ENG",
+     "away": "FRG",
+     "hs": 2,
+     "as": 2,
+     "minute": "101'",
+     "homeColor": "#d0161e",
+     "awayColor": "#ffffff",
+     "t": 0.1
+    },
+    {
+     "type": "lowerThird",
+     "text": "GEOFF HURST",
+     "t": 1.4,
+     "dur": 2.2,
+     "sub": "ENGLAND #10"
+    }
+   ],
+   "crop": {
+    "cx": 1400,
+    "cy": 820,
+    "w": 2560
+   },
+   "grade": "retro"
+  },
+  {
+   "i": 14,
+   "line": "Geoff Hurst spins and hits the crossbar.",
+   "dur": 2.42,
+   "intent": "Hurst turns and strikes; ball flies high toward the bar.",
+   "macro": "goalSequence.1",
+   "args": {
+    "scorer": "keeper",
+    "kit": "england1966",
+    "number": 10,
+    "oppKit": "westgermany",
+    "finish": "shoot",
+    "time": "day",
+    "crowdColors": [
+     "#d0161e",
+     "#ffffff",
+     "#1b2a6b",
+     "#ffffff"
+    ]
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "ENG",
+     "away": "FRG",
+     "hs": 2,
+     "as": 2,
+     "minute": "101'",
+     "event": "WORLD CUP FINAL 1966",
+     "homeColor": "#d0161e",
+     "awayColor": "#ffffff",
+     "t": 0
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 950,
+    "w": 2560
+   },
+   "grade": "retro"
+  },
+  {
+   "i": 15,
+   "line": "The ball smashes down. On the line? Over it?",
+   "dur": 3.39,
+   "intent": "Super slow-mo: ball hits the frame and smashes down at the line while Tilkowski dives; 'ON THE LINE?' then 'OVER IT?' stamps.",
+   "macro": "replay(goalSequence.2)",
+   "args": {
+    "inner": {
+     "macro": "goalSequence.2",
+     "args": {
+      "scorer": "keeper",
+      "kit": "england1966",
+      "number": 10,
+      "keeper": "extra1",
+      "keeperKit": "gkBlack",
+      "beaten": "post",
+      "time": "day",
+      "crowdColors": [
+       "#d0161e",
+       "#ffffff",
+       "#1b2a6b",
+       "#ffffff"
+      ]
+     }
+    },
+    "speed": 0.35,
+    "label": "SUPER SLO-MO"
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "ENG",
+     "away": "FRG",
+     "hs": 2,
+     "as": 2,
+     "minute": "101'",
+     "event": "WORLD CUP FINAL 1966",
+     "homeColor": "#d0161e",
+     "awayColor": "#ffffff",
+     "t": 0
+    },
+    {
+     "type": "stamp",
+     "text": "ON THE LINE?",
+     "t": 1.7,
+     "x": 620,
+     "y": 330
+    },
+    {
+     "type": "stamp",
+     "text": "OVER IT?",
+     "t": 2.55,
+     "x": 1380,
+     "y": 330
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 1150,
+    "w": 2560
+   },
+   "grade": "retro"
+  },
+  {
+   "i": 16,
+   "line": "The linesman says goal. Germany have argued about it ever since.",
+   "dur": 4.23,
+   "intent": "Split: left, linesman Bakhramov signals goal; right, Beckenbauer (West Germany #4) furious. Score bug jumps to 3-2.",
+   "macro": "splitScreen",
+   "args": {
+    "a": {
+     "macro": "refereeCall.0",
+     "args": {
+      "who": "extra1",
+      "kit": "westgermany",
+      "number": 4,
+      "ref": "linesman",
+      "point": "away",
+      "time": "day",
+      "crowdColors": [
+       "#d0161e",
+       "#ffffff",
+       "#1b2a6b",
+       "#ffffff"
+      ]
+     },
+     "crop": {
+      "cx": 540,
+      "cy": 820,
+      "w": 2560
+     }
+    },
+    "b": {
+     "macro": "refereeCall.1",
+     "args": {
+      "who": "extra1",
+      "kit": "westgermany",
+      "number": 4,
+      "reaction": "furious",
+      "reactionPose": "angryTalk",
+      "time": "day",
+      "crowdColors": [
+       "#d0161e",
+       "#ffffff",
+       "#1b2a6b",
+       "#ffffff"
+      ]
+     },
+     "crop": {
+      "cx": 540,
+      "cy": 820,
+      "w": 2560
+     }
+    },
+    "labels": [
+     "LINESMAN: GOAL",
+     "WEST GERMANY"
+    ],
+    "colors": [
+     "#2fe6a0",
+     "#ffffff"
+    ],
+    "dur": 4.23
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "ENG",
+     "away": "FRG",
+     "hs": 2,
+     "as": 2,
+     "minute": "101'",
+     "event": "WORLD CUP FINAL 1966",
+     "homeColor": "#d0161e",
+     "awayColor": "#ffffff",
+     "t": 0,
+     "dur": 0.95
+    },
+    {
+     "type": "bug",
+     "home": "ENG",
+     "away": "FRG",
+     "hs": 3,
+     "as": 2,
+     "minute": "101'",
+     "event": "WORLD CUP FINAL 1966",
+     "homeColor": "#d0161e",
+     "awayColor": "#ffffff",
+     "t": 0.95
+    },
+    {
+     "type": "lowerThird",
+     "text": "TOFIQ BAKHRAMOV",
+     "t": 0.2,
+     "dur": 1.6,
+     "sub": "LINESMAN",
+     "y": 720
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 17,
+   "line": "You've seen this replay a hundred times. Now watch it the way VAR would.",
+   "dur": 4.33,
+   "intent": "Hurst's strike again as a TV replay, REPLAY bug, a counter climbing to 100 replays.",
+   "macro": "replay(goalSequence.1)",
+   "args": {
+    "inner": {
+     "macro": "goalSequence.1",
+     "args": {
+      "scorer": "keeper",
+      "kit": "england1966",
+      "number": 10,
+      "oppKit": "westgermany",
+      "finish": "shoot",
+      "flipStrike": false,
+      "time": "day",
+      "crowdColors": [
+       "#d0161e",
+       "#ffffff",
+       "#1b2a6b",
+       "#ffffff"
+      ]
+     },
+     "crop": {
+      "cx": 540,
+      "cy": 950,
+      "w": 2560
+     }
+    },
+    "speed": 0.5,
+    "label": "REPLAY #100"
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "ENG",
+     "away": "FRG",
+     "hs": 3,
+     "as": 2,
+     "minute": "101'",
+     "event": "WORLD CUP FINAL 1966",
+     "homeColor": "#d0161e",
+     "awayColor": "#ffffff",
+     "t": 0
+    },
+    {
+     "type": "counter",
+     "from": 1,
+     "to": 100,
+     "label": "REPLAYS",
+     "t": 0.2,
+     "dur": 2.4,
+     "y": 300
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 950,
+    "w": 2560
+   },
+   "grade": "retro"
+  },
+  {
+   "i": 18,
+   "line": "Now add VAR. The ref holds a finger to his ear.",
+   "dur": 3.49,
+   "intent": "Referee Gottfried Dienst stops, hand goes to his ear (thinking pose) as the VAR banner starts checking.",
+   "macro": "refereeCall.0",
+   "args": {
+    "who": "keeper",
+    "kit": "england1966",
+    "number": 10,
+    "ref": "referee",
+    "time": "day",
+    "crowdColors": [
+     "#d0161e",
+     "#ffffff",
+     "#1b2a6b",
+     "#ffffff"
+    ]
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "ENG",
+     "away": "FRG",
+     "hs": 3,
+     "as": 2,
+     "minute": "101'",
+     "event": "VAR CHECK",
+     "homeColor": "#d0161e",
+     "awayColor": "#ffffff",
+     "t": 0
+    },
+    {
+     "type": "var",
+     "verdict": "CHECKING",
+     "at": 99,
+     "t": 0.9
+    },
+    {
+     "type": "lowerThird",
+     "text": "GOTTFRIED DIENST",
+     "t": 0.2,
+     "dur": 1.6,
+     "sub": "REFEREE"
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 820,
+    "w": 2560
+   },
+   "grade": "cool",
+   "acts": {
+    "referee": [
+     {
+      "t": 0,
+      "pose": "idle",
+      "expr": "focused",
+      "look": [
+       0.3,
+       0
+      ]
+     },
+     {
+      "t": 0.6,
+      "pose": "thinking",
+      "expr": "focused",
+      "look": [
+       0.5,
+       -0.2
+      ]
+     },
+     {
+      "t": 2.2,
+      "pose": "thinking",
+      "expr": "determined",
+      "look": [
+       0,
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "i": 19,
+   "line": "Oxford researchers later studied the footage. Their verdict: the ball was about six centimetres short.",
+   "dur": 5.78,
+   "intent": "Replay of the ball at the line FREEZES; a ring on the ball and a measuring bracket '≈ 6 CM SHORT' between ball and line; Oxford stat card.",
+   "macro": "replayFreeze",
+   "args": {
+    "shot": {
+     "macro": "goalSequence.2",
+     "args": {
+      "scorer": "keeper",
+      "kit": "england1966",
+      "number": 10,
+      "keeper": "extra1",
+      "keeperKit": "gkBlack",
+      "beaten": "post",
+      "time": "day",
+      "crowdColors": [
+       "#d0161e",
+       "#ffffff",
+       "#1b2a6b",
+       "#ffffff"
+      ]
+     }
+    },
+    "freezeAt": 0.95,
+    "ring": "ball",
+    "measure": {
+     "from": "ball",
+     "to": "goalLine",
+     "label": "≈ 6 CM SHORT",
+     "at": 4.5
+    },
+    "label": "OXFORD STUDY",
+    "dur": 5.78
+   },
+   "ui": [
+    {
+     "type": "stat",
+     "title": "OXFORD STUDY",
+     "rows": [
+      [
+       "Ball short of the line",
+       "≈ 6 cm"
+      ]
+     ],
+     "t": 2.6,
+     "dur": 3.0,
+     "y": 110
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 1150,
+    "w": 2560
+   },
+   "grade": "retro"
+  },
+  {
+   "i": 20,
+   "line": "If that's right, the whole ball never crossed the line. And that is the rule.",
+   "dur": 4.5,
+   "intent": "Hurst looks up at the newspaper rule 'THE WHOLE BALL MUST CROSS THE WHOLE LINE', confidence draining to worry.",
+   "macro": "headlineInsert",
+   "args": {
+    "text": "WHOLE BALL OVER THE WHOLE LINE",
+    "kicker": "THE LAWS OF THE GAME",
+    "who": "keeper",
+    "kit": "england1966",
+    "pose": "confident",
+    "expr": "smug",
+    "time": "day",
+    "dur": 4.5
+   },
+   "ui": [],
+   "crop": {
+    "cx": 540,
+    "cy": 1000,
+    "w": 2560
+   },
+   "grade": "retro",
+   "acts": {
+    "keeper": [
+     {
+      "t": 0,
+      "pose": "confident",
+      "expr": "smug",
+      "look": [
+       0,
+       -0.5
+      ]
+     },
+     {
+      "t": 2.4,
+      "pose": "handsOnHead",
+      "expr": "worried",
+      "look": [
+       0,
+       -0.3
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "i": 21,
+   "line": "Not over the line. No goal.",
+   "dur": 1.94,
+   "intent": "Hurst's reaction, hands on head, as the VAR stamp NO GOAL lands on 'No goal'.",
+   "macro": "refereeCall.1",
+   "args": {
+    "who": "keeper",
+    "kit": "england1966",
+    "number": 10,
+    "reaction": "shock",
+    "reactionPose": "handsOnHead",
+    "time": "day",
+    "crowdColors": [
+     "#d0161e",
+     "#ffffff",
+     "#1b2a6b",
+     "#ffffff"
+    ]
+   },
+   "ui": [
+    {
+     "type": "var",
+     "verdict": "NO GOAL",
+     "at": 1.29,
+     "t": 0
+    },
+    {
+     "type": "bug",
+     "home": "ENG",
+     "away": "FRG",
+     "hs": 2,
+     "as": 2,
+     "minute": "101'",
+     "event": "WORLD CUP FINAL 1966",
+     "homeColor": "#d0161e",
+     "awayColor": "#ffffff",
+     "t": 1.4
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 820,
+    "w": 2560
+   },
+   "grade": "retro"
+  },
+  {
+   "i": 22,
+   "line": "It stays 2-2, with 19 minutes left to play.",
+   "dur": 2.98,
+   "intent": "Beckenbauer (West Germany #4) on the clock shot: score rewinds 3-2 → 2-2 and the clock runs 101' → 120' (19 minutes left).",
+   "macro": "clockShot",
+   "args": {
+    "who": "extra1",
+    "kit": "westgermany",
+    "number": 4,
+    "from": 101,
+    "to": 120,
+    "label": "19 MIN LEFT",
+    "expr": "determined",
+    "time": "day",
+    "crowdColors": [
+     "#d0161e",
+     "#ffffff",
+     "#1b2a6b",
+     "#ffffff"
+    ]
+   },
+   "ui": [
+    {
+     "type": "score",
+     "home": "ENG",
+     "away": "FRG",
+     "hs": 3,
+     "as": 2,
+     "minute": "101'",
+     "homeColor": "#d0161e",
+     "awayColor": "#ffffff",
+     "t": 0,
+     "dur": 0.8
+    },
+    {
+     "type": "score",
+     "home": "ENG",
+     "away": "FRG",
+     "hs": 2,
+     "as": 2,
+     "minute": "101'",
+     "homeColor": "#d0161e",
+     "awayColor": "#ffffff",
+     "t": 0.8
+    }
+   ],
+   "crop": {
+    "cx": 1400,
+    "cy": 820,
+    "w": 2560
+   },
+   "grade": "retro"
+  },
+  {
+   "i": 23,
+   "line": "England's only World Cup is suddenly back up for grabs.",
+   "dur": 3.3,
+   "intent": "Bobby Moore with the trophy, joy to dread; on the strip the 1966 ENG cup flips to '?' on 'back up for grabs'.",
+   "macro": "portrait",
+   "args": {
+    "who": "extra3",
+    "kit": "england1966",
+    "number": 6,
+    "hold": "trophy",
+    "pose": "lift",
+    "expr": "joy",
+    "pose2": "slump",
+    "expr2": "dread",
+    "frame": "mcu",
+    "set": {
+     "type": "stadium",
+     "time": "day",
+     "crowd": [
+      "#d0161e",
+      "#ffffff",
+      "#1b2a6b",
+      "#ffffff"
+     ],
+     "blur": 6
+    }
+   },
+   "ui": [
+    {
+     "type": "tally",
+     "flipped": [],
+     "hot": [
+      1966
+     ],
+     "t": 0,
+     "y": 760,
+     "dur": 2.2
+    },
+    {
+     "type": "tally",
+     "flipped": [
+      1966
+     ],
+     "hot": [
+      1966
+     ],
+     "t": 2.2,
+     "y": 760
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 24,
+   "line": "And the team on the other side of that goal? Hold on to Germany. They come back at the end.",
+   "dur": 5.66,
+   "intent": "Close-up of Franz Beckenbauer (West Germany #4), turning to point at camera; 'REMEMBER ME' stamp, freeze-flash.",
+   "macro": "portrait",
+   "args": {
+    "who": "extra1",
+    "kit": "westgermany",
+    "number": 4,
+    "pose": "crossed",
+    "expr": "angry",
+    "pose2": "pointViewer",
+    "expr2": "determined",
+    "frame": "ms",
+    "set": {
+     "type": "stadium",
+     "time": "day",
+     "crowd": [
+      "#d0161e",
+      "#ffffff",
+      "#1b2a6b",
+      "#ffffff"
+     ],
+     "blur": 7
+    }
+   },
+   "ui": [
+    {
+     "type": "lowerThird",
+     "text": "FRANZ BECKENBAUER",
+     "t": 0.4,
+     "dur": 2.6,
+     "sub": "WEST GERMANY · 1966"
+    },
+    {
+     "type": "stamp",
+     "text": "REMEMBER ME",
+     "t": 3.6,
+     "x": 1450,
+     "y": 300,
+     "color": "#ffd23f"
+    }
+   ],
+   "crop": null,
+   "grade": "retro",
+   "acts": {
+    "extra1": [
+     {
+      "t": 0,
+      "pose": "crossed",
+      "expr": "angry",
+      "look": [
+       -0.6,
+       0
+      ]
+     },
+     {
+      "t": 2.2,
+      "pose": "pointViewer",
+      "expr": "determined",
+      "look": [
+       0,
+       0
+      ]
+     },
+     {
+      "t": 4.0,
+      "pose": "pointViewer",
+      "expr": "sly",
+      "look": [
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "patch": {
+    "fx": [
+     {
+      "type": "flash",
+      "t": 3.6,
+      "dur": 0.15
+     }
+    ]
+   }
+  },
+  {
+   "i": 25,
+   "line": "Munich, 1974. West Germany against Johan Cruyff's Netherlands.",
+   "dur": 5.28,
+   "intent": "Munich 1974 orbit, both teams on the pitch (white vs orange); chapter card; 'WEST GERMANY v CRUYFF'S NETHERLANDS'.",
+   "macro": "flyover",
+   "args": {
+    "stadium": "signaliduna",
+    "time": "day",
+    "style": "orbit",
+    "seed": "munich74",
+    "crowdColors": [
+     "#ffffff",
+     "#111111",
+     "#ff7a00",
+     "#ffffff"
+    ],
+    "place": "MUNICH · 1974",
+    "teams": {
+     "home": "westgermany",
+     "away": "netherlands1974",
+     "hero": {
+      "who": "extra1",
+      "number": 5
+     }
+    }
+   },
+   "ui": [
+    {
+     "type": "chapter",
+     "year": "1974",
+     "title": "THE MUNICH DIVE?",
+     "sub": "FRG v NED · WORLD CUP FINAL",
+     "n": 2,
+     "of": 8,
+     "t": 0,
+     "dur": 2.2
+    },
+    {
+     "type": "versus",
+     "left": "WEST GERMANY",
+     "right": "CRUYFF'S NETHERLANDS",
+     "t": 2.6,
+     "leftColor": "#ffffff",
+     "rightColor": "#ff7a00"
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 26,
+   "line": "The Dutch are 1-0 up and playing the best football on the planet.",
+   "dur": 4.36,
+   "intent": "3D tracking shot: Johan Cruyff (Netherlands #14) gliding through the white shirts.",
+   "macro": "goalSequence.0",
+   "args": {
+    "scorer": "extra7",
+    "kit": "netherlands1974",
+    "number": 14,
+    "oppKit": "westgermany",
+    "keeperKit": "gkBlack",
+    "stadium": "signaliduna",
+    "time": "day",
+    "crowdColors": [
+     "#ffffff",
+     "#111111",
+     "#ff7a00",
+     "#ffffff"
+    ],
+    "runCam": "track"
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "FRG",
+     "away": "NED",
+     "hs": 0,
+     "as": 1,
+     "minute": "20'",
+     "event": "WORLD CUP FINAL 1974",
+     "homeColor": "#ffffff",
+     "awayColor": "#ff7a00",
+     "t": 0
+    },
+    {
+     "type": "lowerThird",
+     "text": "JOHAN CRUYFF",
+     "t": 0.6,
+     "dur": 2.6,
+     "sub": "NETHERLANDS #14"
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 27,
+   "line": "25th minute. Bernd Hölzenbein goes down in the box.",
+   "dur": 3.58,
+   "intent": "In the box Wim Jansen slides in and Bernd Hölzenbein (West Germany) tumbles.",
+   "macro": "duel",
+   "args": {
+    "a": {
+     "who": "extra3",
+     "kit": "netherlands1974",
+     "number": 6
+    },
+    "b": {
+     "who": "extra4",
+     "kit": "westgermany",
+     "number": 17
+    },
+    "kind": "trip",
+    "contactAt": 1.3,
+    "time": "day",
+    "crowdColors": [
+     "#ffffff",
+     "#111111",
+     "#ff7a00",
+     "#ffffff"
+    ],
+    "dur": 3.58
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "FRG",
+     "away": "NED",
+     "hs": 0,
+     "as": 1,
+     "minute": "25'",
+     "event": "WORLD CUP FINAL 1974",
+     "homeColor": "#ffffff",
+     "awayColor": "#ff7a00",
+     "t": 0
+    },
+    {
+     "type": "lowerThird",
+     "text": "BERND HÖLZENBEIN",
+     "t": 1.6,
+     "dur": 1.9,
+     "sub": "WEST GERMANY"
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 28,
+   "line": "Penalty. The Germans level, then win 2-1.",
+   "dur": 3.6,
+   "intent": "Referee Jack Taylor points to the spot; score bug ticks 0-1 → 1-1 ('level') → 2-1 ('win 2-1').",
+   "macro": "refereeCall.0",
+   "args": {
+    "who": "extra4",
+    "kit": "westgermany",
+    "number": 17,
+    "ref": "referee",
+    "point": "spot",
+    "time": "day",
+    "crowdColors": [
+     "#ffffff",
+     "#111111",
+     "#ff7a00",
+     "#ffffff"
+    ]
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "FRG",
+     "away": "NED",
+     "hs": 0,
+     "as": 1,
+     "minute": "25'",
+     "event": "WORLD CUP FINAL 1974",
+     "homeColor": "#ffffff",
+     "awayColor": "#ff7a00",
+     "t": 0,
+     "dur": 1.5
+    },
+    {
+     "type": "bug",
+     "home": "FRG",
+     "away": "NED",
+     "hs": 1,
+     "as": 1,
+     "minute": "26'",
+     "event": "WORLD CUP FINAL 1974",
+     "homeColor": "#ffffff",
+     "awayColor": "#ff7a00",
+     "t": 1.5,
+     "dur": 1.0
+    },
+    {
+     "type": "bug",
+     "home": "FRG",
+     "away": "NED",
+     "hs": 2,
+     "as": 1,
+     "minute": "FT",
+     "event": "WORLD CUP FINAL 1974",
+     "homeColor": "#ffffff",
+     "awayColor": "#ff7a00",
+     "t": 2.5
+    },
+    {
+     "type": "lowerThird",
+     "text": "JACK TAYLOR",
+     "t": 0.2,
+     "dur": 1.3,
+     "sub": "REFEREE"
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 820,
+    "w": 2560
+   },
+   "grade": "retro"
+  },
+  {
+   "i": 29,
+   "line": "With VAR, this one goes to the monitor.",
+   "dur": 2.72,
+   "intent": "Taylor at a pitchside VAR monitor; on screen the Hölzenbein fall replays.",
+   "macro": "varMonitor",
+   "args": {
+    "ref": "referee",
+    "inner": {
+     "macro": "duel",
+     "args": {
+      "a": {
+       "who": "extra3",
+       "kit": "netherlands1974",
+       "number": 6
+      },
+      "b": {
+       "who": "extra4",
+       "kit": "westgermany",
+       "number": 17
+      },
+      "kind": "trip",
+      "contactAt": 1.1,
+      "time": "day",
+      "crowdColors": [
+       "#ffffff",
+       "#111111",
+       "#ff7a00",
+       "#ffffff"
+      ],
+      "dur": 2.72
+     }
+    },
+    "time": "day",
+    "crowdColors": [
+     "#ffffff",
+     "#111111",
+     "#ff7a00",
+     "#ffffff"
+    ],
+    "dur": 2.72
+   },
+   "ui": [
+    {
+     "type": "var",
+     "verdict": "CHECKING",
+     "at": 99,
+     "t": 0.2
+    },
+    {
+     "type": "bug",
+     "home": "FRG",
+     "away": "NED",
+     "hs": 1,
+     "as": 1,
+     "minute": "25'",
+     "event": "VAR CHECK",
+     "homeColor": "#ffffff",
+     "awayColor": "#ff7a00",
+     "t": 0
+    }
+   ],
+   "crop": null,
+   "grade": "cool"
+  },
+  {
+   "i": 30,
+   "line": "Was there enough contact? Replays have split opinions for fifty years.",
+   "dur": 4.3,
+   "intent": "Split-screen replays of the same challenge: left angle freezes with the contact point ringed ('PENALTY'), right angle looks like a dive ('DIVE').",
+   "macro": "splitScreen",
+   "args": {
+    "a": {
+     "macro": "replayFreeze",
+     "args": {
+      "shot": {
+       "macro": "duel",
+       "args": {
+        "a": {
+         "who": "extra3",
+         "kit": "netherlands1974",
+         "number": 6
+        },
+        "b": {
+         "who": "extra4",
+         "kit": "westgermany",
+         "number": 17
+        },
+        "kind": "trip",
+        "contactAt": 1.0,
+        "time": "day",
+        "crowdColors": [
+         "#ffffff",
+         "#111111",
+         "#ff7a00",
+         "#ffffff"
+        ],
+        "dur": 2.4
+       }
+      },
+      "freezeAt": 1.0,
+      "ring": "contact",
+      "dur": 4.3
+     },
+     "crop": {
+      "cx": 540,
+      "cy": 1100,
+      "w": 2560
+     }
+    },
+    "b": {
+     "macro": "replay(duel)",
+     "args": {
+      "inner": {
+       "macro": "duel",
+       "args": {
+        "a": {
+         "who": "extra3",
+         "kit": "netherlands1974",
+         "number": 6
+        },
+        "b": {
+         "who": "extra4",
+         "kit": "westgermany",
+         "number": 17
+        },
+        "kind": "trip",
+        "contactAt": 1.0,
+        "time": "day",
+        "crowdColors": [
+         "#ffffff",
+         "#111111",
+         "#ff7a00",
+         "#ffffff"
+        ],
+        "dur": 2.4
+       }
+      },
+      "speed": 0.5,
+      "label": "ANGLE 2"
+     },
+     "crop": {
+      "cx": 540,
+      "cy": 1100,
+      "w": 2560
+     }
+    },
+    "labels": [
+     "PENALTY",
+     "DIVE"
+    ],
+    "colors": [
+     "#ff3b3b",
+     "#2fe6a0"
+    ],
+    "dur": 4.3
+   },
+   "ui": [
+    {
+     "type": "stamp",
+     "text": "50 YEARS OF ARGUING",
+     "t": 2.6,
+     "x": 960,
+     "y": 860,
+     "color": "#ffd23f"
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 31,
+   "line": "A review could wipe it out. And then the Dutch stay ahead for most of the game.",
+   "dur": 4.82,
+   "intent": "Cruyff (Netherlands #14) smug, then arms up as 'NO PENALTY?' lands and the bug goes back to 0-1 'for most of the game'.",
+   "macro": "portrait",
+   "args": {
+    "who": "extra7",
+    "kit": "netherlands1974",
+    "number": 14,
+    "pose": "crossed",
+    "expr": "smug",
+    "pose2": "armsUp",
+    "expr2": "joy",
+    "frame": "ms",
+    "set": {
+     "type": "stadium",
+     "time": "day",
+     "crowd": [
+      "#ffffff",
+      "#111111",
+      "#ff7a00",
+      "#ffffff"
+     ],
+     "blur": 6
+    }
+   },
+   "ui": [
+    {
+     "type": "var",
+     "verdict": "NO PENALTY?",
+     "at": 1.18,
+     "t": 0,
+     "dur": 1.9
+    },
+    {
+     "type": "bug",
+     "home": "FRG",
+     "away": "NED",
+     "hs": 0,
+     "as": 1,
+     "minute": "25'",
+     "event": "ALT TIMELINE",
+     "homeColor": "#ffffff",
+     "awayColor": "#ff7a00",
+     "t": 2.0,
+     "dur": 1.3
+    },
+    {
+     "type": "bug",
+     "home": "FRG",
+     "away": "NED",
+     "hs": 0,
+     "as": 1,
+     "minute": "80'",
+     "event": "ALT TIMELINE",
+     "homeColor": "#ffffff",
+     "awayColor": "#ff7a00",
+     "t": 3.3
+    }
+   ],
+   "crop": null,
+   "grade": "retro",
+   "acts": {
+    "extra7": [
+     {
+      "t": 0,
+      "pose": "crossed",
+      "expr": "smug"
+     },
+     {
+      "t": 2.0,
+      "pose": "armsUp",
+      "expr": "joy"
+     },
+     {
+      "t": 3.4,
+      "pose": "fistPump",
+      "expr": "laugh"
+     }
+    ]
+   }
+  },
+  {
+   "i": 32,
+   "line": "The greatest team never to win a World Cup might not deserve that title anymore.",
+   "dur": 4.48,
+   "intent": "Cruyff under the newspaper headline 'GREATEST TEAM NEVER TO WIN IT?', thinking then a shrug; the 1974 cup flips to '?'.",
+   "macro": "headlineInsert",
+   "args": {
+    "text": "GREATEST TEAM NEVER TO WIN IT?",
+    "kicker": "TOTAL FOOTBALL",
+    "who": "extra7",
+    "kit": "netherlands1974",
+    "pose": "thinking",
+    "expr": "thinking",
+    "time": "day",
+    "dur": 4.48
+   },
+   "ui": [
+    {
+     "type": "tally",
+     "flipped": [
+      1966
+     ],
+     "hot": [
+      1974
+     ],
+     "t": 2.0,
+     "y": 760,
+     "dur": 1.0
+    },
+    {
+     "type": "tally",
+     "flipped": [
+      1966,
+      1974
+     ],
+     "hot": [
+      1974
+     ],
+     "t": 3.0,
+     "y": 760
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 1000,
+    "w": 2560
+   },
+   "grade": "retro",
+   "acts": {
+    "extra7": [
+     {
+      "t": 0,
+      "pose": "thinking",
+      "expr": "thinking",
+      "look": [
+       0,
+       -0.5
+      ]
+     },
+     {
+      "t": 2.4,
+      "pose": "shrug",
+      "expr": "smirk",
+      "look": [
+       0,
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "i": 33,
+   "line": "But the next review is not about a dive. It's about one of the most brutal challenges the World Cup has ever seen.",
+   "dur": 7.29,
+   "intent": "Darkness, heartbeat: slow push from close-up to extreme close-up of goalkeeper Harald Schumacher's glare; '1982' stamp.",
+   "macro": "rivalReaction",
+   "args": {
+    "who": "schumacher",
+    "kit": "gkGreen",
+    "expr": "angry",
+    "dur": 7.29
+   },
+   "ui": [
+    {
+     "type": "stamp",
+     "text": "1982",
+     "t": 4.6,
+     "x": 1450,
+     "y": 300
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 860,
+    "w": 2560
+   },
+   "grade": "retro",
+   "acts": {
+    "schumacher": [
+     {
+      "t": 0,
+      "pose": "crossed",
+      "expr": "focused",
+      "look": [
+       -0.5,
+       0
+      ]
+     },
+     {
+      "t": 3.2,
+      "pose": "defiant",
+      "expr": "angry",
+      "look": [
+       0,
+       0
+      ]
+     },
+     {
+      "t": 5.6,
+      "pose": "defiant",
+      "expr": "furious",
+      "look": [
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "patch": {
+    "fx": [
+     "drama",
+     {
+      "type": "fadeIn",
+      "dur": 0.6
+     }
+    ],
+    "cues": [
+     {
+      "t": 0,
+      "id": "room_tone",
+      "gain": -10,
+      "dur": 7.29
+     },
+     {
+      "t": 4.6,
+      "id": "whoosh",
+      "gain": -8
+     }
+    ]
+   }
+  },
+  {
+   "i": 34,
+   "line": "Seville, 1982. World Cup semi-final. West Germany against France.",
+   "dur": 6.03,
+   "intent": "Seville at night: floodlit orbit, West Germany (white) and France (blue) lined up; chapter card 1982.",
+   "macro": "flyover",
+   "args": {
+    "stadium": "campnou",
+    "time": "night",
+    "style": "orbit",
+    "seed": "seville82",
+    "crowdColors": [
+     "#1f3a8a",
+     "#ffffff",
+     "#d71920",
+     "#111111"
+    ],
+    "place": "SEVILLE · 1982",
+    "teams": {
+     "home": "westgermany",
+     "away": "france1998",
+     "hero": {
+      "who": "schumacher",
+      "number": 1
+     }
+    }
+   },
+   "ui": [
+    {
+     "type": "chapter",
+     "year": "1982",
+     "title": "THE NIGHT IN SEVILLE",
+     "sub": "FRG v FRA · SEMI-FINAL",
+     "n": 3,
+     "of": 8,
+     "t": 0,
+     "dur": 2.2
+    },
+    {
+     "type": "versus",
+     "left": "WEST GERMANY",
+     "right": "FRANCE",
+     "t": 2.6,
+     "leftColor": "#ffffff",
+     "rightColor": "#1f3a8a"
+    },
+    {
+     "type": "bug",
+     "home": "FRG",
+     "away": "FRA",
+     "hs": 1,
+     "as": 1,
+     "minute": "57'",
+     "event": "SEMI-FINAL 1982",
+     "homeColor": "#ffffff",
+     "awayColor": "#1f3a8a",
+     "t": 4.4
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 35,
+   "line": "Patrick Battiston races through on goal.",
+   "dur": 2.42,
+   "intent": "3D frontal chase: Patrick Battiston (France) sprints onto the through ball toward goal.",
+   "macro": "goalSequence.0",
+   "args": {
+    "scorer": "extra7",
+    "kit": "france1998",
+    "oppKit": "westgermany",
+    "keeperKit": "gkGreen",
+    "stadium": "campnou",
+    "time": "night",
+    "crowdColors": [
+     "#1f3a8a",
+     "#ffffff",
+     "#d71920",
+     "#111111"
+    ],
+    "runCam": "frontal"
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "FRG",
+     "away": "FRA",
+     "hs": 1,
+     "as": 1,
+     "minute": "57'",
+     "event": "SEMI-FINAL 1982",
+     "homeColor": "#ffffff",
+     "awayColor": "#1f3a8a",
+     "t": 0
+    },
+    {
+     "type": "lowerThird",
+     "text": "PATRICK BATTISTON",
+     "t": 0.3,
+     "dur": 2.0,
+     "sub": "FRANCE"
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 36,
+   "line": "Keeper Harald Schumacher charges out and smashes straight into him.",
+   "dur": 4.14,
+   "intent": "Slow-motion: Schumacher (green GK kit) leaps hip-first into Battiston; freeze on impact.",
+   "macro": "duel",
+   "args": {
+    "a": {
+     "who": "schumacher",
+     "kit": "gkGreen",
+     "number": 1
+    },
+    "b": {
+     "who": "extra7",
+     "kit": "france1998"
+    },
+    "kind": "charge",
+    "contactAt": 1.6,
+    "time": "night",
+    "crowdColors": [
+     "#1f3a8a",
+     "#ffffff",
+     "#d71920",
+     "#111111"
+    ],
+    "dur": 4.14,
+    "freezeAt": 1.7,
+    "slowmo": true
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "FRG",
+     "away": "FRA",
+     "hs": 1,
+     "as": 1,
+     "minute": "57'",
+     "event": "SEMI-FINAL 1982",
+     "homeColor": "#ffffff",
+     "awayColor": "#1f3a8a",
+     "t": 0
+    },
+    {
+     "type": "lowerThird",
+     "text": "HARALD SCHUMACHER",
+     "t": 2.0,
+     "dur": 2.0,
+     "sub": "WEST GERMANY GK"
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 37,
+   "line": "Battiston is left with broken teeth, cracked ribs and a damaged vertebra.",
+   "dur": 4.42,
+   "intent": "Battiston slumped on the grass, dazed and in pain, injury card listing teeth, ribs, vertebra.",
+   "macro": "statReveal",
+   "args": {
+    "who": "extra7",
+    "kit": "france1998",
+    "title": "BATTISTON",
+    "rows": [
+     [
+      "Teeth",
+      "broken"
+     ],
+     [
+      "Ribs",
+      "cracked"
+     ],
+     [
+      "Vertebra",
+      "damaged"
+     ]
+    ],
+    "color": "#1a1020",
+    "rim": "#ff3b3b"
+   },
+   "ui": [],
+   "crop": {
+    "cx": 540,
+    "cy": 720,
+    "w": 2200
+   },
+   "grade": "retro",
+   "acts": {
+    "extra7": [
+     {
+      "t": 0,
+      "pose": "slump",
+      "expr": "dread",
+      "look": [
+       0,
+       0.4
+      ]
+     },
+     {
+      "t": 2.4,
+      "pose": "kneel",
+      "expr": "cry",
+      "look": [
+       0,
+       0.5
+      ]
+     }
+    ]
+   },
+   "patch": {
+    "set": {
+     "type": "stadium",
+     "time": "night",
+     "crowd": [
+      "#1f3a8a",
+      "#ffffff",
+      "#d71920",
+      "#111111"
+     ],
+     "blur": 6
+    }
+   }
+  },
+  {
+   "i": 38,
+   "line": "And Schumacher? No punishment at all.",
+   "dur": 2.74,
+   "intent": "Schumacher bouncing the ball, bored, then a smug shrug; stamp 'NO FOUL · NO CARD'.",
+   "macro": "portrait",
+   "args": {
+    "who": "schumacher",
+    "kit": "gkGreen",
+    "number": 1,
+    "hold": "ball",
+    "pose": "idle",
+    "expr": "bored",
+    "pose2": "shrug",
+    "expr2": "smug",
+    "frame": "ms",
+    "set": {
+     "type": "stadium",
+     "time": "night",
+     "crowd": [
+      "#1f3a8a",
+      "#ffffff",
+      "#d71920",
+      "#111111"
+     ],
+     "blur": 6
+    }
+   },
+   "ui": [
+    {
+     "type": "stamp",
+     "text": "NO CARD",
+     "t": 1.2,
+     "x": 1450,
+     "y": 320
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 39,
+   "line": "VAR does not let that go.",
+   "dur": 2.22,
+   "intent": "VAR monitor: the referee (Charles Corver) watches the collision replay on the pitchside screen.",
+   "macro": "varMonitor",
+   "args": {
+    "ref": "referee",
+    "inner": {
+     "macro": "duel",
+     "args": {
+      "a": {
+       "who": "schumacher",
+       "kit": "gkGreen",
+       "number": 1
+      },
+      "b": {
+       "who": "extra7",
+       "kit": "france1998"
+      },
+      "kind": "charge",
+      "contactAt": 1.0,
+      "time": "night",
+      "crowdColors": [
+       "#1f3a8a",
+       "#ffffff",
+       "#d71920",
+       "#111111"
+      ],
+      "dur": 2.22
+     }
+    },
+    "time": "night",
+    "crowdColors": [
+     "#1f3a8a",
+     "#ffffff",
+     "#d71920",
+     "#111111"
+    ],
+    "dur": 2.22
+   },
+   "ui": [
+    {
+     "type": "var",
+     "verdict": "CHECKING",
+     "at": 99,
+     "t": 0.1
+    },
+    {
+     "type": "lowerThird",
+     "text": "CHARLES CORVER",
+     "t": 0.2,
+     "dur": 1.6,
+     "sub": "REFEREE"
+    }
+   ],
+   "crop": null,
+   "grade": "cool"
+  },
+  {
+   "i": 40,
+   "line": "Red card for Schumacher. Maybe a penalty too.",
+   "dur": 2.9,
+   "intent": "Referee shows the red card (card pops on 'Red'); VAR verdict RED CARD; small 'PENALTY?' stamp on 'Maybe a penalty'.",
+   "macro": "refereeCall.0",
+   "args": {
+    "who": "schumacher",
+    "kit": "gkGreen",
+    "number": 1,
+    "ref": "referee",
+    "card": "red",
+    "time": "night",
+    "crowdColors": [
+     "#1f3a8a",
+     "#ffffff",
+     "#d71920",
+     "#111111"
+    ]
+   },
+   "ui": [
+    {
+     "type": "var",
+     "verdict": "RED CARD",
+     "at": 0.35,
+     "t": 0
+    },
+    {
+     "type": "stamp",
+     "text": "PENALTY?",
+     "t": 1.75,
+     "x": 1500,
+     "y": 760,
+     "color": "#ffd23f"
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 820,
+    "w": 2560
+   },
+   "grade": "cool"
+  },
+  {
+   "i": 41,
+   "line": "France could reach the final instead of West Germany.",
+   "dur": 2.58,
+   "intent": "French fans in blue erupting in the stands; lower third 'ALT: FRANCE IN THE FINAL'.",
+   "macro": "crowdCutaway",
+   "args": {
+    "colors": [
+     "#1f3a8a",
+     "#ffffff",
+     "#d71920"
+    ],
+    "time": "night",
+    "mood": "joy",
+    "dur": 2.58
+   },
+   "ui": [
+    {
+     "type": "lowerThird",
+     "text": "ALT TIMELINE",
+     "t": 0.3,
+     "dur": 2.1,
+     "sub": "FRANCE → FINAL"
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 1150,
+    "w": 2560
+   },
+   "grade": "retro"
+  },
+  {
+   "i": 42,
+   "line": "But here's the honest bit: the champion is still Italy.",
+   "dur": 3.3,
+   "intent": "Dino Zoff (Italy captain) lifts the 1982 World Cup with Paolo Rossi celebrating; bug ITA 3-1 FRG.",
+   "macro": "trophyLift",
+   "args": {
+    "who": "keeper",
+    "kit": "italy1994",
+    "number": 1,
+    "mates": [
+     {
+      "who": "extra7",
+      "number": 20
+     },
+     {
+      "who": "extra4",
+      "number": 6
+     }
+    ],
+    "crowdColors": [
+     "#1e4fbf",
+     "#ffffff",
+     "#2e9e4f"
+    ],
+    "time": "night",
+    "board": "MADRID 1982  •  "
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "ITA",
+     "away": "FRG",
+     "hs": 3,
+     "as": 1,
+     "minute": "FT",
+     "event": "WORLD CUP FINAL 1982",
+     "homeColor": "#1e4fbf",
+     "awayColor": "#ffffff",
+     "t": 0
+    },
+    {
+     "type": "lowerThird",
+     "text": "DINO ZOFF",
+     "t": 0.8,
+     "dur": 2.3,
+     "sub": "ITALY · CHAMPIONS 1982"
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 1050,
+    "w": 2560
+   },
+   "grade": "retro"
+  },
+  {
+   "i": 43,
+   "line": "VAR doesn't change every story. Just the ones it can.",
+   "dur": 3.38,
+   "intent": "Zoff with the trophy, calm, then a thumbs-up; on the strip the 1982 ITA cup glows but stays solid gold.",
+   "macro": "portrait",
+   "args": {
+    "who": "keeper",
+    "kit": "italy1994",
+    "number": 1,
+    "hold": "trophy",
+    "pose": "crossed",
+    "expr": "calm",
+    "pose2": "thumbsUp",
+    "expr2": "grin",
+    "frame": "ms",
+    "set": {
+     "type": "stadium",
+     "time": "night",
+     "crowd": [
+      "#1e4fbf",
+      "#ffffff",
+      "#2e9e4f"
+     ],
+     "blur": 6
+    }
+   },
+   "ui": [
+    {
+     "type": "tally",
+     "flipped": [
+      1966,
+      1974
+     ],
+     "hot": [
+      1982
+     ],
+     "t": 0.2,
+     "y": 760
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 44,
+   "line": "Which brings us to the most famous handball in history.",
+   "dur": 4.06,
+   "intent": "Maradona under the headline 'THE MOST FAMOUS HANDBALL IN HISTORY', pointing up, then a cheeky shush.",
+   "macro": "headlineInsert",
+   "args": {
+    "text": "MOST FAMOUS HANDBALL EVER",
+    "kicker": "MEXICO 86",
+    "who": "maradona",
+    "kit": {
+     "shirt": "#1d3a8f",
+     "shorts": "#111111",
+     "socks": "#1d3a8f",
+     "trim": "#ffffff",
+     "numberColor": "#ffffff"
+    },
+    "pose": "pointUp",
+    "expr": "sly",
+    "time": "day",
+    "dur": 4.06
+   },
+   "ui": [],
+   "crop": {
+    "cx": 540,
+    "cy": 1000,
+    "w": 2560
+   },
+   "grade": "retro",
+   "acts": {
+    "maradona": [
+     {
+      "t": 0,
+      "pose": "pointUp",
+      "expr": "sly",
+      "look": [
+       0,
+       -0.5
+      ]
+     },
+     {
+      "t": 2.2,
+      "pose": "shush",
+      "expr": "smirk",
+      "look": [
+       0,
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "i": 45,
+   "line": "Mexico City. The Azteca. 1986. Argentina against England.",
+   "dur": 5.86,
+   "intent": "Azteca in harsh sun: orbit over both teams (Argentina dark blue, England white); chapter card 1986.",
+   "macro": "flyover",
+   "args": {
+    "stadium": "lusail",
+    "time": "day",
+    "style": "orbit",
+    "seed": "azteca86",
+    "crowdColors": [
+     "#8fd0ff",
+     "#ffffff",
+     "#1d3a8f",
+     "#d0161e"
+    ],
+    "place": "MEXICO CITY · AZTECA · 1986",
+    "teams": {
+     "home": {
+      "shirt": "#1d3a8f",
+      "shorts": "#111111",
+      "socks": "#1d3a8f",
+      "trim": "#ffffff",
+      "numberColor": "#ffffff"
+     },
+     "away": "england1986",
+     "hero": {
+      "who": "maradona",
+      "number": 10
+     }
+    }
+   },
+   "ui": [
+    {
+     "type": "chapter",
+     "year": "1986",
+     "title": "THE HAND OF GOD",
+     "sub": "ARG v ENG · QUARTER-FINAL",
+     "n": 4,
+     "of": 8,
+     "t": 0,
+     "dur": 2.2
+    },
+    {
+     "type": "versus",
+     "left": "ARGENTINA",
+     "right": "ENGLAND",
+     "t": 2.6,
+     "leftColor": "#1d3a8f",
+     "rightColor": "#ffffff"
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 46,
+   "line": "51st minute. Maradona rises with Peter Shilton.",
+   "dur": 3.6,
+   "intent": "Maradona and Shilton both leave the ground for the looping ball, Shilton a head taller; no contact yet.",
+   "macro": "duel",
+   "args": {
+    "a": {
+     "who": "maradona",
+     "kit": {
+      "shirt": "#1d3a8f",
+      "shorts": "#111111",
+      "socks": "#1d3a8f",
+      "trim": "#ffffff",
+      "numberColor": "#ffffff"
+     },
+     "number": 10
+    },
+    "b": {
+     "who": "keeper",
+     "kit": "gkGrey",
+     "number": 1
+    },
+    "kind": "aerial",
+    "contactAt": 3.5,
+    "time": "day",
+    "crowdColors": [
+     "#8fd0ff",
+     "#ffffff",
+     "#1d3a8f",
+     "#d0161e"
+    ],
+    "dur": 3.6
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "ARG",
+     "away": "ENG",
+     "hs": 0,
+     "as": 0,
+     "minute": "51'",
+     "event": "QUARTER-FINAL 1986",
+     "homeColor": "#1d3a8f",
+     "awayColor": "#ffffff",
+     "t": 0
+    },
+    {
+     "type": "lowerThird",
+     "text": "PETER SHILTON",
+     "t": 0.4,
+     "dur": 2.6,
+     "sub": "ENGLAND GK"
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 47,
+   "line": "And punches it into the net.",
+   "dur": 1.69,
+   "intent": "Maradona's raised fist punches the ball past Shilton; freeze on the fist.",
+   "macro": "duel",
+   "args": {
+    "a": {
+     "who": "maradona",
+     "kit": {
+      "shirt": "#1d3a8f",
+      "shorts": "#111111",
+      "socks": "#1d3a8f",
+      "trim": "#ffffff",
+      "numberColor": "#ffffff"
+     },
+     "number": 10
+    },
+    "b": {
+     "who": "keeper",
+     "kit": "gkGrey",
+     "number": 1
+    },
+    "kind": "handball",
+    "contactAt": 0.5,
+    "time": "day",
+    "crowdColors": [
+     "#8fd0ff",
+     "#ffffff",
+     "#1d3a8f",
+     "#d0161e"
+    ],
+    "dur": 1.69,
+    "freezeAt": 0.6
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "ARG",
+     "away": "ENG",
+     "hs": 0,
+     "as": 0,
+     "minute": "51'",
+     "event": "QUARTER-FINAL 1986",
+     "homeColor": "#1d3a8f",
+     "awayColor": "#ffffff",
+     "t": 0
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 48,
+   "line": "The goal stands. Maradona calls it the Hand of God.",
+   "dur": 4.02,
+   "intent": "Maradona wheels away celebrating; 'GOAL!' then 'HAND OF GOD' title; bug 1-0.",
+   "macro": "goalSequence.3",
+   "args": {
+    "scorer": "maradona",
+    "kit": {
+     "shirt": "#1d3a8f",
+     "shorts": "#111111",
+     "socks": "#1d3a8f",
+     "trim": "#ffffff",
+     "numberColor": "#ffffff"
+    },
+    "number": 10,
+    "time": "day",
+    "crowdColors": [
+     "#8fd0ff",
+     "#ffffff",
+     "#1d3a8f",
+     "#d0161e"
+    ],
+    "celebrate": "armsUp",
+    "patch": {
+     "ui": [
+      {
+       "type": "title",
+       "text": "GOAL!",
+       "t": 0.1,
+       "dur": 1.4,
+       "y": 210
+      }
+     ]
+    }
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "ARG",
+     "away": "ENG",
+     "hs": 1,
+     "as": 0,
+     "minute": "51'",
+     "event": "QUARTER-FINAL 1986",
+     "homeColor": "#1d3a8f",
+     "awayColor": "#ffffff",
+     "t": 0
+    },
+    {
+     "type": "title",
+     "text": "HAND OF GOD",
+     "t": 2.0,
+     "y": 210
+    }
+   ],
+   "crop": {
+    "cx": 1000,
+    "cy": 1100,
+    "w": 2560
+   },
+   "grade": "retro"
+  },
+  {
+   "i": 49,
+   "line": "With VAR, this is the easiest review in the whole video.",
+   "dur": 3.54,
+   "intent": "Referee Ali Bin Nasser at the pitchside monitor; the fist is obvious on the screen.",
+   "macro": "varMonitor",
+   "args": {
+    "ref": "referee",
+    "inner": {
+     "macro": "duel",
+     "args": {
+      "a": {
+       "who": "maradona",
+       "kit": {
+        "shirt": "#1d3a8f",
+        "shorts": "#111111",
+        "socks": "#1d3a8f",
+        "trim": "#ffffff",
+        "numberColor": "#ffffff"
+       },
+       "number": 10
+      },
+      "b": {
+       "who": "keeper",
+       "kit": "gkGrey",
+       "number": 1
+      },
+      "kind": "handball",
+      "contactAt": 1.4,
+      "time": "day",
+      "crowdColors": [
+       "#8fd0ff",
+       "#ffffff",
+       "#1d3a8f",
+       "#d0161e"
+      ],
+      "dur": 3.54,
+      "freezeAt": 1.5
+     }
+    },
+    "time": "day",
+    "crowdColors": [
+     "#8fd0ff",
+     "#ffffff",
+     "#1d3a8f",
+     "#d0161e"
+    ],
+    "dur": 3.54
+   },
+   "ui": [
+    {
+     "type": "var",
+     "verdict": "CHECKING",
+     "at": 99,
+     "t": 0.2
+    },
+    {
+     "type": "lowerThird",
+     "text": "ALI BIN NASSER",
+     "t": 0.3,
+     "dur": 2.0,
+     "sub": "REFEREE"
+    }
+   ],
+   "crop": null,
+   "grade": "cool"
+  },
+  {
+   "i": 50,
+   "line": "No arguments. No conspiracy theories. Just a fist on a monitor.",
+   "dur": 3.94,
+   "intent": "Replay zooms onto the fist and freezes with a ring around fist and ball; stamps 'NO ARGUMENTS', 'NO CONSPIRACY'.",
+   "macro": "replayFreeze",
+   "args": {
+    "shot": {
+     "macro": "duel",
+     "args": {
+      "a": {
+       "who": "maradona",
+       "kit": {
+        "shirt": "#1d3a8f",
+        "shorts": "#111111",
+        "socks": "#1d3a8f",
+        "trim": "#ffffff",
+        "numberColor": "#ffffff"
+       },
+       "number": 10
+      },
+      "b": {
+       "who": "keeper",
+       "kit": "gkGrey",
+       "number": 1
+      },
+      "kind": "handball",
+      "contactAt": 0.9,
+      "time": "day",
+      "crowdColors": [
+       "#8fd0ff",
+       "#ffffff",
+       "#1d3a8f",
+       "#d0161e"
+      ],
+      "dur": 2.4
+     }
+    },
+    "freezeAt": 0.9,
+    "ring": "contact",
+    "label": "FIST",
+    "zoomTo": 1.6,
+    "dur": 3.94
+   },
+   "ui": [
+    {
+     "type": "stamp",
+     "text": "NO ARGUMENTS",
+     "t": 0.2,
+     "x": 560,
+     "y": 300
+    },
+    {
+     "type": "stamp",
+     "text": "NO CONSPIRACY",
+     "t": 1.3,
+     "x": 1380,
+     "y": 300
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 1100,
+    "w": 2560
+   },
+   "grade": "retro"
+  },
+  {
+   "i": 51,
+   "line": "Handball. No goal. Certain.",
+   "dur": 2.58,
+   "intent": "Maradona's face drops, hands on head, as VAR stamps NO GOAL; bug back to 0-0.",
+   "macro": "refereeCall.1",
+   "args": {
+    "who": "maradona",
+    "kit": {
+     "shirt": "#1d3a8f",
+     "shorts": "#111111",
+     "socks": "#1d3a8f",
+     "trim": "#ffffff",
+     "numberColor": "#ffffff"
+    },
+    "number": 10,
+    "reaction": "shock",
+    "reactionPose": "handsOnHead",
+    "time": "day",
+    "crowdColors": [
+     "#8fd0ff",
+     "#ffffff",
+     "#1d3a8f",
+     "#d0161e"
+    ]
+   },
+   "ui": [
+    {
+     "type": "var",
+     "verdict": "NO GOAL",
+     "at": 1.05,
+     "t": 0
+    },
+    {
+     "type": "bug",
+     "home": "ARG",
+     "away": "ENG",
+     "hs": 0,
+     "as": 0,
+     "minute": "51'",
+     "event": "QUARTER-FINAL 1986",
+     "homeColor": "#1d3a8f",
+     "awayColor": "#ffffff",
+     "t": 1.3
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 820,
+    "w": 2560
+   },
+   "grade": "retro"
+  },
+  {
+   "i": 52,
+   "line": "But minutes later, Maradona dribbles past half of England's team for the Goal of the Century.",
+   "dur": 5.14,
+   "intent": "Top-down: Maradona's run from his own half, England's white tokens left behind one by one (Goal of the Century).",
+   "macro": "tactics",
+   "args": {
+    "stadium": "lusail",
+    "home": {
+     "kit": {
+      "shirt": "#1d3a8f",
+      "shorts": "#111111",
+      "socks": "#1d3a8f",
+      "trim": "#ffffff",
+      "numberColor": "#ffffff"
+     },
+     "formation": "442",
+     "keeperKit": "gkYellow"
+    },
+    "away": {
+     "kit": "england1986",
+     "formation": "442",
+     "keeperKit": "gkGrey"
+    },
+    "players": [
+     {
+      "who": "maradona",
+      "kit": {
+       "shirt": "#1d3a8f",
+       "shorts": "#111111",
+       "socks": "#1d3a8f",
+       "trim": "#ffffff",
+       "numberColor": "#ffffff"
+      },
+      "number": 10,
+      "path": [
+       {
+        "t": 0,
+        "at": [
+         -6,
+         -14
+        ]
+       },
+       {
+        "t": 1.4,
+        "at": [
+         8,
+         -12
+        ]
+       },
+       {
+        "t": 2.8,
+        "at": [
+         24,
+         -6
+        ]
+       },
+       {
+        "t": 4.2,
+        "at": [
+         42,
+         2
+        ]
+       },
+       {
+        "t": 5.14,
+        "at": [
+         50,
+         0
+        ]
+       }
+      ]
+     }
+    ],
+    "ball": [
+     {
+      "t": 0,
+      "at": [
+       -5,
+       0.11,
+       -14
+      ]
+     },
+     {
+      "t": 1.4,
+      "at": [
+       9,
+       0.11,
+       -12
+      ]
+     },
+     {
+      "t": 2.8,
+      "at": [
+       25,
+       0.11,
+       -6
+      ]
+     },
+     {
+      "t": 4.2,
+      "at": [
+       43,
+       0.11,
+       2
+      ]
+     },
+     {
+      "t": 5.14,
+      "at": [
+       52.6,
+       0.3,
+       0
+      ]
+     }
+    ],
+    "dur": 5.14
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "ARG",
+     "away": "ENG",
+     "hs": 0,
+     "as": 0,
+     "minute": "55'",
+     "event": "QUARTER-FINAL 1986",
+     "homeColor": "#1d3a8f",
+     "awayColor": "#ffffff",
+     "t": 0
+    },
+    {
+     "type": "lowerThird",
+     "text": "GOAL OF THE CENTURY",
+     "t": 3.2,
+     "dur": 1.9,
+     "sub": "MARADONA · 55'"
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 53,
+   "line": "That one stands. No review needed.",
+   "dur": 2.18,
+   "intent": "Shilton beaten at the near post, ball in; green 'GOAL STANDS' stamp.",
+   "macro": "goalSequence.2",
+   "args": {
+    "scorer": "maradona",
+    "kit": {
+     "shirt": "#1d3a8f",
+     "shorts": "#111111",
+     "socks": "#1d3a8f",
+     "trim": "#ffffff",
+     "numberColor": "#ffffff"
+    },
+    "number": 10,
+    "keeper": "keeper",
+    "keeperKit": "gkGrey",
+    "beaten": "front",
+    "time": "day",
+    "crowdColors": [
+     "#8fd0ff",
+     "#ffffff",
+     "#1d3a8f",
+     "#d0161e"
+    ]
+   },
+   "ui": [
+    {
+     "type": "stamp",
+     "text": "GOAL STANDS",
+     "t": 0.7,
+     "x": 960,
+     "y": 300,
+     "color": "#2fe6a0"
+    },
+    {
+     "type": "bug",
+     "home": "ARG",
+     "away": "ENG",
+     "hs": 1,
+     "as": 0,
+     "minute": "55'",
+     "event": "QUARTER-FINAL 1986",
+     "homeColor": "#1d3a8f",
+     "awayColor": "#ffffff",
+     "t": 0.6
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 54,
+   "line": "So the game finishes 1-1, not 2-1.",
+   "dur": 2.9,
+   "intent": "Gary Lineker (England #10) pumps a fist; big score rewinds from 2-1 to 1-1 FT.",
+   "macro": "portrait",
+   "args": {
+    "who": "extra1",
+    "kit": "england1986",
+    "number": 10,
+    "pose": "slump",
+    "expr": "sad",
+    "pose2": "fistPump",
+    "expr2": "joy",
+    "frame": "mcu",
+    "set": {
+     "type": "stadium",
+     "time": "day",
+     "crowd": [
+      "#8fd0ff",
+      "#ffffff",
+      "#1d3a8f",
+      "#d0161e"
+     ],
+     "blur": 6
+    }
+   },
+   "ui": [
+    {
+     "type": "score",
+     "home": "ARG",
+     "away": "ENG",
+     "hs": 2,
+     "as": 1,
+     "minute": "FT",
+     "homeColor": "#1d3a8f",
+     "awayColor": "#ffffff",
+     "t": 0,
+     "dur": 1.0
+    },
+    {
+     "type": "score",
+     "home": "ARG",
+     "away": "ENG",
+     "hs": 1,
+     "as": 1,
+     "minute": "FT",
+     "homeColor": "#1d3a8f",
+     "awayColor": "#ffffff",
+     "t": 1.0
+    },
+    {
+     "type": "lowerThird",
+     "text": "GARY LINEKER",
+     "t": 1.2,
+     "dur": 1.6,
+     "sub": "ENGLAND #10 · 81'"
+    }
+   ],
+   "crop": {
+    "cx": 1400,
+    "cy": 820,
+    "w": 2560
+   },
+   "grade": "retro",
+   "acts": {
+    "extra1": [
+     {
+      "t": 0,
+      "pose": "slump",
+      "expr": "sad"
+     },
+     {
+      "t": 1.1,
+      "pose": "fistPump",
+      "expr": "shout"
+     }
+    ]
+   }
+  },
+  {
+   "i": 55,
+   "line": "Argentina's second star is back in play.",
+   "dur": 2.93,
+   "intent": "Maradona in the striped home kit holding the 1986 trophy, joy then worry; the 1986 ARG cup flips to '?' on 'back in play'.",
+   "macro": "portrait",
+   "args": {
+    "who": "maradona",
+    "kit": "argentina1994",
+    "number": 10,
+    "hold": "trophy",
+    "pose": "lift",
+    "expr": "joy",
+    "pose2": "thinking",
+    "expr2": "worried",
+    "frame": "ms",
+    "set": {
+     "type": "stadium",
+     "time": "day",
+     "crowd": [
+      "#8fd0ff",
+      "#ffffff",
+      "#1d3a8f",
+      "#d0161e"
+     ],
+     "blur": 6
+    }
+   },
+   "ui": [
+    {
+     "type": "tally",
+     "flipped": [
+      1966,
+      1974
+     ],
+     "hot": [
+      1986
+     ],
+     "t": 0,
+     "y": 760,
+     "dur": 1.8
+    },
+    {
+     "type": "tally",
+     "flipped": [
+      1966,
+      1974,
+      1986
+     ],
+     "hot": [
+      1986
+     ],
+     "t": 1.8,
+     "y": 760
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 56,
+   "line": "And four years later, Argentina are on the wrong end of a call.",
+   "dur": 4.41,
+   "intent": "Maradona in the 1990 dark-blue kit, close-up: arms crossed, then hand over face (wrong end of a call).",
+   "macro": "rivalReaction",
+   "args": {
+    "who": "maradona",
+    "kit": {
+     "shirt": "#1d3a8f",
+     "shorts": "#111111",
+     "socks": "#1d3a8f",
+     "trim": "#ffffff",
+     "numberColor": "#ffffff"
+    },
+    "expr": "sad",
+    "dur": 4.41
+   },
+   "ui": [
+    {
+     "type": "stamp",
+     "text": "1990",
+     "t": 0.3,
+     "x": 1450,
+     "y": 300
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 860,
+    "w": 2560
+   },
+   "grade": "retro"
+  },
+  {
+   "i": 57,
+   "line": "Rome, 1990. The final. West Germany against Argentina. Again.",
+   "dur": 6.39,
+   "intent": "Rome at night: drone orbit over West Germany (white) and Argentina (dark blue) lined up; chapter card 1990; 'AGAIN' stamp.",
+   "macro": "flyover",
+   "args": {
+    "stadium": "stadedefrance",
+    "time": "night",
+    "style": "orbit",
+    "seed": "rome90",
+    "crowdColors": [
+     "#ffffff",
+     "#111111",
+     "#8fd0ff",
+     "#1d3a8f"
+    ],
+    "place": "ROME · 1990",
+    "teams": {
+     "home": "westgermany",
+     "away": {
+      "shirt": "#1d3a8f",
+      "shorts": "#111111",
+      "socks": "#1d3a8f",
+      "trim": "#ffffff",
+      "numberColor": "#ffffff"
+     },
+     "hero": {
+      "who": "voller",
+      "number": 9
+     }
+    }
+   },
+   "ui": [
+    {
+     "type": "chapter",
+     "year": "1990",
+     "title": "THE LATE PENALTY",
+     "sub": "FRG v ARG · WORLD CUP FINAL",
+     "n": 5,
+     "of": 8,
+     "t": 0,
+     "dur": 2.2
+    },
+    {
+     "type": "versus",
+     "left": "WEST GERMANY",
+     "right": "ARGENTINA",
+     "t": 2.6,
+     "leftColor": "#ffffff",
+     "rightColor": "#1d3a8f"
+    },
+    {
+     "type": "stamp",
+     "text": "AGAIN",
+     "t": 5.2,
+     "x": 1450,
+     "y": 760,
+     "color": "#ffd23f"
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 58,
+   "line": "85 minutes gone. Still 0-0.",
+   "dur": 3.06,
+   "intent": "Rudi Völler (West Germany #9) tense, clock ticking 84' → 85', score 0-0.",
+   "macro": "clockShot",
+   "args": {
+    "who": "voller",
+    "kit": "westgermany",
+    "number": 9,
+    "from": 84,
+    "to": 85,
+    "label": "85 MINUTES",
+    "expr": "focused",
+    "time": "night",
+    "crowdColors": [
+     "#ffffff",
+     "#111111",
+     "#8fd0ff",
+     "#1d3a8f"
+    ]
+   },
+   "ui": [
+    {
+     "type": "score",
+     "home": "FRG",
+     "away": "ARG",
+     "hs": 0,
+     "as": 0,
+     "minute": "85'",
+     "homeColor": "#ffffff",
+     "awayColor": "#1d3a8f",
+     "t": 0.1
+    },
+    {
+     "type": "lowerThird",
+     "text": "RUDI VÖLLER",
+     "t": 1.0,
+     "dur": 1.9,
+     "sub": "WEST GERMANY #9"
+    }
+   ],
+   "crop": {
+    "cx": 1400,
+    "cy": 820,
+    "w": 2560
+   },
+   "grade": "retro"
+  },
+  {
+   "i": 59,
+   "line": "Rudi Völler goes down under Roberto Sensini's challenge.",
+   "dur": 3.3,
+   "intent": "Roberto Sensini (Argentina) slides in; Völler goes down in the box.",
+   "macro": "duel",
+   "args": {
+    "a": {
+     "who": "extra4",
+     "kit": {
+      "shirt": "#1d3a8f",
+      "shorts": "#111111",
+      "socks": "#1d3a8f",
+      "trim": "#ffffff",
+      "numberColor": "#ffffff"
+     }
+    },
+    "b": {
+     "who": "voller",
+     "kit": "westgermany",
+     "number": 9
+    },
+    "kind": "slide",
+    "contactAt": 1.2,
+    "time": "night",
+    "crowdColors": [
+     "#ffffff",
+     "#111111",
+     "#8fd0ff",
+     "#1d3a8f"
+    ],
+    "dur": 3.3
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "FRG",
+     "away": "ARG",
+     "hs": 0,
+     "as": 0,
+     "minute": "85'",
+     "event": "WORLD CUP FINAL 1990",
+     "homeColor": "#ffffff",
+     "awayColor": "#1d3a8f",
+     "t": 0
+    },
+    {
+     "type": "lowerThird",
+     "text": "ROBERTO SENSINI",
+     "t": 1.6,
+     "dur": 1.6,
+     "sub": "ARGENTINA"
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 60,
+   "line": "Penalty. Germany score. Germany win 1-0.",
+   "dur": 3.86,
+   "intent": "Andreas Brehme (West Germany #3) strikes the penalty; bug flips to 1-0 on 'Germany score'.",
+   "macro": "goalSequence.1",
+   "args": {
+    "scorer": "extra1",
+    "kit": "westgermany",
+    "number": 3,
+    "oppKit": {
+     "shirt": "#1d3a8f",
+     "shorts": "#111111",
+     "socks": "#1d3a8f",
+     "trim": "#ffffff",
+     "numberColor": "#ffffff"
+    },
+    "finish": "shoot",
+    "time": "night",
+    "crowdColors": [
+     "#ffffff",
+     "#111111",
+     "#8fd0ff",
+     "#1d3a8f"
+    ]
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "FRG",
+     "away": "ARG",
+     "hs": 0,
+     "as": 0,
+     "minute": "85'",
+     "event": "WORLD CUP FINAL 1990",
+     "homeColor": "#ffffff",
+     "awayColor": "#1d3a8f",
+     "t": 0,
+     "dur": 1.4
+    },
+    {
+     "type": "bug",
+     "home": "FRG",
+     "away": "ARG",
+     "hs": 1,
+     "as": 0,
+     "minute": "85'",
+     "event": "WORLD CUP FINAL 1990",
+     "homeColor": "#ffffff",
+     "awayColor": "#1d3a8f",
+     "t": 1.4
+    },
+    {
+     "type": "lowerThird",
+     "text": "ANDREAS BREHME",
+     "t": 0.1,
+     "dur": 1.3,
+     "sub": "PENALTY · 85'"
+    },
+    {
+     "type": "stamp",
+     "text": "WIN 1-0",
+     "t": 2.6,
+     "x": 1450,
+     "y": 320,
+     "color": "#ffd23f"
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 950,
+    "w": 2560
+   },
+   "grade": "retro"
+  },
+  {
+   "i": 61,
+   "line": "One decision. Five minutes from the end of a World Cup final.",
+   "dur": 3.78,
+   "intent": "Sensini in close-up, dread, the clock pulsing from 85' toward 90'; 'ONE DECISION'.",
+   "macro": "clockShot",
+   "args": {
+    "who": "extra4",
+    "kit": {
+     "shirt": "#1d3a8f",
+     "shorts": "#111111",
+     "socks": "#1d3a8f",
+     "trim": "#ffffff",
+     "numberColor": "#ffffff"
+    },
+    "from": 85,
+    "to": 90,
+    "label": "ONE DECISION",
+    "expr": "dread",
+    "time": "night",
+    "crowdColors": [
+     "#ffffff",
+     "#111111",
+     "#8fd0ff",
+     "#1d3a8f"
+    ]
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "FRG",
+     "away": "ARG",
+     "hs": 1,
+     "as": 0,
+     "minute": "85'",
+     "event": "WORLD CUP FINAL 1990",
+     "homeColor": "#ffffff",
+     "awayColor": "#1d3a8f",
+     "t": 0
+    }
+   ],
+   "crop": {
+    "cx": 1400,
+    "cy": 820,
+    "w": 2560
+   },
+   "grade": "retro"
+  },
+  {
+   "i": 62,
+   "line": "Plenty of people think Sensini got the ball.",
+   "dur": 2.42,
+   "intent": "Replay of Sensini's slide freezes with a ring on the ball: he may have got it.",
+   "macro": "replayFreeze",
+   "args": {
+    "shot": {
+     "macro": "duel",
+     "args": {
+      "a": {
+       "who": "extra4",
+       "kit": {
+        "shirt": "#1d3a8f",
+        "shorts": "#111111",
+        "socks": "#1d3a8f",
+        "trim": "#ffffff",
+        "numberColor": "#ffffff"
+       }
+      },
+      "b": {
+       "who": "voller",
+       "kit": "westgermany",
+       "number": 9
+      },
+      "kind": "slide",
+      "contactAt": 0.8,
+      "time": "night",
+      "crowdColors": [
+       "#ffffff",
+       "#111111",
+       "#8fd0ff",
+       "#1d3a8f"
+      ],
+      "dur": 2.0
+     }
+    },
+    "freezeAt": 0.8,
+    "ring": "ball",
+    "label": "BALL FIRST?",
+    "dur": 2.42
+   },
+   "ui": [
+    {
+     "type": "stamp",
+     "text": "BALL FIRST?",
+     "t": 1.0,
+     "x": 1450,
+     "y": 300,
+     "color": "#2fe6a0"
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 1100,
+    "w": 2560
+   },
+   "grade": "retro"
+  },
+  {
+   "i": 63,
+   "line": "With VAR, this goes to the monitor. And it could be overturned.",
+   "dur": 4.02,
+   "intent": "Referee Codesal at the pitchside monitor watching the slide; on 'overturned' the stamp 'NO PENALTY?' lands.",
+   "macro": "varMonitor",
+   "args": {
+    "ref": "referee",
+    "inner": {
+     "macro": "duel",
+     "args": {
+      "a": {
+       "who": "extra4",
+       "kit": {
+        "shirt": "#1d3a8f",
+        "shorts": "#111111",
+        "socks": "#1d3a8f",
+        "trim": "#ffffff",
+        "numberColor": "#ffffff"
+       }
+      },
+      "b": {
+       "who": "voller",
+       "kit": "westgermany",
+       "number": 9
+      },
+      "kind": "slide",
+      "contactAt": 1.2,
+      "time": "night",
+      "crowdColors": [
+       "#ffffff",
+       "#111111",
+       "#8fd0ff",
+       "#1d3a8f"
+      ],
+      "dur": 4.02,
+      "freezeAt": 1.3
+     }
+    },
+    "time": "night",
+    "crowdColors": [
+     "#ffffff",
+     "#111111",
+     "#8fd0ff",
+     "#1d3a8f"
+    ],
+    "dur": 4.02
+   },
+   "ui": [
+    {
+     "type": "var",
+     "verdict": "NO PENALTY?",
+     "at": 3.41,
+     "t": 0
+    },
+    {
+     "type": "lowerThird",
+     "text": "EDGARDO CODESAL",
+     "t": 0.3,
+     "dur": 2.0,
+     "sub": "REFEREE"
+    }
+   ],
+   "crop": null,
+   "grade": "cool"
+  },
+  {
+   "i": 64,
+   "line": "That means extra time. And maybe penalties.",
+   "dur": 3.02,
+   "intent": "Argentina fans in the stands erupt; clock rolls 90' → 91', 'EXTRA TIME'; bug 0-0.",
+   "macro": "crowdCutaway",
+   "args": {
+    "colors": [
+     "#8fd0ff",
+     "#ffffff",
+     "#1d3a8f"
+    ],
+    "time": "night",
+    "mood": "joy",
+    "dur": 3.02
+   },
+   "ui": [
+    {
+     "type": "clock",
+     "from": 90,
+     "to": 91,
+     "label": "EXTRA TIME",
+     "t": 0.1,
+     "y": 230
+    },
+    {
+     "type": "bug",
+     "home": "FRG",
+     "away": "ARG",
+     "hs": 0,
+     "as": 0,
+     "minute": "90'",
+     "event": "ALT TIMELINE",
+     "homeColor": "#ffffff",
+     "awayColor": "#1d3a8f",
+     "t": 0
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 1150,
+    "w": 2560
+   },
+   "grade": "retro"
+  },
+  {
+   "i": 65,
+   "line": "Against an Argentina side that reached this final through two penalty shoot-outs.",
+   "dur": 4.18,
+   "intent": "Goycochea (Argentina GK #12) proud, stat card of the road to Rome: QF Yugoslavia and SF Italy, both won on penalties.",
+   "macro": "statReveal",
+   "args": {
+    "who": "keeper",
+    "kit": "gkYellow",
+    "number": 12,
+    "title": "ROAD TO ROME",
+    "rows": [
+     [
+      "QF v Yugoslavia",
+      "0-0 · PENS"
+     ],
+     [
+      "SF v Italy",
+      "1-1 · PENS"
+     ]
+    ],
+    "color": "#0e1a3a",
+    "rim": "#8fd0ff"
+   },
+   "ui": [],
+   "crop": {
+    "cx": 540,
+    "cy": 720,
+    "w": 2200
+   },
+   "grade": "retro",
+   "acts": {
+    "keeper": [
+     {
+      "t": 0,
+      "pose": "crossed",
+      "expr": "smug",
+      "look": [
+       0,
+       -0.4
+      ]
+     },
+     {
+      "t": 2.4,
+      "pose": "fistPump",
+      "expr": "shout",
+      "look": [
+       0,
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "i": 66,
+   "line": "Their keeper, Sergio Goycochea, saved kicks in both of them.",
+   "dur": 4.01,
+   "intent": "Goycochea full-stretch dive, saves the spot kick, then a fist pump; freeze-flash.",
+   "macro": "goalSequence.2",
+   "args": {
+    "scorer": "extra1",
+    "kit": "italy1994",
+    "keeper": "keeper",
+    "keeperKit": "gkYellow",
+    "beaten": "saved",
+    "time": "night",
+    "crowdColors": [
+     "#ffffff",
+     "#111111",
+     "#8fd0ff",
+     "#1d3a8f"
+    ]
+   },
+   "ui": [
+    {
+     "type": "lowerThird",
+     "text": "SERGIO GOYCOCHEA",
+     "t": 0.3,
+     "dur": 2.6,
+     "sub": "ARGENTINA GK · SAVES IN BOTH"
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 1200,
+    "w": 2560
+   },
+   "grade": "retro",
+   "patch": {
+    "fx": [
+     {
+      "type": "flash",
+      "t": 2.2,
+      "dur": 0.15
+     }
+    ]
+   }
+  },
+  {
+   "i": 67,
+   "line": "Germany's third star is now up for grabs too. Remember that.",
+   "dur": 3.54,
+   "intent": "Franz Beckenbauer again, now West Germany's 1990 coach in a suit: smug, then worried as the 1990 cup flips to '?'.",
+   "macro": "portrait",
+   "args": {
+    "who": "extra1",
+    "kit": "suitNavy",
+    "pose": "crossed",
+    "expr": "smug",
+    "pose2": "thinking",
+    "expr2": "worried",
+    "frame": "mcu",
+    "set": {
+     "type": "stadium",
+     "time": "night",
+     "crowd": [
+      "#ffffff",
+      "#111111",
+      "#8fd0ff",
+      "#1d3a8f"
+     ],
+     "blur": 6
+    }
+   },
+   "ui": [
+    {
+     "type": "tally",
+     "flipped": [
+      1966,
+      1974,
+      1986
+     ],
+     "hot": [
+      1990
+     ],
+     "t": 0,
+     "y": 760,
+     "dur": 1.0
+    },
+    {
+     "type": "tally",
+     "flipped": [
+      1966,
+      1974,
+      1986,
+      1990
+     ],
+     "hot": [
+      1990
+     ],
+     "t": 1.0,
+     "y": 760
+    },
+    {
+     "type": "lowerThird",
+     "text": "FRANZ BECKENBAUER",
+     "t": 1.9,
+     "dur": 1.6,
+     "sub": "WEST GERMANY COACH · 1990",
+     "y": 560
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 68,
+   "line": "And in the next twelve years, the controversies come thick and fast.",
+   "dur": 3.94,
+   "intent": "Fast swoop over a modern night stadium, year counter 1990 → 2002.",
+   "macro": "flyover",
+   "args": {
+    "stadium": "lusail",
+    "time": "night",
+    "style": "swoop",
+    "seed": "rapid",
+    "crowdColors": [
+     "#e0161e",
+     "#ffde00",
+     "#1e4fbf",
+     "#ffffff"
+    ]
+   },
+   "ui": [
+    {
+     "type": "counter",
+     "from": 1990,
+     "to": 2002,
+     "label": "THE CONTROVERSIES KEEP COMING",
+     "t": 0.3,
+     "dur": 3.4,
+     "y": 300
+    }
+   ],
+   "crop": null,
+   "grade": null
+  },
+  {
+   "i": 69,
+   "line": "Time to speed things up.",
+   "dur": 2.0100000000000002,
+   "intent": "Glitch sting into chapter card RAPID FIRE 2002–06.",
+   "macro": "brandSting",
+   "args": {
+    "dur": 2.01,
+    "color": "#0b1030",
+    "accent": "#ffd23f",
+    "patch": {
+     "ui": []
+    }
+   },
+   "ui": [
+    {
+     "type": "chapter",
+     "year": "2002–06",
+     "title": "RAPID FIRE",
+     "sub": "FOUR CALLS · TWO TOURNAMENTS",
+     "n": 6,
+     "of": 8,
+     "t": 0,
+     "dur": 2.01
+    }
+   ],
+   "crop": null,
+   "grade": null
+  },
+  {
+   "i": 70,
+   "line": "2002. Spain against South Korea. Two Spanish goals ruled out.",
+   "dur": 5.46,
+   "intent": "Split: two Spanish goals (Spain in white) both chalked off; labels 'GOAL 1 — RULED OUT', 'GOAL 2 — RULED OUT'.",
+   "macro": "splitScreen",
+   "args": {
+    "a": {
+     "macro": "goalSequence.1",
+     "args": {
+      "scorer": "extra7",
+      "kit": {
+       "shirt": "#ffffff",
+       "shorts": "#1b2a6b",
+       "socks": "#1b2a6b",
+       "trim": "#c8102e",
+       "numberColor": "#c8102e"
+      },
+      "number": 9,
+      "oppKit": "korea2002",
+      "finish": "header",
+      "time": "night",
+      "crowdColors": [
+       "#e0161e",
+       "#e0161e",
+       "#ffffff",
+       "#e0161e"
+      ]
+     },
+     "crop": {
+      "cx": 540,
+      "cy": 950,
+      "w": 2560
+     }
+    },
+    "b": {
+     "macro": "goalSequence.2",
+     "args": {
+      "scorer": "extra7",
+      "kit": {
+       "shirt": "#ffffff",
+       "shorts": "#1b2a6b",
+       "socks": "#1b2a6b",
+       "trim": "#c8102e",
+       "numberColor": "#c8102e"
+      },
+      "number": 9,
+      "keeper": "keeper",
+      "keeperKit": "gkGreen",
+      "beaten": "net",
+      "time": "night",
+      "crowdColors": [
+       "#e0161e",
+       "#e0161e",
+       "#ffffff",
+       "#e0161e"
+      ]
+     },
+     "crop": {
+      "cx": 540,
+      "cy": 1200,
+      "w": 2560
+     }
+    },
+    "labels": [
+     "GOAL 1: RULED OUT",
+     "GOAL 2: RULED OUT"
+    ],
+    "colors": [
+     "#ff3b3b",
+     "#ff3b3b"
+    ],
+    "dur": 5.46
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "ESP",
+     "away": "KOR",
+     "hs": 0,
+     "as": 0,
+     "minute": "QF",
+     "event": "QUARTER-FINAL 2002",
+     "homeColor": "#ffffff",
+     "awayColor": "#e0161e",
+     "t": 0
+    }
+   ],
+   "crop": null,
+   "grade": null,
+   "note": "Spain's 2002 shirt colour v Korea: verify (assumed white change kit so it reads against Korea red)."
+  },
+  {
+   "i": 71,
+   "line": "With VAR, Spain could get them back. And the bracket opens wide.",
+   "dur": 4.96,
+   "intent": "Spain's scorer (Fernando Morientes, #9) celebrating as VAR says GOAL; lower third: the bracket opens.",
+   "macro": "goalSequence.3",
+   "args": {
+    "scorer": "extra7",
+    "kit": {
+     "shirt": "#ffffff",
+     "shorts": "#1b2a6b",
+     "socks": "#1b2a6b",
+     "trim": "#c8102e",
+     "numberColor": "#c8102e"
+    },
+    "number": 9,
+    "time": "night",
+    "crowdColors": [
+     "#e0161e",
+     "#e0161e",
+     "#ffffff",
+     "#e0161e"
+    ],
+    "celebrate": "armsUp",
+    "patch": {
+     "ui": []
+    }
+   },
+   "ui": [
+    {
+     "type": "var",
+     "verdict": "GOAL",
+     "at": 1.08,
+     "t": 0,
+     "dur": 2.6
+    },
+    {
+     "type": "lowerThird",
+     "text": "BRACKET OPENS",
+     "t": 3.0,
+     "dur": 1.9,
+     "sub": "SEMI-FINAL: SPAIN v GERMANY?"
+    },
+    {
+     "type": "bug",
+     "home": "ESP",
+     "away": "KOR",
+     "hs": 1,
+     "as": 0,
+     "minute": "QF",
+     "event": "ALT TIMELINE",
+     "homeColor": "#ffffff",
+     "awayColor": "#e0161e",
+     "t": 2.6
+    }
+   ],
+   "crop": {
+    "cx": 1000,
+    "cy": 1100,
+    "w": 2560
+   },
+   "grade": null
+  },
+  {
+   "i": 72,
+   "line": "Same tournament. Belgium's Marc Wilmots heads in against Brazil. Disallowed.",
+   "dur": 5.1,
+   "intent": "Marc Wilmots (Belgium, red) rises for a header against Brazil; 'DISALLOWED' stamp after the ball is gone.",
+   "macro": "goalSequence.1",
+   "args": {
+    "scorer": "extra3",
+    "kit": "belgium2002",
+    "oppKit": "brazil1998",
+    "finish": "header",
+    "time": "night",
+    "crowdColors": [
+     "#ffde00",
+     "#1a9b4b",
+     "#c8102e",
+     "#ffffff"
+    ]
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "BEL",
+     "away": "BRA",
+     "hs": 0,
+     "as": 0,
+     "minute": "35'",
+     "event": "ROUND OF 16 2002",
+     "homeColor": "#c8102e",
+     "awayColor": "#ffde00",
+     "t": 0
+    },
+    {
+     "type": "lowerThird",
+     "text": "MARC WILMOTS",
+     "t": 0.6,
+     "dur": 2.4,
+     "sub": "BELGIUM"
+    },
+    {
+     "type": "stamp",
+     "text": "DISALLOWED",
+     "t": 3.6,
+     "x": 1450,
+     "y": 320
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 950,
+    "w": 2560
+   },
+   "grade": null
+  },
+  {
+   "i": 73,
+   "line": "The referee later admitted he got it wrong.",
+   "dur": 2.5,
+   "intent": "Referee Peter Prendergast at a press table, embarrassed, then a resigned shrug: 'I GOT IT WRONG'.",
+   "macro": "pressConference",
+   "args": {
+    "who": "referee",
+    "kit": "suitNavy",
+    "expr": "embarrassed",
+    "color": "#14264f",
+    "logo": "FIFA",
+    "dur": 2.5
+   },
+   "ui": [
+    {
+     "type": "lowerThird",
+     "text": "PETER PRENDERGAST",
+     "t": 0.1,
+     "dur": 2.3,
+     "sub": "REFEREE"
+    },
+    {
+     "type": "stamp",
+     "text": "I GOT IT WRONG",
+     "t": 1.0,
+     "x": 1450,
+     "y": 320
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 820,
+    "w": 2560
+   },
+   "grade": null,
+   "acts": {
+    "referee": [
+     {
+      "t": 0,
+      "pose": "talk",
+      "expr": "embarrassed",
+      "look": [
+       0.2,
+       0
+      ]
+     },
+     {
+      "t": 1.3,
+      "pose": "shrug",
+      "expr": "sad",
+      "look": [
+       0,
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "i": 74,
+   "line": "VAR says goal. The eventual champions are suddenly in a real fight.",
+   "dur": 5.26,
+   "intent": "Split: Ronaldo (#9) and Rivaldo (#10), Brazil 2002, both suddenly worried; VAR stamp GOAL; bug BEL 1-0 BRA.",
+   "macro": "splitScreen",
+   "args": {
+    "a": {
+     "macro": "refereeCall.1",
+     "args": {
+      "who": "r9",
+      "kit": "brazil1998",
+      "number": 9,
+      "reaction": "worried",
+      "reactionPose": "handsOnHead",
+      "time": "night",
+      "crowdColors": [
+       "#ffde00",
+       "#1a9b4b",
+       "#c8102e",
+       "#ffffff"
+      ]
+     },
+     "crop": {
+      "cx": 540,
+      "cy": 820,
+      "w": 2560
+     }
+    },
+    "b": {
+     "macro": "refereeCall.1",
+     "args": {
+      "who": "rivaldo",
+      "kit": "brazil1998",
+      "number": 10,
+      "reaction": "dread",
+      "reactionPose": "facepalm",
+      "time": "night",
+      "crowdColors": [
+       "#ffde00",
+       "#1a9b4b",
+       "#c8102e",
+       "#ffffff"
+      ]
+     },
+     "crop": {
+      "cx": 540,
+      "cy": 820,
+      "w": 2560
+     }
+    },
+    "labels": [
+     "RONALDO",
+     "RIVALDO"
+    ],
+    "colors": [
+     "#ffde00",
+     "#ffde00"
+    ],
+    "dur": 5.26
+   },
+   "ui": [
+    {
+     "type": "var",
+     "verdict": "GOAL",
+     "at": 0.76,
+     "t": 0,
+     "dur": 1.8
+    },
+    {
+     "type": "bug",
+     "home": "BEL",
+     "away": "BRA",
+     "hs": 1,
+     "as": 0,
+     "minute": "35'",
+     "event": "ALT TIMELINE",
+     "homeColor": "#c8102e",
+     "awayColor": "#ffde00",
+     "t": 1.8
+    },
+    {
+     "type": "lowerThird",
+     "text": "BRAZIL",
+     "t": 2.4,
+     "dur": 2.6,
+     "sub": "EVENTUAL CHAMPIONS",
+     "y": 720
+    }
+   ],
+   "crop": null,
+   "grade": null
+  },
+  {
+   "i": 75,
+   "line": "2006. Italy against Australia. Last seconds. Fabio Grosso goes down.",
+   "dur": 6.26,
+   "intent": "Last seconds in Kaiserslautern: Lucas Neill (Australia #2) slides, Fabio Grosso (Italy #3) goes down; clock 90+3.",
+   "macro": "duel",
+   "args": {
+    "a": {
+     "who": "extra1",
+     "kit": "australia2006",
+     "number": 2
+    },
+    "b": {
+     "who": "extra7",
+     "kit": "italy1994",
+     "number": 3
+    },
+    "kind": "trip",
+    "contactAt": 2.3,
+    "time": "night",
+    "crowdColors": [
+     "#1e4fbf",
+     "#ffffff",
+     "#ffd23f",
+     "#1b5e20"
+    ],
+    "dur": 6.26,
+    "slowmo": true
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "ITA",
+     "away": "AUS",
+     "hs": 0,
+     "as": 0,
+     "minute": "90+3'",
+     "event": "ROUND OF 16 2006",
+     "homeColor": "#1e4fbf",
+     "awayColor": "#ffd23f",
+     "t": 0
+    },
+    {
+     "type": "stamp",
+     "text": "2006",
+     "t": 0.2,
+     "x": 1450,
+     "y": 300
+    },
+    {
+     "type": "lowerThird",
+     "text": "FABIO GROSSO",
+     "t": 3.6,
+     "dur": 2.4,
+     "sub": "ITALY #3"
+    }
+   ],
+   "crop": null,
+   "grade": null
+  },
+  {
+   "i": 76,
+   "line": "Penalty. Italy go through, and go on to lift the trophy.",
+   "dur": 3.92,
+   "intent": "Italy's Fabio Cannavaro lifts the 2006 World Cup with Grosso and Totti beside him; bug ITA 1-0 AUS (Totti pen) then Berlin.",
+   "macro": "trophyLift",
+   "args": {
+    "who": "extra4",
+    "kit": "italy1994",
+    "number": 5,
+    "mates": [
+     {
+      "who": "extra7",
+      "number": 3
+     },
+     {
+      "who": "extra1",
+      "number": 10
+     }
+    ],
+    "crowdColors": [
+     "#1e4fbf",
+     "#ffffff",
+     "#1f3a8a",
+     "#d71920"
+    ],
+    "time": "night",
+    "board": "BERLIN 2006  •  "
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "ITA",
+     "away": "AUS",
+     "hs": 1,
+     "as": 0,
+     "minute": "90+5'",
+     "event": "ROUND OF 16 2006",
+     "homeColor": "#1e4fbf",
+     "awayColor": "#ffd23f",
+     "t": 0,
+     "dur": 1.8
+    },
+    {
+     "type": "lowerThird",
+     "text": "FABIO CANNAVARO",
+     "t": 1.9,
+     "dur": 1.9,
+     "sub": "ITALY · CHAMPIONS 2006"
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 1050,
+    "w": 2560
+   },
+   "grade": null
+  },
+  {
+   "i": 77,
+   "line": "VAR takes a long look at that dive.",
+   "dur": 2.8,
+   "intent": "Referee Luis Medina Cantalejo at the monitor, long slow-mo of Grosso's fall on the screen.",
+   "macro": "varMonitor",
+   "args": {
+    "ref": "referee",
+    "inner": {
+     "macro": "duel",
+     "args": {
+      "a": {
+       "who": "extra1",
+       "kit": "australia2006",
+       "number": 2
+      },
+      "b": {
+       "who": "extra7",
+       "kit": "italy1994",
+       "number": 3
+      },
+      "kind": "trip",
+      "contactAt": 1.0,
+      "time": "night",
+      "crowdColors": [
+       "#1e4fbf",
+       "#ffffff",
+       "#ffd23f",
+       "#1b5e20"
+      ],
+      "dur": 2.8,
+      "slowmo": true
+     }
+    },
+    "time": "night",
+    "crowdColors": [
+     "#1e4fbf",
+     "#ffffff",
+     "#ffd23f",
+     "#1b5e20"
+    ],
+    "dur": 2.8
+   },
+   "ui": [
+    {
+     "type": "var",
+     "verdict": "CHECKING",
+     "at": 99,
+     "t": 0.1
+    }
+   ],
+   "crop": null,
+   "grade": "cool"
+  },
+  {
+   "i": 78,
+   "line": "Two more trophies. Back up for grabs.",
+   "dur": 3.21,
+   "intent": "Split: Cafu (Brazil 2002) and Cannavaro (Italy 2006) each holding the trophy, both turning worried; 2002 and 2006 cups flip to '?'.",
+   "macro": "splitScreen",
+   "args": {
+    "a": {
+     "macro": "portrait",
+     "args": {
+      "who": "extra5",
+      "kit": "brazil1998",
+      "number": 2,
+      "hold": "trophy",
+      "pose": "lift",
+      "expr": "joy",
+      "pose2": "thinking",
+      "expr2": "worried",
+      "frame": "mcu",
+      "set": {
+       "type": "stadium",
+       "time": "night",
+       "crowd": [
+        "#ffde00",
+        "#1a9b4b",
+        "#c8102e",
+        "#ffffff"
+       ],
+       "blur": 6
+      }
+     },
+     "crop": {
+      "cx": 540,
+      "cy": 800,
+      "w": 2560
+     }
+    },
+    "b": {
+     "macro": "portrait",
+     "args": {
+      "who": "extra4",
+      "kit": "italy1994",
+      "number": 5,
+      "hold": "trophy",
+      "pose": "lift",
+      "expr": "joy",
+      "pose2": "handsOnHead",
+      "expr2": "dread",
+      "frame": "mcu",
+      "set": {
+       "type": "stadium",
+       "time": "night",
+       "crowd": [
+        "#1e4fbf",
+        "#ffffff",
+        "#ffd23f",
+        "#1b5e20"
+       ],
+       "blur": 6
+      }
+     },
+     "crop": {
+      "cx": 540,
+      "cy": 800,
+      "w": 2560
+     }
+    },
+    "labels": [
+     "2002 · CAFU",
+     "2006 · CANNAVARO"
+    ],
+    "colors": [
+     "#ffde00",
+     "#1e4fbf"
+    ],
+    "dur": 3.21
+   },
+   "ui": [
+    {
+     "type": "tally",
+     "flipped": [
+      1966,
+      1974,
+      1986,
+      1990
+     ],
+     "hot": [
+      2002,
+      2006
+     ],
+     "t": 0,
+     "y": 760,
+     "dur": 1.3
+    },
+    {
+     "type": "tally",
+     "flipped": [
+      1966,
+      1974,
+      1986,
+      1990,
+      2002,
+      2006
+     ],
+     "hot": [
+      2002,
+      2006
+     ],
+     "t": 1.3,
+     "y": 760
+    }
+   ],
+   "crop": null,
+   "grade": null
+  },
+  {
+   "i": 79,
+   "line": "Now, the ones you're shouting at the screen.",
+   "dur": 2.67,
+   "intent": "Mixed fans (France, Uruguay, England, Netherlands colours) shouting at the camera; chapter card MYTH-BUSTERS.",
+   "macro": "crowdCutaway",
+   "args": {
+    "colors": [
+     "#ffffff",
+     "#1f3a8a",
+     "#5ab4e6",
+     "#ff6c00"
+    ],
+    "time": "night",
+    "mood": "joy",
+    "dur": 2.67
+   },
+   "ui": [
+    {
+     "type": "chapter",
+     "year": "2006–10",
+     "title": "MYTH-BUSTERS",
+     "sub": "THE ONES YOU'RE SHOUTING ABOUT",
+     "n": 7,
+     "of": 8,
+     "t": 0,
+     "dur": 1.9
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 1150,
+    "w": 2560
+   },
+   "grade": null
+  },
+  {
+   "i": 80,
+   "line": "Zidane's headbutt, 2006? Everyone saw it. He was sent off. VAR changes nothing.",
+   "dur": 6.38,
+   "intent": "Zidane (France #10, white) headbutts Materazzi (Italy #23) in the chest; freeze; VAR stamp NO CHANGE on 'VAR changes nothing'.",
+   "macro": "duel",
+   "args": {
+    "a": {
+     "who": "zidane",
+     "kit": {
+      "shirt": "#ffffff",
+      "shorts": "#ffffff",
+      "socks": "#ffffff",
+      "trim": "#1f3a8a",
+      "numberColor": "#1f3a8a"
+     },
+     "number": 10
+    },
+    "b": {
+     "who": "extra6",
+     "kit": "italy1994",
+     "number": 23
+    },
+    "kind": "headbutt",
+    "contactAt": 1.4,
+    "time": "night",
+    "crowdColors": [
+     "#1e4fbf",
+     "#ffffff",
+     "#1f3a8a",
+     "#d71920"
+    ],
+    "dur": 6.38,
+    "freezeAt": 1.5
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "ITA",
+     "away": "FRA",
+     "hs": 1,
+     "as": 1,
+     "minute": "110'",
+     "event": "WORLD CUP FINAL 2006",
+     "homeColor": "#1e4fbf",
+     "awayColor": "#ffffff",
+     "t": 0
+    },
+    {
+     "type": "lowerThird",
+     "text": "ZIDANE · MATERAZZI",
+     "t": 0.2,
+     "dur": 2.2,
+     "sub": "BERLIN 2006"
+    },
+    {
+     "type": "stamp",
+     "text": "SENT OFF",
+     "t": 3.9,
+     "x": 1450,
+     "y": 320
+    },
+    {
+     "type": "var",
+     "verdict": "NO CHANGE",
+     "at": 4.8,
+     "t": 4.5,
+     "color": "#ffd23f"
+    }
+   ],
+   "crop": null,
+   "grade": null
+  },
+  {
+   "i": 81,
+   "line": "Suárez's handball, 2010? Red card and a penalty were already given. Nothing to fix.",
+   "dur": 5.9,
+   "intent": "Suárez (Uruguay #9) dives on the line and blocks the header with his hands; stat card red card + penalty already given; NO CHANGE stamp.",
+   "macro": "goalSequence.2",
+   "args": {
+    "scorer": "extra5",
+    "kit": "ghana2010",
+    "keeper": "suarez",
+    "keeperKit": "uruguay2010",
+    "beaten": "saved",
+    "time": "night",
+    "crowdColors": [
+     "#5ab4e6",
+     "#ffffff",
+     "#ffd23f",
+     "#111111"
+    ]
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "URU",
+     "away": "GHA",
+     "hs": 1,
+     "as": 1,
+     "minute": "120'",
+     "event": "QUARTER-FINAL 2010",
+     "homeColor": "#5ab4e6",
+     "awayColor": "#ffffff",
+     "t": 0
+    },
+    {
+     "type": "lowerThird",
+     "text": "LUIS SUÁREZ",
+     "t": 0.2,
+     "dur": 2.0,
+     "sub": "URUGUAY #9"
+    },
+    {
+     "type": "stat",
+     "title": "ALREADY GIVEN",
+     "rows": [
+      [
+       "Red card",
+       "YES"
+      ],
+      [
+       "Penalty",
+       "YES"
+      ]
+     ],
+     "t": 2.4,
+     "dur": 2.4,
+     "y": 110
+    },
+    {
+     "type": "var",
+     "verdict": "NO CHANGE",
+     "at": 5.33,
+     "t": 4.8,
+     "color": "#ffd23f"
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 1200,
+    "w": 2560
+   },
+   "grade": null,
+   "note": "goalSequence.2 'saved' with keeper:'suarez' = a hand-block on the line; set number 9 on the keeper actor via acts/patch if the macro drops it."
+  },
+  {
+   "i": 82,
+   "line": "Lampard's ghost goal, 2010? VAR gives it. But Germany still win 4-1.",
+   "dur": 5.3,
+   "intent": "Split: Lampard (England #8) strikes; the replay freezes with the ball ringed well over the line past Neuer; VAR GOAL, then the score still ends GER 4-1.",
+   "macro": "splitScreen",
+   "args": {
+    "a": {
+     "macro": "goalSequence.1",
+     "args": {
+      "scorer": "lampard",
+      "kit": "england2010",
+      "number": 8,
+      "oppKit": "germany2010",
+      "finish": "shoot",
+      "time": "day",
+      "crowdColors": [
+       "#ffffff",
+       "#1d1d1d",
+       "#d0161e",
+       "#ffffff"
+      ]
+     },
+     "crop": {
+      "cx": 540,
+      "cy": 950,
+      "w": 2560
+     }
+    },
+    "b": {
+     "macro": "replayFreeze",
+     "args": {
+      "shot": {
+       "macro": "goalSequence.2",
+       "args": {
+        "scorer": "lampard",
+        "kit": "england2010",
+        "number": 8,
+        "keeper": "neuer",
+        "keeperKit": "gkGreen",
+        "beaten": "post",
+        "time": "day",
+        "crowdColors": [
+         "#ffffff",
+         "#1d1d1d",
+         "#d0161e",
+         "#ffffff"
+        ]
+       }
+      },
+      "freezeAt": 0.9,
+      "ring": "ball",
+      "label": "OVER THE LINE",
+      "dur": 5.3
+     },
+     "crop": {
+      "cx": 540,
+      "cy": 1150,
+      "w": 2560
+     }
+    },
+    "labels": [
+     "LAMPARD",
+     "OVER THE LINE"
+    ],
+    "colors": [
+     "#ffffff",
+     "#2fe6a0"
+    ],
+    "dur": 5.3
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "GER",
+     "away": "ENG",
+     "hs": 2,
+     "as": 1,
+     "minute": "38'",
+     "event": "ROUND OF 16 2010",
+     "homeColor": "#ffffff",
+     "awayColor": "#c8102e",
+     "t": 0,
+     "dur": 2.6
+    },
+    {
+     "type": "var",
+     "verdict": "GOAL",
+     "at": 2.65,
+     "t": 2.0,
+     "dur": 1.4
+    },
+    {
+     "type": "score",
+     "home": "GER",
+     "away": "ENG",
+     "hs": 4,
+     "as": 1,
+     "minute": "FT",
+     "homeColor": "#ffffff",
+     "awayColor": "#c8102e",
+     "t": 3.53
+    }
+   ],
+   "crop": null,
+   "grade": null
+  },
+  {
+   "i": 83,
+   "line": "De Jong's kung-fu kick in the 2010 final? A red card. And Spain win that final anyway.",
+   "dur": 6.01,
+   "intent": "Nigel de Jong (Netherlands #8) plants his boot in Xabi Alonso's chest; VAR RED CARD; then the bug: Spain win 1-0.",
+   "macro": "duel",
+   "args": {
+    "a": {
+     "who": "extra2",
+     "kit": "netherlands2010",
+     "number": 8
+    },
+    "b": {
+     "who": "extra4",
+     "kit": "spain2010",
+     "number": 14
+    },
+    "kind": "highKick",
+    "contactAt": 1.05,
+    "time": "night",
+    "crowdColors": [
+     "#ff6c00",
+     "#c8102e",
+     "#1b1f3b",
+     "#ffd23f"
+    ],
+    "dur": 6.01,
+    "freezeAt": 1.15
+   },
+   "ui": [
+    {
+     "type": "bug",
+     "home": "NED",
+     "away": "ESP",
+     "hs": 0,
+     "as": 0,
+     "minute": "28'",
+     "event": "WORLD CUP FINAL 2010",
+     "homeColor": "#ff6c00",
+     "awayColor": "#1b1f3b",
+     "t": 0,
+     "dur": 3.8
+    },
+    {
+     "type": "lowerThird",
+     "text": "NIGEL DE JONG",
+     "t": 0.2,
+     "dur": 2.4,
+     "sub": "ON XABI ALONSO"
+    },
+    {
+     "type": "var",
+     "verdict": "RED CARD",
+     "at": 2.89,
+     "t": 2.5,
+     "dur": 1.3
+    },
+    {
+     "type": "bug",
+     "home": "NED",
+     "away": "ESP",
+     "hs": 0,
+     "as": 1,
+     "minute": "AET",
+     "event": "WORLD CUP FINAL 2010",
+     "homeColor": "#ff6c00",
+     "awayColor": "#1b1f3b",
+     "t": 3.8
+    },
+    {
+     "type": "stamp",
+     "text": "SPAIN WIN ANYWAY",
+     "t": 4.4,
+     "x": 1450,
+     "y": 320,
+     "color": "#ffd23f"
+    }
+   ],
+   "crop": null,
+   "grade": null
+  },
+  {
+   "i": 84,
+   "line": "VAR fixes mistakes. It doesn't rewrite every legend.",
+   "dur": 3.9,
+   "intent": "Versus card: Zidane and Suárez, legends untouched; green 'UNCHANGED' stamp on 'doesn't rewrite every legend'.",
+   "macro": "versus",
+   "args": {
+    "left": {
+     "who": "zidane",
+     "kit": {
+      "shirt": "#ffffff",
+      "shorts": "#ffffff",
+      "socks": "#ffffff",
+      "trim": "#1f3a8a",
+      "numberColor": "#1f3a8a"
+     },
+     "number": 10
+    },
+    "right": {
+     "who": "suarez",
+     "kit": "uruguay2010",
+     "number": 9
+    },
+    "leftName": "ZIDANE 2006",
+    "rightName": "SUÁREZ 2010",
+    "color": "#14264f"
+   },
+   "ui": [
+    {
+     "type": "stamp",
+     "text": "LEGENDS UNCHANGED",
+     "t": 1.9,
+     "x": 960,
+     "y": 820,
+     "color": "#2fe6a0"
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 1100,
+    "w": 2560
+   },
+   "grade": null
+  },
+  {
+   "i": 85,
+   "line": "Not every scandal is a trophy swing. So let's count the ones that are.",
+   "dur": 4.71,
+   "intent": "Night stadium reveal; the trophy strip slides back onto the screen with the six cups already in question.",
+   "macro": "flyover",
+   "args": {
+    "stadium": "stadedefrance",
+    "time": "night",
+    "style": "reveal",
+    "seed": "count",
+    "crowdColors": [
+     "#ffd23f",
+     "#ffffff",
+     "#1b2a6b"
+    ]
+   },
+   "ui": [
+    {
+     "type": "tally",
+     "flipped": [
+      1966,
+      1974,
+      1986,
+      1990,
+      2002,
+      2006
+     ],
+     "hot": [],
+     "t": 1.6,
+     "y": 420
+    }
+   ],
+   "crop": null,
+   "grade": null
+  },
+  {
+   "i": 86,
+   "line": "So. Time for the recount.",
+   "dur": 1.91,
+   "intent": "Glitch sting into chapter card THE RECOUNT.",
+   "macro": "brandSting",
+   "args": {
+    "dur": 1.91,
+    "color": "#0b1030",
+    "accent": "#2fe6d6",
+    "patch": {
+     "ui": []
+    }
+   },
+   "ui": [
+    {
+     "type": "chapter",
+     "year": "RECOUNT",
+     "title": "THE RECOUNT",
+     "sub": "20 WORLD CUPS · 1930–2014",
+     "n": 8,
+     "of": 8,
+     "t": 0,
+     "dur": 1.91
+    }
+   ],
+   "crop": null,
+   "grade": null
+  },
+  {
+   "i": 87,
+   "line": "Twenty World Cups before VAR.",
+   "dur": 2.02,
+   "intent": "Fans of every colour cheering; the full strip of 20 cups, all solid again for the recount.",
+   "macro": "crowdCutaway",
+   "args": {
+    "colors": [
+     "#5ab4e6",
+     "#ffde00",
+     "#1e4fbf",
+     "#ffffff",
+     "#d0161e"
+    ],
+    "time": "night",
+    "mood": "joy",
+    "dur": 2.02
+   },
+   "ui": [
+    {
+     "type": "tally",
+     "flipped": [],
+     "hot": [],
+     "t": 0,
+     "y": 760
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 1150,
+    "w": 2560
+   },
+   "grade": null
+  },
+  {
+   "i": 88,
+   "line": "Up to six of those titles are back in play: 1966, 1974, 1986, 1990, 2002, 2006.",
+   "dur": 10.69,
+   "intent": "Slow drone orbit over a stadium at night; the strip sits centre-screen and each named year flips to '?' exactly when it is spoken.",
+   "macro": "flyover",
+   "args": {
+    "stadium": "highbury",
+    "time": "night",
+    "style": "orbit",
+    "seed": "recount",
+    "crowdColors": [
+     "#ffd23f",
+     "#ffffff"
+    ],
+    "dur": 10.69
+   },
+   "ui": [
+    {
+     "type": "tally",
+     "flipped": [],
+     "hot": [
+      1966,
+      1974,
+      1986,
+      1990,
+      2002,
+      2006
+     ],
+     "t": 0,
+     "y": 420,
+     "dur": 2.89
+    },
+    {
+     "type": "tally",
+     "flipped": [
+      1966
+     ],
+     "hot": [
+      1966,
+      1974,
+      1986,
+      1990,
+      2002,
+      2006
+     ],
+     "t": 2.89,
+     "y": 420,
+     "dur": 1.32
+    },
+    {
+     "type": "tally",
+     "flipped": [
+      1966,
+      1974
+     ],
+     "hot": [
+      1966,
+      1974,
+      1986,
+      1990,
+      2002,
+      2006
+     ],
+     "t": 4.21,
+     "y": 420,
+     "dur": 1.36
+    },
+    {
+     "type": "tally",
+     "flipped": [
+      1966,
+      1974,
+      1986
+     ],
+     "hot": [
+      1966,
+      1974,
+      1986,
+      1990,
+      2002,
+      2006
+     ],
+     "t": 5.57,
+     "y": 420,
+     "dur": 1.36
+    },
+    {
+     "type": "tally",
+     "flipped": [
+      1966,
+      1974,
+      1986,
+      1990
+     ],
+     "hot": [
+      1966,
+      1974,
+      1986,
+      1990,
+      2002,
+      2006
+     ],
+     "t": 6.93,
+     "y": 420,
+     "dur": 1.12
+    },
+    {
+     "type": "tally",
+     "flipped": [
+      1966,
+      1974,
+      1986,
+      1990,
+      2002
+     ],
+     "hot": [
+      1966,
+      1974,
+      1986,
+      1990,
+      2002,
+      2006
+     ],
+     "t": 8.05,
+     "y": 420,
+     "dur": 1.12
+    },
+    {
+     "type": "tally",
+     "flipped": [
+      1966,
+      1974,
+      1986,
+      1990,
+      2002,
+      2006
+     ],
+     "hot": [
+      1966,
+      1974,
+      1986,
+      1990,
+      2002,
+      2006
+     ],
+     "t": 9.17,
+     "y": 420
+    }
+   ],
+   "crop": null,
+   "grade": null,
+   "note": "Flip times are the word onsets of 1966/1974/1986/1990/2002/2006 in the VO; add a 'hit' cue at each."
+  },
+  {
+   "i": 89,
+   "line": "Six trophies. Six what-ifs. Nearly a third of World Cup history, suddenly open.",
+   "dur": 6.29,
+   "intent": "Maradona in front of the stat card: six titles, 30% of the history; thinking then a shrug.",
+   "macro": "statReveal",
+   "args": {
+    "who": "maradona",
+    "kit": "argentina1994",
+    "number": 10,
+    "title": "SIX WHAT-IFS",
+    "rows": [
+     [
+      "Titles back in play",
+      "6 of 20"
+     ],
+     [
+      "World Cup history",
+      "≈ 1/3"
+     ]
+    ],
+    "color": "#0e1224",
+    "rim": "#ffd23f"
+   },
+   "ui": [],
+   "crop": {
+    "cx": 540,
+    "cy": 720,
+    "w": 2200
+   },
+   "grade": null,
+   "acts": {
+    "maradona": [
+     {
+      "t": 0,
+      "pose": "crossed",
+      "expr": "thinking",
+      "look": [
+       0,
+       -0.4
+      ]
+     },
+     {
+      "t": 3.2,
+      "pose": "shrug",
+      "expr": "smirk",
+      "look": [
+       0,
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "i": 90,
+   "line": "And remember Germany?",
+   "dur": 1.14,
+   "intent": "Beckenbauer (West Germany #4) snaps back into close-up: 'REMEMBER ME'.",
+   "macro": "portrait",
+   "args": {
+    "who": "extra1",
+    "kit": "westgermany",
+    "number": 4,
+    "pose": "pointViewer",
+    "expr": "sly",
+    "expr2": "smug",
+    "frame": "cu",
+    "set": {
+     "type": "stadium",
+     "time": "day",
+     "crowd": [
+      "#d0161e",
+      "#ffffff",
+      "#1b2a6b",
+      "#ffffff"
+     ],
+     "blur": 6
+    },
+    "dur": 1.14
+   },
+   "ui": [
+    {
+     "type": "stamp",
+     "text": "REMEMBER ME",
+     "t": 0.05,
+     "x": 1450,
+     "y": 300,
+     "color": "#ffd23f"
+    }
+   ],
+   "crop": null,
+   "grade": "retro",
+   "acts": {
+    "extra1": [
+     {
+      "t": 0,
+      "pose": "crossed",
+      "expr": "smug",
+      "look": [
+       -0.5,
+       0
+      ]
+     },
+     {
+      "t": 0.45,
+      "pose": "pointViewer",
+      "expr": "sly",
+      "look": [
+       0,
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "i": 91,
+   "line": "In 1966, they lose a final on a goal that probably wasn't.",
+   "dur": 4.26,
+   "intent": "1966 replay freeze: ball short of the line, ring on it; 'NO GOAL?' stamp; FRG would be level.",
+   "macro": "replayFreeze",
+   "args": {
+    "shot": {
+     "macro": "goalSequence.2",
+     "args": {
+      "scorer": "keeper",
+      "kit": "england1966",
+      "number": 10,
+      "keeper": "extra1",
+      "keeperKit": "gkBlack",
+      "beaten": "post",
+      "time": "day",
+      "crowdColors": [
+       "#d0161e",
+       "#ffffff",
+       "#1b2a6b",
+       "#ffffff"
+      ]
+     }
+    },
+    "freezeAt": 0.95,
+    "ring": "ball",
+    "label": "1966",
+    "dur": 4.26
+   },
+   "ui": [
+    {
+     "type": "stamp",
+     "text": "NO GOAL?",
+     "t": 1.2,
+     "x": 1450,
+     "y": 320
+    },
+    {
+     "type": "bug",
+     "home": "ENG",
+     "away": "FRG",
+     "hs": 2,
+     "as": 2,
+     "minute": "101'",
+     "event": "1966 · ALT",
+     "homeColor": "#d0161e",
+     "awayColor": "#ffffff",
+     "t": 1.2
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 1150,
+    "w": 2560
+   },
+   "grade": "retro"
+  },
+  {
+   "i": 92,
+   "line": "In 1974 and 1990, they win finals on penalties that could be overturned.",
+   "dur": 5.9,
+   "intent": "Split: 1974 Hölzenbein fall and 1990 Völler fall as replays; both stamped CHECKING.",
+   "macro": "splitScreen",
+   "args": {
+    "a": {
+     "macro": "replay(duel)",
+     "args": {
+      "inner": {
+       "macro": "duel",
+       "args": {
+        "a": {
+         "who": "extra3",
+         "kit": "netherlands1974",
+         "number": 6
+        },
+        "b": {
+         "who": "extra4",
+         "kit": "westgermany",
+         "number": 17
+        },
+        "kind": "trip",
+        "contactAt": 1.0,
+        "time": "day",
+        "crowdColors": [
+         "#ffffff",
+         "#111111",
+         "#ff7a00",
+         "#ffffff"
+        ],
+        "dur": 2.4
+       }
+      },
+      "speed": 0.45,
+      "label": "1974"
+     },
+     "crop": {
+      "cx": 540,
+      "cy": 1100,
+      "w": 2560
+     },
+     "grade": "retro"
+    },
+    "b": {
+     "macro": "replay(duel)",
+     "args": {
+      "inner": {
+       "macro": "duel",
+       "args": {
+        "a": {
+         "who": "extra4",
+         "kit": {
+          "shirt": "#1d3a8f",
+          "shorts": "#111111",
+          "socks": "#1d3a8f",
+          "trim": "#ffffff",
+          "numberColor": "#ffffff"
+         }
+        },
+        "b": {
+         "who": "voller",
+         "kit": "westgermany",
+         "number": 9
+        },
+        "kind": "slide",
+        "contactAt": 1.0,
+        "time": "night",
+        "crowdColors": [
+         "#ffffff",
+         "#111111",
+         "#8fd0ff",
+         "#1d3a8f"
+        ],
+        "dur": 2.4
+       }
+      },
+      "speed": 0.45,
+      "label": "1990"
+     },
+     "crop": {
+      "cx": 540,
+      "cy": 1100,
+      "w": 2560
+     },
+     "grade": "retro"
+    },
+    "labels": [
+     "1974",
+     "1990"
+    ],
+    "colors": [
+     "#ffffff",
+     "#ffffff"
+    ],
+    "dur": 5.9
+   },
+   "ui": [
+    {
+     "type": "var",
+     "verdict": "CHECKING",
+     "at": 99,
+     "t": 3.6
+    }
+   ],
+   "crop": null,
+   "grade": "retro"
+  },
+  {
+   "i": 93,
+   "line": "One title lost on a review. Two titles won on calls that go to the monitor.",
+   "dur": 4.66,
+   "intent": "Beckenbauer in front of a stat card: lost on review 1966; won on reviewable calls 1974, 1990.",
+   "macro": "statReveal",
+   "args": {
+    "who": "extra1",
+    "kit": "westgermany",
+    "number": 5,
+    "title": "GERMANY · REVIEWED",
+    "rows": [
+     [
+      "Lost on a review",
+      "1966"
+     ],
+     [
+      "Won on reviewable calls",
+      "1974 · 1990"
+     ]
+    ],
+    "color": "#141414",
+    "rim": "#ffffff"
+   },
+   "ui": [],
+   "crop": {
+    "cx": 540,
+    "cy": 720,
+    "w": 2200
+   },
+   "grade": null,
+   "acts": {
+    "extra1": [
+     {
+      "t": 0,
+      "pose": "crossed",
+      "expr": "sad",
+      "look": [
+       0,
+       -0.4
+      ]
+     },
+     {
+      "t": 2.4,
+      "pose": "facepalm",
+      "expr": "embarrassed",
+      "look": [
+       0,
+       0.2
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "i": 94,
+   "line": "With VAR, Germany's entire trophy cabinet gets rewritten.",
+   "dur": 4.1,
+   "intent": "Lothar Matthäus lifts the 1990 trophy with Völler and Brehme; the frame shakes and glitches as Germany's cups shake on the strip.",
+   "macro": "trophyLift",
+   "args": {
+    "who": "extra4",
+    "kit": "westgermany",
+    "number": 10,
+    "mates": [
+     {
+      "who": "voller",
+      "number": 9
+     },
+     {
+      "who": "extra1",
+      "number": 3
+     }
+    ],
+    "crowdColors": [
+     "#ffffff",
+     "#111111",
+     "#8fd0ff",
+     "#1d3a8f"
+    ],
+    "time": "night",
+    "board": "ROME 1990  •  "
+   },
+   "ui": [
+    {
+     "type": "lowerThird",
+     "text": "LOTHAR MATTHÄUS",
+     "t": 0.3,
+     "dur": 1.7,
+     "sub": "WEST GERMANY · 1990"
+    },
+    {
+     "type": "tally",
+     "flipped": [
+      1966,
+      1974,
+      1990
+     ],
+     "hot": [
+      1954,
+      1974,
+      1990
+     ],
+     "t": 1.8,
+     "y": 760
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 1050,
+    "w": 2560
+   },
+   "grade": "retro",
+   "patch": {
+    "shake": [
+     {
+      "t": 1.9,
+      "amt": 1.2,
+      "dur": 0.6
+     }
+    ],
+    "fx": [
+     {
+      "type": "confetti",
+      "t": 0.2
+     },
+     {
+      "type": "flash",
+      "t": 1.9,
+      "dur": 0.12
+     }
+    ]
+   }
+  },
+  {
+   "i": 95,
+   "line": "VAR wouldn't just change games. It would change who gets to wear a star.",
+   "dur": 4.66,
+   "intent": "Völler (West Germany #9) kisses the badge, slow push in; doubt creeps in; 'WHO WEARS THE STAR?'.",
+   "macro": "portrait",
+   "args": {
+    "who": "voller",
+    "kit": "westgermany",
+    "number": 9,
+    "pose": "badgeKiss",
+    "expr": "happy",
+    "pose2": "thinking",
+    "expr2": "worried",
+    "frame": "ms",
+    "set": {
+     "type": "stadium",
+     "time": "night",
+     "crowd": [
+      "#ffffff",
+      "#111111",
+      "#8fd0ff",
+      "#1d3a8f"
+     ],
+     "blur": 6
+    },
+    "dur": 4.66
+   },
+   "ui": [
+    {
+     "type": "lowerThird",
+     "text": "WHO GETS TO WEAR A STAR?",
+     "t": 2.2,
+     "dur": 2.4,
+     "y": 720
+    }
+   ],
+   "crop": null,
+   "grade": null,
+   "acts": {
+    "voller": [
+     {
+      "t": 0,
+      "pose": "badgeKiss",
+      "expr": "happy"
+     },
+     {
+      "t": 2.4,
+      "pose": "thinking",
+      "expr": "worried",
+      "look": [
+       0,
+       -0.3
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "i": 96,
+   "line": "So tell me in the comments: which title should be taken away?",
+   "dur": 4.22,
+   "intent": "Maradona points at the viewer, then a shrug: 'which title should be taken away?'; the six '?' cups pulse.",
+   "macro": "question",
+   "args": {
+    "who": "maradona",
+    "kit": "argentina1994",
+    "number": 10,
+    "dur": 4.22
+   },
+   "ui": [
+    {
+     "type": "tally",
+     "flipped": [
+      1966,
+      1974,
+      1986,
+      1990,
+      2002,
+      2006
+     ],
+     "hot": [
+      1966,
+      1974,
+      1986,
+      1990,
+      2002,
+      2006
+     ],
+     "t": 0.3,
+     "y": 780
+    },
+    {
+     "type": "lowerThird",
+     "text": "COMMENT BELOW",
+     "t": 1.4,
+     "dur": 2.6,
+     "sub": "WHICH TITLE GOES?",
+     "y": 560
+    }
+   ],
+   "crop": {
+    "cx": 540,
+    "cy": 800,
+    "w": 2560
+   },
+   "grade": null
+  }
+ ]
+}
