@@ -93,3 +93,33 @@ Roster (also used by the video): `maradona` mop (`curl` silhouette, crown dome),
 `voller` permed mullet + moustache (new beard style `moustache`); `schumacher` curly blond perm + moustache;
 new `hurst`. Checked in VarWorldCups stills: L42 (frame 5600) and L46 (5980) Maradona heads are inside the frame;
 L49 (6420) Völler's crown is hidden under the score bug, as it was before the change (framing of that shot).
+
+---
+
+# Round 3 (review "Round 2" fixes): A3, C3, E3
+
+Outputs: `out/thumbs/thumbA3.png`, `thumbC3.png`, `thumbE3.png` (compositions `ThumbA3`, `ThumbC3`, `ThumbE3`);
+feeds `out/thumbs/feedDark.png`, `feedLight.png`, `mobile/` (`scripts/thumb-feed.sh`, default A3 C3 E3).
+
+**Ball.** A3 and E3 use the engine's own ball prop (`Ball` in src/engine/props.tsx): one black pentagon facing the
+camera, five partial ones around it. The ▶ panels came only from the thumbnail-only "azteca" style; the video's ball
+prop never had them, so the video is unchanged. C3 keeps the amber 1966 leather ball (the review asked to keep it).
+
+| fix | done |
+|---|---|
+| A1 pentagon ball, ~200 px, fully in frame; fist/ball/ring lower | ball top ≈ 37 px below the edge, ring and lines unclipped |
+| A2 arm from the right shoulder, 20–25° out, sleeve, ≥30 px gap | drawn arm ≈ 27° from vertical, rooted on the rig's right shoulder (the rig's own right arm is swung back out of sight), light-blue sleeve on the upper 40 %; gap to the mop ≈ 40 px @1280. The root is at the rig shoulder (~x 533, y 537 @1280), not the review's x 560, y 470, which is above the shoulder of this crop |
+| A3 lids open, direct gaze, brow +20 px, smirk +25 % | lid 0.04, hooded 0, eyes 20 % taller, look at camera, browAsym +14 (≈ +20 px @1280), mouth width 1.44 |
+| A4 no crease lines | age / bags / nasolabial / cheekbones 0 and no cheek lines; two tiny smile dimples at the mouth corners remain (drawn by the smile itself) |
+| C1 no bracket hairlines; tag with a pointer tail to the ball/line contact | done; ~75 px tail to where the ball's edge leaves the line |
+| C2 seat the ball (down 40 px, ~⅓ on the line, contact shadow) | done |
+| C3 "1966" black tab on the tag | done (same system as A's "VAR:") |
+| C4 no curved chest trim line | new kit flag `plain` (no light edge across the chest); the crew-neck collar stays |
+| E1 pentagon ball | done |
+| E2 screen content 1.6×, red circle 10 px | done |
+| E3 stamp on the bottom bezel, ≤15 % of the screen | stamp sits below the screen; it overlaps only the bezel and the stand |
+| E4 face 40 %, pupils hard right, eyes +15 %, no creases | done |
+
+168 px check (mobile/thumb*3_168.png, feedDark/Light-small): A3 reads as ball + fist + "VAR: NO GOAL" with the face
+looking out; C3 reads as amber ball on the line + "1966 / 6 CM SHORT" with the tail; E3 reads as fist + ball inside the
+VAR screen + NO GOAL. The bottom-right 220×110 px is empty on all three.

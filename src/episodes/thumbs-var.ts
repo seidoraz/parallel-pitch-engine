@@ -20,11 +20,13 @@ export type ThumbEl =
 	| {type: 'trophy'; x: number; y: number; s: number; rot?: number; color?: string; crack?: boolean; glow?: string; gray?: boolean}
 	| {type: 'ball'; x: number; y: number; r: number; rot?: number; /** leather colour (60s ball); default = engine ball */ color?: string; /** 'azteca' = white with dark triangles (1986), 'leather24' = amber 24-panel (1966) */ style?: 'azteca' | 'leather24'; /** impact lines toward this angle (deg) */ hit?: number}
 	/** cartoon fist, knuckles to camera (x, y = centre; ~150 px wide at s = 1) */
-	| {type: 'fist'; x: number; y: number; s: number; rot?: number; skin?: string; arm?: {x: number; y: number; w: number}}
+	| {type: 'fist'; x: number; y: number; s: number; rot?: number; skin?: string; /** forearm to (x, y) = shoulder; sleeve = shirt sleeve over the upper part (fraction of the arm from the shoulder) */ arm?: {x: number; y: number; w: number; sleeve?: {color: string; len: number; stripe?: string}}}
+	/** soft dark contact shadow */
+	| {type: 'shadow'; x: number; y: number; rx: number; ry: number; opacity?: number}
 	/** VAR corner brackets around a rectangle */
 	| {type: 'brackets'; x: number; y: number; w: number; h: number; color?: string; len?: number; sw?: number}
 	/** solid tag: text on a coloured block */
-	| {type: 'tag'; text: string; x: number; y: number; size: number; bg?: string; fg?: string; rot?: number}
+	| {type: 'tag'; text: string; x: number; y: number; size: number; bg?: string; fg?: string; rot?: number; /** black tab on the top-left ("1966") */ tab?: string; tabSize?: number; /** pointer tail from the tag's top edge to this point */ tail?: [number, number]}
 	/** polyline (leader lines, brackets) with an ink under-stroke */
 	| {type: 'line'; pts: [number, number][]; color?: string; w?: number}
 	/** pitch-side VAR monitor (tilted), its screen showing `inner` (screen coords 0..w x 0..h) */
@@ -69,6 +71,11 @@ const A2_FIST: ThumbEl[] = [
 	{type: 'ball', x: 1250, y: 130, r: 132, rot: 10, style: 'azteca', hit: -20},
 	{type: 'ring', x: 1160, y: 180, r: 165, color: '#ffd21f', w: 16},
 ];
+
+/** round 3: Maradona aged 25 (no under-eye bags, smile folds, cheekbone or forehead lines) */
+const YOUNG = {age: 0, bags: 0, nasolabial: 0, cheekbones: 0};
+/** A3 smirk: lids fully open, asymmetric closed-mouth smile 25 % wider than 'smirk' */
+const SMIRK3 = {lid: 0.04, lidAngle: 0, lidLow: 0, curve: 0.6, asym: 1, mouthW: 1.44, cheek: 0};
 
 export const THUMBS: ThumbSpec[] = [
 	// cast check for the thumbnails: front + 3/4 heads of the rebuilt 1980s-90s looks
@@ -184,6 +191,57 @@ export const THUMBS: ThumbSpec[] = [
 			{type: 'stamp', text: 'NO GOAL', x: 1330, y: 690, w: 780, h: 250, size: 175, rot: -6, color: '#e5202a', rough: true},
 		],
 	},
-];
 
+	// ---------------- round 3 (docs/thumb-review.md, "Round 2" fixes) ----------------
+	// A3: classic pentagon ball fully in frame; drawn arm rooted at the right shoulder, 22° out from vertical, with an
+	// Argentina sleeve and a gap to the head; lids open, direct gaze, brow +20 px, smirk +25 %; no crease lines.
+	{
+		id: 'ThumbA3',
+		bg: {set: NIGHT, blur: 7, dark: 0.45},
+		glow: {x: 560, y: 430, r: 640, color: '#4fa8ff', alpha: 0.6},
+		vignette: 0.85,
+		els: [
+			{type: 'rays', x: 560, y: 430, color: '#9fd8ff', opacity: 0.085},
+			{type: 'actor', who: 'maradona', kit: 'argentina1994', pose: 'idle', pp: {r: {swing: -95, raise: 6, bend: 10}}, ch: {face: {...YOUNG, browAsym: 28, hooded: 0, eyeH: 12}}, ex: {...SMIRK3}, expr: 'smirk', look: [0, 0], x: 520, y: 2300, s: 2.2, glow: '#8fd0ff'},
+			{type: 'fist', x: 1045, y: 395, s: 1.45, rot: 26, skin: '#cf9670', arm: {x: 800, y: 805, w: 104, sleeve: {color: '#8fd0ff', len: 0.4}}},
+			{type: 'ball', x: 1212, y: 205, r: 150, rot: 8, hit: -5},
+			{type: 'ring', x: 1132, y: 287, r: 160, color: '#ffd21f', w: 16},
+			{type: 'stamp', text: 'NO GOAL', tab: 'VAR:', tabSize: 112, x: 1420, y: 765, w: 800, h: 264, size: 188, rot: -6, color: '#e5202a', rough: true},
+		],
+	},
+	// C3: tag with a pointer tail to where the ball meets the line + "1966" tab; ball seated on the line with a contact
+	// shadow; no bracket hairlines; plain retro shirt (no chest light edge).
+	{
+		id: 'ThumbC3',
+		bg: {set: DAY66, blur: 8, dark: 0.5},
+		vignette: 0.8,
+		glow: {x: 1120, y: 460, r: 560, color: '#ffffff', alpha: 0.2},
+		els: [
+			{type: 'goalLine', y: 560, x1: 0, x2: 1920, net: true, w: 110},
+			{type: 'brackets', x: 800, y: 118, w: 640, h: 592, color: '#ffd23f', len: 90},
+			{type: 'shadow', x: 1150, y: 672, rx: 260, ry: 46, opacity: 0.75},
+			{type: 'ball', x: 1120, y: 430, r: 260, rot: 8, style: 'leather24'},
+			{type: 'actor', who: 'hurst', kit: {shirt: '#d0161e', shorts: '#ffffff', socks: '#d0161e', trim: '#d0161e', numberColor: '#ffffff', plain: true}, number: 10, ch: {face: {eyeH: 11.5}}, pose: 'handsOnHead', expr: 'scared', look: [0.7, -0.3], x: 390, y: 2400, s: 2.05, yaw: 20, glow: '#ff3b3b'},
+			{type: 'tag', text: '6 CM SHORT', tab: '1966', tabSize: 100, x: 1190, y: 905, size: 122, tail: [1222, 668]},
+		],
+	},
+	// E3: pentagon ball; screen content zoomed 1.6x; red circle 10 px; stamp below the screen (on the bottom bezel);
+	// face 40 %, pupils hard right, eyes +15 %, no crease lines.
+	{
+		id: 'ThumbE3',
+		bg: {set: NIGHT, blur: 9, dark: 0.62},
+		vignette: 0.9,
+		glow: {x: 1330, y: 420, r: 700, color: '#6fc3ff', alpha: 0.4},
+		els: [
+			{type: 'actor', who: 'maradona', kit: 'argentina1994', pose: 'idle', ch: {face: {...YOUNG, eyeH: 13.2, eyeW: 17.3}}, ex: {sweat: 1, eyeWide: 1, open: 0.2, teeth: 1, lowerTeeth: 1, mouthW: 1.25, curve: -0.6, cheek: 0}, expr: 'scared', look: [1, -0.05], x: 430, y: 2560, s: 2.45, yaw: 22, glow: '#8fd0ff'},
+			{type: 'monitor', x: 1335, y: 400, w: 740, h: 420, rot: 8, label: 'VAR', labelSize: 118, screenBg: '#3b78bd', inner: [
+				{type: 'rays', x: 480, y: 170, color: '#ffffff', opacity: 0.1, r: 900},
+				{type: 'ball', x: 520, y: 150, r: 168, rot: 15, hit: -30},
+				{type: 'fist', x: 300, y: 300, s: 2.0, rot: 28, skin: '#cf9670', arm: {x: 40, y: 640, w: 190}},
+				{type: 'ring', x: 405, y: 225, r: 175, color: '#ff2b2b', w: 10},
+			]},
+			{type: 'stamp', text: 'NO GOAL', x: 1300, y: 800, w: 740, h: 215, size: 165, rot: -6, color: '#e5202a', rough: true},
+		],
+	},
+];
 

@@ -343,7 +343,7 @@ export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, 
 					</defs>
 					<path d={bands.join('')} fill={`url(#${fabricId})`} opacity={0.07} />
 					<path d={bands.join('')} fill={`url(#${fabricId}v)`} />
-					{shoulderEdge.length > 2 && <Ink pts={shoulderEdge} o={{w: 5, taper: 0.9}} color={lighten(kit.shirt, 0.55)} alpha={0.45} />}
+					{shoulderEdge.length > 2 && !kit.plain && <Ink pts={shoulderEdge} o={{w: 5, taper: 0.9}} color={lighten(kit.shirt, 0.55)} alpha={0.45} />}
 					{folds.map((f, i) => (
 						<Ink key={i} pts={f} o={{w: 2.6, taper: 0.9}} alpha={0.4} />
 					))}

@@ -218,13 +218,30 @@ const El: React.FC<{e: ThumbEl; i: number}> = ({e, i}): React.ReactElement | nul
 			const O = {stroke: INK, strokeWidth: 7, strokeLinejoin: 'round' as const};
 			return (
 				<g>
-					{e.arm && (
-						<g strokeLinecap="round">
-							<line x1={e.x} y1={e.y + 40 * e.s} x2={e.arm.x} y2={e.arm.y} stroke={INK} strokeWidth={e.arm.w + 16} />
-							<line x1={e.x} y1={e.y + 40 * e.s} x2={e.arm.x} y2={e.arm.y} stroke={skin} strokeWidth={e.arm.w} />
-							<line x1={e.x + e.arm.w * 0.25} y1={e.y + 40 * e.s} x2={e.arm.x + e.arm.w * 0.25} y2={e.arm.y} stroke={dark} strokeWidth={e.arm.w * 0.3} opacity={0.55} />
-						</g>
-					)}
+					{e.arm && (() => {
+						const a = e.arm;
+						const wx = e.x;
+						const wy = e.y + 40 * e.s;
+						const sl = a.sleeve;
+						// sleeve end point (fraction `len` of the way from the shoulder to the wrist)
+						const sx = a.x + (wx - a.x) * (sl?.len ?? 0);
+						const sy = a.y + (wy - a.y) * (sl?.len ?? 0);
+						return (
+							<g strokeLinecap="round">
+								<line x1={wx} y1={wy} x2={a.x} y2={a.y} stroke={INK} strokeWidth={a.w + 16} />
+								<line x1={wx} y1={wy} x2={a.x} y2={a.y} stroke={skin} strokeWidth={a.w} />
+								<line x1={wx + a.w * 0.25} y1={wy} x2={a.x + a.w * 0.25} y2={a.y} stroke={dark} strokeWidth={a.w * 0.3} opacity={0.55} />
+								{sl && (
+									<g>
+										<line x1={sx} y1={sy} x2={a.x} y2={a.y} stroke={INK} strokeWidth={a.w * 1.35 + 16} strokeLinecap="butt" />
+										<line x1={sx} y1={sy} x2={a.x} y2={a.y} stroke={sl.color} strokeWidth={a.w * 1.35} strokeLinecap="butt" />
+										{sl.stripe && <line x1={sx} y1={sy} x2={a.x} y2={a.y} stroke={sl.stripe} strokeWidth={a.w * 0.4} strokeLinecap="butt" />}
+										<line x1={sx + a.w * 0.3} y1={sy} x2={a.x + a.w * 0.3} y2={a.y} stroke="#000" strokeWidth={a.w * 0.3} opacity={0.12} strokeLinecap="butt" />
+									</g>
+								)}
+							</g>
+						);
+					})()}
 					<g transform={`translate(${e.x},${e.y}) rotate(${e.rot ?? 0}) scale(${e.s})`}>
 						{/* palm block */}
 						<path d="M -72,-30 Q -78,40 -40,68 L 40,68 Q 78,40 72,-30 Z" fill={skin} {...O} />
@@ -268,16 +285,48 @@ const El: React.FC<{e: ThumbEl; i: number}> = ({e, i}): React.ReactElement | nul
 		case 'tag': {
 			const w = e.text.length * e.size * 0.56 + e.size * 0.8;
 			const h = e.size * 1.25;
+			const bg = e.bg ?? '#e5202a';
+			const ts = e.tabSize ?? e.size * 0.6;
+			const tw = (e.tab ?? '').length * ts * 0.58 + ts * 0.8;
+			// tail: a triangle from the top edge (around the point's x, clamped to the tag) to the point (absolute coords)
+			const tail = e.tail ? (() => {
+				const px = e.tail[0] - e.x;
+				const py = e.tail[1] - e.y;
+				const bx = Math.max(-w / 2 + 60, Math.min(w / 2 - 60, px));
+				return `${bx - 38},${-h / 2 + 6} ${px},${py} ${bx + 38},${-h / 2 + 6}`;
+			})() : undefined;
 			return (
 				<g transform={`translate(${e.x},${e.y}) rotate(${e.rot ?? 0})`}>
 					<rect x={-w / 2 + 10} y={-h / 2 + 14} width={w} height={h} rx={h * 0.14} fill="#000" opacity={0.5} />
-					<rect x={-w / 2} y={-h / 2} width={w} height={h} rx={h * 0.14} fill={e.bg ?? '#e5202a'} stroke={INK} strokeWidth={10} />
+					{tail && <polygon points={tail} fill={bg} stroke={INK} strokeWidth={10} strokeLinejoin="round" />}
+					<rect x={-w / 2} y={-h / 2} width={w} height={h} rx={h * 0.14} fill={bg} stroke={INK} strokeWidth={10} />
+					{tail && <polygon points={tail} fill={bg} />}
 					<text x={0} y={e.size * 0.36} textAnchor="middle" fontFamily={F} fontSize={e.size} fill={e.fg ?? '#ffffff'} stroke={INK} strokeWidth={e.size * 0.08} paintOrder="stroke" strokeLinejoin="round">
 						{e.text}
 					</text>
+					{e.tab && (
+						<g transform={`translate(${-w / 2 + tw / 2 - 10},${-h / 2 - ts * 0.42})`}>
+							<rect x={-tw / 2} y={-ts * 0.72} width={tw} height={ts * 1.32} rx={ts * 0.18} fill="#0b0b0e" stroke={INK} strokeWidth={8} />
+							<text x={0} y={ts * 0.33} textAnchor="middle" fontFamily={F} fontSize={ts} fill="#ffffff">
+								{e.tab}
+							</text>
+						</g>
+					)}
 				</g>
 			);
 		}
+		case 'shadow':
+			return (
+				<g>
+					<defs>
+						<radialGradient id={`sh${i}`}>
+							<stop offset="0" stopColor="#000" stopOpacity={e.opacity ?? 0.6} />
+							<stop offset="1" stopColor="#000" stopOpacity="0" />
+						</radialGradient>
+					</defs>
+					<ellipse cx={e.x} cy={e.y} rx={e.rx} ry={e.ry} fill={`url(#sh${i})`} />
+				</g>
+			);
 		case 'line': {
 			const d = e.pts.map((p, j) => `${j ? 'L' : 'M'} ${p[0]},${p[1]}`).join(' ');
 			const w = e.w ?? 10;

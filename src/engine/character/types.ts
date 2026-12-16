@@ -54,6 +54,8 @@ export type Kit = {
 	style?: 'kit' | 'suit' | 'tracksuit' | 'hoodie' | 'coat' | 'jacket';
 	/** keeper / long-sleeve kit */
 	longSleeves?: boolean;
+	/** plain retro shirt: no light edge across the chest / shoulders (reads as a modern trim line in close-ups) */
+	plain?: boolean;
 };
 
 /** Joint angles in degrees, measured from straight down; positive = away from the body. */

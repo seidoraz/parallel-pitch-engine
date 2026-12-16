@@ -1,11 +1,11 @@
 #!/bin/bash
 # Mock "YouTube home feed" for thumbnail checks: our variants among plain football-style decoy tiles drawn with ffmpeg
 # (colour blocks + text, no real thumbnails), in dark and light mode, plus 168 px / 320 px downscales and a phone column.
-# usage: scripts/thumb-feed.sh [variant ...]   (default: A2 C2 E; reads out/thumbs/thumb<V>.png)
+# usage: scripts/thumb-feed.sh [variant ...]   (default: A3 C3 E3; reads out/thumbs/thumb<V>.png)
 # writes out/thumbs/feedDark.png, feedLight.png, mobile/thumb<V>_{168,320}.png, mobile/feed{Dark,Light}-small.png
 set -e
 cd "$(dirname "$0")/../out/thumbs"
-VARS=("$@"); [ ${#VARS[@]} -eq 0 ] && VARS=(A2 C2 E)
+VARS=("$@"); [ ${#VARS[@]} -eq 0 ] && VARS=(A3 C3 E3)
 FONT=/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf
 REG=/usr/share/fonts/truetype/google-fonts/Poppins-Regular.ttf
 [ -f "$REG" ] || REG=$FONT
