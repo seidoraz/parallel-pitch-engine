@@ -181,7 +181,7 @@ export const Head: React.FC<HeadProps> = ({ch: ch0, pose, e, look, talk, blink, 
 			<Mouth proj={proj} f={f} e={e} talk={talk} light={light} />
 			<Moustache proj={proj} f={f} b={ch.beard} light={light} />
 			{/* profile with a full beard: the mouth decal is edge-on there, so cut a lip notch into the beard silhouette */}
-			{ch.beard.style !== 'none' && ch.beard.style !== 'stubble' && Math.abs(proj.facing(0, f.mouthY)) < 0.45 && (() => {
+			{ch.beard.style !== 'none' && ch.beard.style !== 'stubble' && ch.beard.style !== 'moustache' && Math.abs(proj.facing(0, f.mouthY)) < 0.45 && (() => {
 				const p0 = proj.at(0, f.mouthY + 2, 3);
 				const inn = proj.at(0, f.mouthY + 2, -30);
 				const v: P = [inn[0] - p0[0], inn[1] - p0[1]];

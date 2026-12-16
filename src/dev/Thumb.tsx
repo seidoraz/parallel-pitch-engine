@@ -11,7 +11,17 @@ import {resolveChar} from '../rig/adapter';
 import {getExpr} from '../rig/expressions';
 import {DEFAULT_LIGHT} from '../rig/ink';
 import {getPose3} from '../rig/poses';
-import type {ThumbEl, ThumbSpec} from '../episodes/thumbs-var';
+import type {ChOverride, ThumbEl, ThumbSpec} from '../episodes/thumbs-var';
+import type {Character} from '../rig/types';
+import type {Kit} from '../engine/character/types';
+
+const charOf = (who: string, o?: ChOverride): Character => {
+	const c = resolveChar(who);
+	if (!o) return c;
+	return {...c, face: {...c.face, ...o.face}, hair: {...c.hair, ...o.hair}, beard: {...c.beard, ...o.beard}, body: {...c.body, ...o.body}} as Character;
+};
+const kitOf = (k: string | Kit): Kit => (typeof k === 'string' ? KITS[k] : k);
+const exprOf = (n: string, ex?: Record<string, unknown>) => ({...getExpr(n), ...ex});
 
 /** design space; the composition scales it to its own size (1280x720) */
 const W = 1920;
@@ -71,7 +81,7 @@ const TextBlock: React.FC<{e: Extract<ThumbEl, {type: 'text'}>; i: number}> = ({
 	);
 };
 
-const El: React.FC<{e: ThumbEl; i: number}> = ({e, i}) => {
+const El: React.FC<{e: ThumbEl; i: number}> = ({e, i}): React.ReactElement | null => {
 	const fid = `f${i}`;
 	switch (e.type) {
 		case 'actor': {
@@ -79,14 +89,14 @@ const El: React.FC<{e: ThumbEl; i: number}> = ({e, i}) => {
 			const pp = (e.pp ?? {}) as Record<string, unknown>;
 			const P = {...pose, ...pp, yaw: pose.yaw + (e.yaw ?? 0)} as typeof pose;
 			for (const k of ['l', 'r', 'll', 'rl'] as const) if (pp[k]) (P as Record<string, unknown>)[k] = {...pose[k], ...(pp[k] as object)};
-			const kit = {...KITS[e.kit], number: e.number ?? 10};
+			const kit = {...kitOf(e.kit), number: e.number ?? 10};
 			const hold = e.hold === 'trophy' ? <g transform="scale(0.55)"><Trophy /></g> : e.hold === 'ball' ? <Ball r={30} /> : undefined;
 			return (
 				<g>
 					{e.glow && <defs><OutlineFilter id={fid} color={e.glow} /></defs>}
 					<g filter={e.glow ? `url(#${fid})` : undefined}>
 						<g transform={`translate(${e.x},${e.y}) rotate(${e.rot ?? 0}) scale(${(e.flip ? -1 : 1) * e.s},${e.s})`}>
-							<Body ch={resolveChar(e.who)} kit={kit} pose={P} e={getExpr(e.expr)} look={e.look ?? [0, 0]} talk={0} blink={0} t={0} light={DEFAULT_LIGHT} hold={hold} />
+							<Body ch={charOf(e.who, e.ch)} kit={kit} pose={P} e={exprOf(e.expr, e.ex)} look={e.look ?? [0, 0]} talk={0} blink={0} t={0} light={DEFAULT_LIGHT} hold={hold} />
 						</g>
 					</g>
 				</g>
@@ -98,7 +108,7 @@ const El: React.FC<{e: ThumbEl; i: number}> = ({e, i}) => {
 					{e.glow && <defs><OutlineFilter id={fid} color={e.glow} /></defs>}
 					<g filter={e.glow ? `url(#${fid})` : undefined}>
 						<g transform={`translate(${e.x},${e.y}) scale(${(e.flip ? -1 : 1) * e.s},${e.s})`}>
-							<Head ch={resolveChar(e.who)} pose={{yaw: e.yaw ?? 0, pitch: e.pitch ?? 0, roll: e.roll ?? 0}} e={getExpr(e.expr)} look={e.look ?? [0, 0]} talk={0} blink={0} t={0} light={DEFAULT_LIGHT} />
+							<Head ch={charOf(e.who, e.ch)} pose={{yaw: e.yaw ?? 0, pitch: e.pitch ?? 0, roll: e.roll ?? 0}} e={exprOf(e.expr, e.ex)} look={e.look ?? [0, 0]} talk={0} blink={0} t={0} light={DEFAULT_LIGHT} />
 						</g>
 					</g>
 				</g>
@@ -122,42 +132,243 @@ const El: React.FC<{e: ThumbEl; i: number}> = ({e, i}) => {
 					</g>
 				</g>
 			);
-		case 'ball':
+		case 'ball': {
+			const r = e.r;
+			const cid = `bc${i}`;
+			const hit = e.hit;
 			return (
-				<g transform={`translate(${e.x},${e.y}) rotate(${e.rot ?? 0})`}>
-					<ellipse cx={e.r * 0.12} cy={e.r * 0.16} rx={e.r * 1.02} ry={e.r * 1.0} fill="#000" opacity={0.35} />
-					{e.color ? (
-						// leather ball of the 60s: coloured panels, curved seams
-						<g>
-							<circle r={e.r} fill={e.color} stroke={INK} strokeWidth={e.r * 0.06} />
-							<g fill="none" stroke={INK} strokeWidth={e.r * 0.035} strokeLinecap="round" opacity={0.85}>
-								<path d={`M ${-e.r},0 Q 0,${-e.r * 0.35} ${e.r},0`} />
-								<path d={`M ${-e.r * 0.92},${e.r * 0.38} Q 0,${e.r * 0.05} ${e.r * 0.92},${e.r * 0.38}`} />
-								<path d={`M 0,${-e.r} Q ${-e.r * 0.35},0 0,${e.r}`} />
-								<path d={`M ${e.r * 0.38},${-e.r * 0.92} Q ${e.r * 0.05},0 ${e.r * 0.38},${e.r * 0.92}`} />
+				<g transform={`translate(${e.x},${e.y})`}>
+					<defs>
+						<clipPath id={cid}>
+							<circle r={r} />
+						</clipPath>
+						<radialGradient id={`${cid}s`} cx="0.35" cy="0.3" r="0.8">
+							<stop offset="0.5" stopColor="#000" stopOpacity="0" />
+							<stop offset="1" stopColor="#1a0a00" stopOpacity="0.45" />
+						</radialGradient>
+					</defs>
+					{hit !== undefined &&
+						[-28, 0, 28].map((d, j) => {
+							const a = ((hit + d) * Math.PI) / 180;
+							const r0 = r * 1.18;
+							const r1 = r * (j === 1 ? 1.75 : 1.55);
+							return (
+								<g key={j} strokeLinecap="round">
+									<line x1={Math.cos(a) * r0} y1={Math.sin(a) * r0} x2={Math.cos(a) * r1} y2={Math.sin(a) * r1} stroke={INK} strokeWidth={r * 0.13} />
+									<line x1={Math.cos(a) * r0} y1={Math.sin(a) * r0} x2={Math.cos(a) * r1} y2={Math.sin(a) * r1} stroke="#ffffff" strokeWidth={r * 0.065} />
+								</g>
+							);
+						})}
+					<ellipse cx={r * 0.12} cy={r * 0.16} rx={r * 1.02} ry={r} fill="#000" opacity={0.35} />
+					<g transform={`rotate(${e.rot ?? 0})`}>
+						{e.style === 'azteca' ? (
+							<g>
+								<circle r={r} fill="#fbfbf6" />
+								<g clipPath={`url(#${cid})`}>
+									{[0, 120, 240, 60, 180, 300].map((a, j) => {
+										const rr = j < 3 ? r * 0.5 : r * 1.02;
+										const sz = j < 3 ? r * 0.3 : r * 0.36;
+										const ax = Math.cos(((a - 90) * Math.PI) / 180) * rr;
+										const ay = Math.sin(((a - 90) * Math.PI) / 180) * rr;
+										const pts = [0, 120, 240].map((b) => {
+											const q = ((a + b + (j < 3 ? 180 : 0) - 90) * Math.PI) / 180;
+											return `${ax + Math.cos(q) * sz},${ay + Math.sin(q) * sz}`;
+										});
+										return (
+											<g key={j}>
+												<polygon points={pts.join(' ')} fill="#1d1412" stroke="#1d1412" strokeWidth={r * 0.08} strokeLinejoin="round" />
+											</g>
+										);
+									})}
+									<circle r={r} fill={`url(#${cid}s)`} />
+								</g>
 							</g>
-							<circle r={e.r} fill="none" stroke={INK} strokeWidth={e.r * 0.06} />
-							<ellipse cx={-e.r * 0.38} cy={-e.r * 0.42} rx={e.r * 0.26} ry={e.r * 0.14} fill="#fff" opacity={0.55} transform="rotate(-30)" />
-						</g>
-					) : (
-						<Ball r={e.r} />
-					)}
+						) : e.style === 'leather24' ? (
+							<g>
+								<circle r={r} fill={e.color ?? '#d98a2b'} />
+								<g clipPath={`url(#${cid})`} fill="none" stroke="#5a2e0c" strokeWidth={r * 0.03} strokeLinecap="round">
+									{/* central group (3 vertical panels), top / bottom groups (horizontal), side groups (horizontal) */}
+									<path d={`M ${-r * 0.42},${-r * 0.45} Q ${-r * 0.46},0 ${-r * 0.42},${r * 0.45} M ${r * 0.42},${-r * 0.45} Q ${r * 0.46},0 ${r * 0.42},${r * 0.45}`} strokeWidth={r * 0.045} />
+									<path d={`M ${-r * 0.14},${-r * 0.47} Q ${-r * 0.15},0 ${-r * 0.14},${r * 0.47} M ${r * 0.14},${-r * 0.47} Q ${r * 0.15},0 ${r * 0.14},${r * 0.47}`} />
+									<path d={`M ${-r * 0.42},${-r * 0.45} Q 0,${-r * 0.52} ${r * 0.42},${-r * 0.45} M ${-r * 0.42},${r * 0.45} Q 0,${r * 0.52} ${r * 0.42},${r * 0.45}`} strokeWidth={r * 0.045} />
+									<path d={`M ${-r * 0.5},${-r * 0.7} Q 0,${-r * 0.8} ${r * 0.5},${-r * 0.7} M ${-r * 0.45},${-r * 0.9} Q 0,${-r * 1.0} ${r * 0.45},${-r * 0.9}`} />
+									<path d={`M ${-r * 0.5},${r * 0.7} Q 0,${r * 0.8} ${r * 0.5},${r * 0.7} M ${-r * 0.45},${r * 0.9} Q 0,${r * 1.0} ${r * 0.45},${r * 0.9}`} />
+									<path d={`M ${-r * 0.7},${-r * 0.5} Q ${-r * 0.78},0 ${-r * 0.7},${r * 0.5} M ${r * 0.7},${-r * 0.5} Q ${r * 0.78},0 ${r * 0.7},${r * 0.5}`} />
+									<path d={`M ${-r * 0.9},${-r * 0.4} Q ${-r * 0.97},0 ${-r * 0.9},${r * 0.4} M ${r * 0.9},${-r * 0.4} Q ${r * 0.97},0 ${r * 0.9},${r * 0.4}`} />
+									<path d={`M ${-r * 0.42},${-r * 0.45} L ${-r * 0.75},${-r * 0.75} M ${r * 0.42},${-r * 0.45} L ${r * 0.75},${-r * 0.75} M ${-r * 0.42},${r * 0.45} L ${-r * 0.75},${r * 0.75} M ${r * 0.42},${r * 0.45} L ${r * 0.75},${r * 0.75}`} strokeWidth={r * 0.045} />
+									{/* stitching on the lace */}
+									<path d={`M ${-r * 0.06},${-r * 0.62} L ${r * 0.06},${-r * 0.62}`} stroke="#f3e2c0" strokeWidth={r * 0.05} />
+									<circle r={r} fill={`url(#${cid}s)`} stroke="none" />
+								</g>
+							</g>
+						) : e.color ? (
+							<circle r={r} fill={e.color} />
+						) : (
+							<Ball r={r} />
+						)}
+						<circle r={r} fill="none" stroke={INK} strokeWidth={Math.max(6, r * 0.05)} />
+						<ellipse cx={-r * 0.38} cy={-r * 0.42} rx={r * 0.24} ry={r * 0.13} fill="#fff" opacity={0.6} transform="rotate(-30)" />
+					</g>
 				</g>
 			);
+		}
+		case 'fist': {
+			const skin = e.skin ?? '#cf9670';
+			const dark = '#a8714a';
+			const O = {stroke: INK, strokeWidth: 7, strokeLinejoin: 'round' as const};
+			return (
+				<g>
+					{e.arm && (
+						<g strokeLinecap="round">
+							<line x1={e.x} y1={e.y + 40 * e.s} x2={e.arm.x} y2={e.arm.y} stroke={INK} strokeWidth={e.arm.w + 16} />
+							<line x1={e.x} y1={e.y + 40 * e.s} x2={e.arm.x} y2={e.arm.y} stroke={skin} strokeWidth={e.arm.w} />
+							<line x1={e.x + e.arm.w * 0.25} y1={e.y + 40 * e.s} x2={e.arm.x + e.arm.w * 0.25} y2={e.arm.y} stroke={dark} strokeWidth={e.arm.w * 0.3} opacity={0.55} />
+						</g>
+					)}
+					<g transform={`translate(${e.x},${e.y}) rotate(${e.rot ?? 0}) scale(${e.s})`}>
+						{/* palm block */}
+						<path d="M -72,-30 Q -78,40 -40,68 L 40,68 Q 78,40 72,-30 Z" fill={skin} {...O} />
+						<path d="M 30,-20 Q 70,10 40,66 L 62,52 Q 78,20 72,-28 Z" fill={dark} opacity={0.5} />
+						{/* four knuckles / curled fingers */}
+						{[-54, -18, 18, 54].map((x, j) => (
+							<g key={j}>
+								<rect x={x - 19} y={-62} width={38} height={62} rx={18} fill={skin} {...O} />
+								<path d={`M ${x - 9},-48 Q ${x},-56 ${x + 9},-48`} fill="none" stroke={dark} strokeWidth={4} strokeLinecap="round" />
+								<path d={`M ${x - 10},-8 Q ${x},-2 ${x + 10},-8`} fill="none" stroke={dark} strokeWidth={4} strokeLinecap="round" />
+							</g>
+						))}
+						{/* thumb across the front */}
+						<path d="M -78,6 Q -60,-8 -10,4 Q 14,10 10,26 Q 4,38 -24,32 Q -62,30 -78,30 Z" fill={skin} {...O} />
+						<path d="M -4,12 Q 4,18 2,26" fill="none" stroke={dark} strokeWidth={4} strokeLinecap="round" />
+					</g>
+				</g>
+			);
+		}
+		case 'brackets': {
+			const c = e.color ?? '#ffd23f';
+			const L = e.len ?? 90;
+			const x0 = e.x;
+			const y0 = e.y;
+			const x1 = e.x + e.w;
+			const y1 = e.y + e.h;
+			const d = [
+				`M ${x0},${y0 + L} L ${x0},${y0} L ${x0 + L},${y0}`,
+				`M ${x1 - L},${y0} L ${x1},${y0} L ${x1},${y0 + L}`,
+				`M ${x0},${y1 - L} L ${x0},${y1} L ${x0 + L},${y1}`,
+				`M ${x1 - L},${y1} L ${x1},${y1} L ${x1},${y1 - L}`,
+			].join(' ');
+			const sw = e.sw ?? 14;
+			return (
+				<g fill="none" strokeLinecap="square">
+					<path d={d} stroke={INK} strokeWidth={sw + 14} />
+					<path d={d} stroke={c} strokeWidth={sw} />
+				</g>
+			);
+		}
+		case 'tag': {
+			const w = e.text.length * e.size * 0.56 + e.size * 0.8;
+			const h = e.size * 1.25;
+			return (
+				<g transform={`translate(${e.x},${e.y}) rotate(${e.rot ?? 0})`}>
+					<rect x={-w / 2 + 10} y={-h / 2 + 14} width={w} height={h} rx={h * 0.14} fill="#000" opacity={0.5} />
+					<rect x={-w / 2} y={-h / 2} width={w} height={h} rx={h * 0.14} fill={e.bg ?? '#e5202a'} stroke={INK} strokeWidth={10} />
+					<text x={0} y={e.size * 0.36} textAnchor="middle" fontFamily={F} fontSize={e.size} fill={e.fg ?? '#ffffff'} stroke={INK} strokeWidth={e.size * 0.08} paintOrder="stroke" strokeLinejoin="round">
+						{e.text}
+					</text>
+				</g>
+			);
+		}
+		case 'line': {
+			const d = e.pts.map((p, j) => `${j ? 'L' : 'M'} ${p[0]},${p[1]}`).join(' ');
+			const w = e.w ?? 10;
+			return (
+				<g fill="none" strokeLinecap="round" strokeLinejoin="round">
+					<path d={d} stroke={INK} strokeWidth={w + 12} />
+					<path d={d} stroke={e.color ?? '#e5202a'} strokeWidth={w} />
+				</g>
+			);
+		}
+		case 'monitor': {
+			const {w, h} = e;
+			const top = (e.labelSize ?? 90) * 1.25;
+			const cid = `mc${i}`;
+			return (
+				<g transform={`translate(${e.x},${e.y}) rotate(${e.rot ?? 0})`}>
+					<defs>
+						<clipPath id={cid}>
+							<rect x={-w / 2} y={-h / 2} width={w} height={h} />
+						</clipPath>
+						<linearGradient id={`${cid}g`} x1="0" y1="0" x2="1" y2="1">
+							<stop offset="0" stopColor="#ffffff" stopOpacity="0.18" />
+							<stop offset="0.4" stopColor="#ffffff" stopOpacity="0.04" />
+							<stop offset="0.41" stopColor="#ffffff" stopOpacity="0" />
+						</linearGradient>
+					</defs>
+					{/* stand */}
+					<rect x={-26} y={h / 2} width={52} height={700} fill="#1b1f27" stroke={INK} strokeWidth={8} />
+					{/* glow of the screen */}
+					<rect x={-w / 2 - 60} y={-h / 2 - top - 60} width={w + 120} height={h + top + 140} rx={60} fill="#9fd8ff" opacity={0.18} filter="blur(30px)" />
+					{/* bezel + top bar */}
+					<rect x={-w / 2 - 34} y={-h / 2 - top} width={w + 68} height={h + top + 34} rx={28} fill="#151922" stroke={INK} strokeWidth={12} />
+					<rect x={-w / 2 - 22} y={-h / 2 - top + 12} width={w + 44} height={top - 18} rx={16} fill="#050608" />
+					<text x={0} y={-h / 2 - top / 2 + (e.labelSize ?? 90) * 0.36} textAnchor="middle" fontFamily={F} fontSize={e.labelSize ?? 90} fill="#ffffff" style={{letterSpacing: 10}}>
+						{e.label ?? 'VAR'}
+					</text>
+					<circle cx={w / 2 - 30} cy={-h / 2 - top / 2 + 4} r={16} fill="#ff2b2b" />
+					{/* screen */}
+					<rect x={-w / 2 - 6} y={-h / 2 - 6} width={w + 12} height={h + 12} fill="#000" />
+					<g clipPath={`url(#${cid})`}>
+						<rect x={-w / 2} y={-h / 2} width={w} height={h} fill={e.screenBg ?? '#2b6fb0'} />
+						<g transform={`translate(${-w / 2},${-h / 2})`}>
+							{e.inner.map((el, j) => (
+								<El key={j} e={el} i={i * 100 + j + 1000} />
+							))}
+						</g>
+						<g opacity={0.1}>
+							{Array.from({length: Math.floor(h / 8)}, (_, j) => (
+								<rect key={j} x={-w / 2} y={-h / 2 + j * 8} width={w} height={3} fill="#000" />
+							))}
+						</g>
+						<rect x={-w / 2} y={-h / 2} width={w} height={h} fill={`url(#${cid}g)`} />
+					</g>
+					<path d={`M ${-w / 2 - 20},${-h / 2 - top + 4} L ${w / 2 + 10},${-h / 2 - top + 4}`} stroke="#bfe6ff" strokeWidth={6} opacity={0.6} strokeLinecap="round" />
+				</g>
+			);
+		}
 		case 'text':
 			return <TextBlock e={e} i={i} />;
 		case 'stamp': {
 			const c = e.color ?? '#ff2b2b';
-			const w = e.text.length * e.size * 0.58 + e.size * 0.9;
-			const h = e.size * 1.35;
+			const w = e.w ?? e.text.length * e.size * 0.58 + e.size * 0.9;
+			const h = e.h ?? e.size * 1.35;
+			const ts = e.tabSize ?? e.size * 0.5;
+			const tw = (e.tab ?? '').length * ts * 0.6 + ts * 0.8;
 			return (
 				<g transform={`translate(${e.x},${e.y}) rotate(${e.rot ?? -8})`}>
-					<rect x={-w / 2 + 12} y={-h / 2 + 16} width={w} height={h} rx={h * 0.16} fill="#000" opacity={0.5} />
-					<rect x={-w / 2} y={-h / 2} width={w} height={h} rx={h * 0.16} fill={c} stroke={INK} strokeWidth={12} />
-					<rect x={-w / 2 + 16} y={-h / 2 + 16} width={w - 32} height={h - 32} rx={h * 0.1} fill="none" stroke="#ffffff" strokeWidth={7} />
-					<text x={0} y={e.size * 0.36} textAnchor="middle" fontFamily={F} fontSize={e.size} fill="#ffffff" stroke={INK} strokeWidth={e.size * 0.12} paintOrder="stroke" strokeLinejoin="round">
+					{e.rough && (
+						<defs>
+							<filter id={`r${i}`} x="-10%" y="-10%" width="120%" height="120%">
+								<feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves={2} seed={4} />
+								<feDisplacementMap in="SourceGraphic" scale={14} />
+							</filter>
+						</defs>
+					)}
+					<rect x={-w / 2 + 12} y={-h / 2 + 16} width={w} height={h} rx={h * 0.12} fill="#000" opacity={0.5} />
+					<g filter={e.rough ? `url(#r${i})` : undefined}>
+						<rect x={-w / 2} y={-h / 2} width={w} height={h} rx={h * 0.12} fill={c} stroke={INK} strokeWidth={12} />
+						<rect x={-w / 2 + 16} y={-h / 2 + 16} width={w - 32} height={h - 32} rx={h * 0.08} fill="none" stroke="#ffffff" strokeWidth={8} />
+					</g>
+					<text x={0} y={e.size * 0.36 + (e.tab ? h * 0.06 : 0)} textAnchor="middle" fontFamily={F} fontSize={e.size} fill="#ffffff" stroke={INK} strokeWidth={e.size * 0.1} paintOrder="stroke" strokeLinejoin="round">
 						{e.text}
 					</text>
+					{e.tab && (
+						<g transform={`translate(${-w / 2 + tw / 2 - 10},${-h / 2 - ts * 0.15})`}>
+							<rect x={-tw / 2} y={-ts * 0.72} width={tw} height={ts * 1.32} rx={ts * 0.18} fill="#0b0b0e" stroke={INK} strokeWidth={8} />
+							<text x={0} y={ts * 0.33} textAnchor="middle" fontFamily={F} fontSize={ts} fill="#ffffff">
+								{e.tab}
+							</text>
+						</g>
+					)}
 				</g>
 			);
 		}

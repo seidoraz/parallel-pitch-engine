@@ -102,10 +102,13 @@ export type HairDNA = {
 	headband?: string;
 	/** no hair above this y (horseshoe baldness, e.g. Zidane) */
 	baldTop?: number;
+	/** curly silhouette: number of outline points before scalloping (bumps ≈ n) and bump size (px); default {n: 30, amp: 5} */
+	curl?: {n: number; amp: number};
 };
 
 export type BeardDNA = {
-	style: 'none' | 'stubble' | 'short' | 'full' | 'goatee' | 'chin';
+	/** 'moustache' = moustache only (no beard volume) */
+	style: 'none' | 'stubble' | 'short' | 'full' | 'goatee' | 'chin' | 'moustache';
 	color: string;
 	/** thickness of the beard volume past the jaw (px) */
 	thick: number;

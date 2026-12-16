@@ -202,6 +202,16 @@ export const hairGeometry = (proj: HeadProj, S: Section[], h: HairDNA): HairGeo 
 			pts.push(proj.p(surf(S, th, s.y, buzz ? 1.2 : vol(h, th, s.y))));
 		}
 	}
+	if (!buzz && h.baldTop === undefined && h.curl && h.top >= 18) {
+		// big curly tops (opt-in via `curl`): the sections stop below the crown, so add the crown ring (as the cap mesh does)
+		// and the pole, else the outline gets a spike at the top instead of a dome
+		for (let k = 0; k < 24; k++) {
+			const th = (k / 24) * TAU;
+			pts.push(proj.p(surf(S, th, -124, vol(h, th, -124))));
+		}
+		const top = proj.p3([0, -128 - h.top, -10]);
+		pts.push([top[0], top[1]]);
+	}
 	if (h.quiff) {
 		const q = h.quiff;
 		const qd = h.quiffDir ?? 0;
@@ -222,7 +232,7 @@ export const hairGeometry = (proj: HeadProj, S: Section[], h: HairDNA): HairGeo 
 	}
 	if (pts.length < 3) return null;
 	let hp = resample(hull(pts), 64);
-	if (h.texture === 'curly') hp = scallop(resample(hp, 30), 5);
+	if (h.texture === 'curly') hp = scallop(resample(hp, h.curl?.n ?? 30), h.curl?.amp ?? 5);
 	if (h.texture === 'spiky') {
 		const top = hp.reduce((m, q) => Math.min(m, q[1]), 1e9);
 		hp = resample(hp, 26);
@@ -487,7 +497,7 @@ export const beardY = (b: BeardDNA, f: FaceDNA, th: number) => {
 export type BeardGeo = {hullPts: P[]; hullD: string; mesh: string; run: {p: P; th: number}[]};
 
 export const beardGeometry = (proj: HeadProj, S: Section[], b: BeardDNA, f: FaceDNA): BeardGeo | null => {
-	if (b.style === 'none') return null;
+	if (b.style === 'none' || b.style === 'moustache') return null;
 	const stub = b.style === 'stubble';
 	const bottom = S[S.length - 1].y;
 	const out = (th: number, y: number) => (stub ? 0.6 : b.thick * (0.35 + 0.65 * clamp((y - 20) / 60)) * (Math.abs(wrapTh(th)) > 1.5 ? 0.6 : 1));

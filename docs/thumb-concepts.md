@@ -66,3 +66,30 @@ Upload with A; run YouTube Test & Compare with A, B, C.
 * At 168 px: A (red stamp + face), B (gold cup + STRIPPED?) and D (6 CUPS GONE?) read instantly; C's "6 CM" tag and
   NOT IN? read, the gap itself does not (by design: the tag carries it). "VAR CHECKING" pills are texture only at
   168 px; nothing depends on them.
+
+---
+
+# Round 2 (after docs/thumb-review.md): A v2, C v2, E
+
+Review scores: A 6.5, C 6.0, B 4.5, D 4.0 → B and D dropped. Test & Compare set: **A2, C2, E**.
+
+| file | composition | what changed |
+|---|---|---|
+| `out/thumbs/thumbA2.png` | `ThumbA2` | **VAR: NO GOAL.** Rebuilt Maradona (mop, wide jaw, thick brows, thick neck), arm thick and attached to the shoulder, a drawn fist (knuckles to camera, ~150 px @1280) on a white Azteca-style ball (dark triangles, no logo) with 3 impact lines, yellow #FFD21F ring on the contact. Closed-mouth smirk, one brow up, eyes on the stamp. Pill deleted; black "VAR:" tab on a rough-edged #E5202A stamp (−6°). Rays dimmed 30 %, cold blue behind the head. Face ≈ 40 % of the height (45 % would cut the mop or lose the stripes and the 10). |
+| `out/thumbs/thumbC2.png` | `ThumbC2` | **6 CM SHORT.** Amber 24-panel leather 1966 ball (~390 px @1280), 110 px goal line, red bracket from the ball's trailing edge (red guide) to the line's goal-side edge with a leader to one tag "6 CM SHORT" (white on #E5202A). "NOT IN?" deleted. New roster entry `hurst` (side parting), plain red crew neck (trim = shirt colour), white 10, grimace with eyes 15 % taller. Yellow VAR corner brackets around the ball. |
+| `out/thumbs/thumbE.png` | `ThumbE` | **CAUGHT.** Left: Maradona "uh-oh" (wide eyes, tight teeth grimace, sweat drop) looking right. Right: pitch-side monitor tilted 8° with "VAR" on a black top bar; the screen shows his fist on the ball with a red circle on the contact. NO GOAL stamp across the monitor's lower third. Dark blurred stadium so the screen is the brightest area. |
+
+All three keep the bottom-right 220×110 px (1280 frame) empty. Feed mocks: `out/thumbs/feedDark.png`,
+`out/thumbs/feedLight.png`, phone column at the 168 px tile size: `out/thumbs/mobile/feed{Dark,Light}-small.png`
+(`scripts/thumb-feed.sh`, default variants A2 C2 E).
+
+168 px check: all three read on both UIs. A2: face + red "VAR: NO GOAL" + ball; C2: amber ball + red tag (the
+bracket itself is too small to read, the tag carries it); E: monitor with "VAR" + NO GOAL + worried face. The fist on
+E's screen is small at 168 px; the ball and the red ring carry it.
+
+Ranking after round 2: **E ≈ A2 > C2.**
+
+Roster (also used by the video): `maradona` mop (`curl` silhouette, crown dome), wider jaw, thick brows, neck;
+`voller` permed mullet + moustache (new beard style `moustache`); `schumacher` curly blond perm + moustache;
+new `hurst`. Checked in VarWorldCups stills: L42 (frame 5600) and L46 (5980) Maradona heads are inside the frame;
+L49 (6420) Völler's crown is hidden under the score bug, as it was before the change (framing of that shot).

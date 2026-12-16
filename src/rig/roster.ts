@@ -566,11 +566,12 @@ P('neuer', 'NEUER', {
 	beard: {style: 'none', color: HAIR2.blond, thick: 0, top: 20, moustache: 0},
 	body: {height: 1.12, build: 1.06},
 });
+// Maradona 1986: big black curly mop well past the skull (covers the ears), wide jaw, thick brows, stocky neck
 P('maradona', 'MARADONA', {
-	face: {skin: SKIN2.tan, cheekW: 1.06, jawW: 1.04, faceLen: 0.96, eyeW: 15, eyeH: 10, hooded: 0.3, browW: 6.5, noseLen: 33, noseW: 1.2, noseProj: 22, mouthW: 1.05, smileBase: 0.3},
-	hair: {color: HAIR2.black, hairline: -74, top: 18, front: 14, sides: 12, back: 16, length: 52, texture: 'curly', part: 0},
+	face: {skin: SKIN2.tan, cheekW: 1.1, jawW: 1.14, chinW: 1.08, faceLen: 0.96, eyeW: 15, eyeH: 10, hooded: 0.3, browW: 9, browArch: 2, noseLen: 33, noseW: 1.2, noseProj: 22, mouthW: 1.05, smileBase: 0.3},
+	hair: {color: HAIR2.black, hairline: -70, top: 32, front: 26, sides: 38, back: 32, length: 58, texture: 'curly', curl: {n: 26, amp: 12}},
 	beard: {style: 'none', color: HAIR2.black, thick: 0, top: 20, moustache: 0},
-	body: {height: 0.86, build: 1.12},
+	body: {height: 0.86, build: 1.12, neck: 1.2},
 });
 P('zidane', 'ZIDANE', {
 	face: {skin: SKIN2.olive, cheekW: 0.96, jawW: 1.0, faceLen: 1.1, eyeW: 14, eyeH: 9, hooded: 0.55, browW: 6, browAngle: -3, noseLen: 40, noseW: 1.15, noseProj: 28, mouthW: 0.98},
@@ -585,16 +586,25 @@ P('materazzi', 'MATERAZZI', {
 	beard: {style: 'stubble', color: HAIR2.black, thick: 1.4, top: 16, moustache: 0.5},
 	body: {height: 1.14, build: 1.1, chest: 1.08},
 });
+// Hurst 1966: fair, dark brown short hair with a side parting, strong jaw, clean-shaven
+P('hurst', 'HURST', {
+	face: {skin: SKIN2.fair, cheekW: 0.98, jawW: 1.08, chinW: 1.06, faceLen: 1.06, eyeW: 15, eyeH: 10, hooded: 0.35, browW: 6.5, noseLen: 36, noseW: 1.05, noseProj: 24, mouthW: 1.0},
+	hair: {color: '#4a3222', hairline: -74, top: 9, front: 8, sides: 4, back: 5, length: 34, texture: 'smooth', part: -0.45},
+	beard: {style: 'none', color: '#4a3222', thick: 0, top: 20, moustache: 0},
+	body: {height: 1.04, build: 1.04},
+});
+// Völler 1990: permed mullet (short curly top, long curly back), big moustache, no beard
 P('voller', 'VÖLLER', {
 	face: {skin: SKIN2.light, cheekW: 1.0, jawW: 1.0, faceLen: 1.04, eyeW: 15, eyeH: 9.5, browW: 6, noseLen: 36, noseW: 1.05, noseProj: 24, mouthW: 1.0},
-	hair: {color: '#3a2a1e', hairline: -70, top: 14, front: 10, sides: 10, back: 26, length: 70, texture: 'curly', part: 0},
-	beard: {style: 'full', color: '#3a2a1e', thick: 0.3, top: 30, moustache: 1},
+	hair: {color: '#3a2a1e', hairline: -72, top: 16, front: 9, sides: 9, back: 32, length: 100, texture: 'curly', curl: {n: 34, amp: 8}},
+	beard: {style: 'moustache', color: '#3a2a1e', thick: 0, top: 30, moustache: 1.5},
 	body: {height: 1.0, build: 1.0},
 });
+// Schumacher 1982: curly blond perm, moustache, no beard
 P('schumacher', 'SCHUMACHER', {
 	face: {skin: SKIN2.light, cheekW: 1.02, jawW: 1.04, faceLen: 1.02, eyeW: 14.5, eyeH: 9.5, browW: 6, noseLen: 36, noseW: 1.05, noseProj: 24, mouthW: 1.0},
-	hair: {color: HAIR2.blond, hairline: -72, top: 16, front: 12, sides: 12, back: 16, length: 50, texture: 'curly', part: 0},
-	beard: {style: 'full', color: HAIR2.blond, thick: 0.2, top: 32, moustache: 1},
+	hair: {color: HAIR2.blond, hairline: -72, top: 20, front: 18, sides: 22, back: 24, length: 60, texture: 'curly', curl: {n: 28, amp: 9}},
+	beard: {style: 'moustache', color: HAIR2.blond, thick: 0, top: 32, moustache: 1.3},
 	body: {height: 1.08, build: 1.06},
 });
 P('suarez', 'SUAREZ', {
