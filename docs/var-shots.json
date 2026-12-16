@@ -847,7 +847,7 @@
    },
    "ui": [
     {
-     "type": "score",
+     "type": "bug",
      "home": "ENG",
      "away": "FRG",
      "hs": 2,
@@ -855,7 +855,8 @@
      "minute": "101'",
      "homeColor": "#d0161e",
      "awayColor": "#ffffff",
-     "t": 0.1
+     "t": 0.1,
+     "event": "WORLD CUP FINAL 1966"
     },
     {
      "type": "lowerThird",
@@ -919,9 +920,9 @@
    "line": "The ball smashes down. On the line? Over it?",
    "dur": 3.39,
    "intent": "Super slow-mo: ball hits the frame and smashes down at the line while Tilkowski dives; 'ON THE LINE?' then 'OVER IT?' stamps.",
-   "macro": "replay(goalSequence.2)",
+   "macro": "replayFreeze",
    "args": {
-    "inner": {
+    "shot": {
      "macro": "goalSequence.2",
      "args": {
       "scorer": "keeper",
@@ -939,8 +940,10 @@
       ]
      }
     },
-    "speed": 0.35,
-    "label": "SUPER SLO-MO"
+    "freezeAt": 0.66,
+    "ring": "ball",
+    "label": "SUPER SLO-MO",
+    "dur": 3.39
    },
    "ui": [
     {
@@ -959,15 +962,15 @@
      "type": "stamp",
      "text": "ON THE LINE?",
      "t": 1.7,
-     "x": 620,
-     "y": 330
+     "x": 1600,
+     "y": 560
     },
     {
      "type": "stamp",
      "text": "OVER IT?",
      "t": 2.55,
-     "x": 1380,
-     "y": 330
+     "x": 1600,
+     "y": 830
     }
    ],
    "crop": {
@@ -1289,7 +1292,7 @@
    "intent": "Hurst looks up at the newspaper rule 'THE WHOLE BALL MUST CROSS THE WHOLE LINE', confidence draining to worry.",
    "macro": "headlineInsert",
    "args": {
-    "text": "WHOLE BALL OVER THE WHOLE LINE",
+    "text": "WHOLE BALL, WHOLE LINE",
     "kicker": "THE LAWS OF THE GAME",
     "who": "keeper",
     "kit": "england1966",
@@ -1324,6 +1327,22 @@
        0,
        -0.3
       ]
+     }
+    ]
+   },
+   "patch": {
+    "camera": [
+     {
+      "t": 0,
+      "x": 540,
+      "y": 1040,
+      "zoom": 1.55
+     },
+     {
+      "t": 4.5,
+      "x": 540,
+      "y": 1040,
+      "zoom": 1.62
      }
     ]
    }
@@ -1399,7 +1418,7 @@
    },
    "ui": [
     {
-     "type": "score",
+     "type": "bug",
      "home": "ENG",
      "away": "FRG",
      "hs": 3,
@@ -1408,10 +1427,11 @@
      "homeColor": "#d0161e",
      "awayColor": "#ffffff",
      "t": 0,
-     "dur": 0.8
+     "dur": 0.8,
+     "event": "WORLD CUP FINAL 1966"
     },
     {
-     "type": "score",
+     "type": "bug",
      "home": "ENG",
      "away": "FRG",
      "hs": 2,
@@ -1419,7 +1439,8 @@
      "minute": "101'",
      "homeColor": "#d0161e",
      "awayColor": "#ffffff",
-     "t": 0.8
+     "t": 0.8,
+     "event": "WORLD CUP FINAL 1966"
     }
    ],
    "crop": {
@@ -2052,7 +2073,7 @@
    "intent": "Cruyff under the newspaper headline 'GREATEST TEAM NEVER TO WIN IT?', thinking then a shrug; the 1974 cup flips to '?'.",
    "macro": "headlineInsert",
    "args": {
-    "text": "GREATEST TEAM NEVER TO WIN IT?",
+    "text": "NEVER WON IT?",
     "kicker": "TOTAL FOOTBALL",
     "who": "extra7",
     "kit": "netherlands1974",
@@ -2071,7 +2092,7 @@
       1974
      ],
      "t": 2.0,
-     "y": 700,
+     "y": 1010,
      "dur": 1.0
     },
     {
@@ -2084,7 +2105,7 @@
       1974
      ],
      "t": 3.0,
-     "y": 700
+     "y": 1010
     }
    ],
    "crop": {
@@ -2112,6 +2133,22 @@
        0,
        0
       ]
+     }
+    ]
+   },
+   "patch": {
+    "camera": [
+     {
+      "t": 0,
+      "x": 540,
+      "y": 1040,
+      "zoom": 1.55
+     },
+     {
+      "t": 4.48,
+      "x": 540,
+      "y": 1040,
+      "zoom": 1.62
      }
     ]
    }
@@ -2982,10 +3019,11 @@
      "t": 0
     },
     {
-     "type": "title",
+     "type": "stamp",
      "text": "HAND OF GOD",
-     "t": 2.0,
-     "y": 320
+     "x": 1450,
+     "y": 300,
+     "t": 2.0
     }
    ],
    "crop": {
@@ -3636,7 +3674,7 @@
    },
    "ui": [
     {
-     "type": "score",
+     "type": "bug",
      "home": "FRG",
      "away": "ARG",
      "hs": 0,
@@ -3644,7 +3682,8 @@
      "minute": "85'",
      "homeColor": "#ffffff",
      "awayColor": "#1d3a8f",
-     "t": 0.1
+     "t": 0.1,
+     "event": "WORLD CUP FINAL 1990"
     },
     {
      "type": "lowerThird",
@@ -5141,19 +5180,6 @@
    },
    "ui": [
     {
-     "type": "bug",
-     "home": "GER",
-     "away": "ENG",
-     "hs": 2,
-     "as": 1,
-     "minute": "38'",
-     "event": "ROUND OF 16 2010",
-     "homeColor": "#ffffff",
-     "awayColor": "#c8102e",
-     "t": 0,
-     "dur": 2.6
-    },
-    {
      "type": "var",
      "verdict": "GOAL",
      "at": 2.65,
@@ -5161,15 +5187,20 @@
      "dur": 1.4
     },
     {
-     "type": "score",
-     "home": "GER",
-     "away": "ENG",
-     "hs": 4,
-     "as": 1,
-     "minute": "FT",
-     "homeColor": "#ffffff",
-     "awayColor": "#c8102e",
-     "t": 3.53
+     "type": "stamp",
+     "text": "GOAL",
+     "t": 2.65,
+     "dur": 0.85,
+     "x": 1440,
+     "y": 600,
+     "color": "#2fe6a0"
+    },
+    {
+     "type": "stamp",
+     "text": "GER 4–1 · FT",
+     "t": 3.5,
+     "x": 1440,
+     "y": 600
     }
    ],
    "crop": null,
