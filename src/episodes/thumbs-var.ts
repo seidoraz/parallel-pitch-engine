@@ -20,7 +20,7 @@ export type ThumbEl =
 	| {type: 'trophy'; x: number; y: number; s: number; rot?: number; color?: string; crack?: boolean; glow?: string; gray?: boolean}
 	| {type: 'ball'; x: number; y: number; r: number; rot?: number; /** leather colour (60s ball); default = engine ball */ color?: string; /** 'azteca' = white with dark triangles (1986), 'leather24' = amber 24-panel (1966) */ style?: 'azteca' | 'leather24'; /** impact lines toward this angle (deg) */ hit?: number}
 	/** cartoon fist, knuckles to camera (x, y = centre; ~150 px wide at s = 1) */
-	| {type: 'fist'; x: number; y: number; s: number; rot?: number; skin?: string; /** forearm to (x, y) = shoulder; sleeve = shirt sleeve over the upper part (fraction of the arm from the shoulder) */ arm?: {x: number; y: number; w: number; sleeve?: {color: string; len: number; stripe?: string}}}
+	| {type: 'fist'; x: number; y: number; s: number; rot?: number; skin?: string; /** forearm to (x, y) = shoulder; sleeve = shirt sleeve over the upper part (fraction of the arm from the shoulder) */ arm?: {x: number; y: number; w: number; /** tapered arm: width at the wrist (w = at the shoulder) */ w2?: number; /** outline width (tapered arm) */ ink?: number; /** how far the sleeve reaches back past (x, y) into the shoulder (rounded cap there) */ back?: number; sleeve?: {color: string; len: number; stripe?: string}}}
 	/** soft dark contact shadow */
 	| {type: 'shadow'; x: number; y: number; rx: number; ry: number; opacity?: number}
 	/** VAR corner brackets around a rectangle */
@@ -243,5 +243,35 @@ export const THUMBS: ThumbSpec[] = [
 			{type: 'stamp', text: 'NO GOAL', x: 1300, y: 800, w: 740, h: 215, size: 165, rot: -6, color: '#e5202a', rough: true},
 		],
 	},
-];
-
+	// ---------------- round 4 (review "Round 3"): A4 = A3 with a tapered arm and a shirt sleeve flush at the shoulder;
+	// E4 = E3 without the hairline zigzag (hair.cleanEdge) and without the vertical forehead crease (browIn < 0.5) ----
+	{
+		id: 'ThumbA4',
+		bg: {set: NIGHT, blur: 7, dark: 0.45},
+		glow: {x: 560, y: 430, r: 640, color: '#4fa8ff', alpha: 0.6},
+		vignette: 0.85,
+		els: [
+			{type: 'rays', x: 560, y: 430, color: '#9fd8ff', opacity: 0.085},
+			{type: 'actor', who: 'maradona', kit: 'argentina1994', pose: 'idle', pp: {r: {swing: -95, raise: 6, bend: 10}}, ch: {face: {...YOUNG, browAsym: 28, hooded: 0, eyeH: 12}, hair: {cleanEdge: true}}, ex: {...SMIRK3}, expr: 'smirk', look: [0, 0], x: 520, y: 2300, s: 2.2, glow: '#8fd0ff'},
+			// arm over the bust: the sleeve's rounded cap sits on the rig's shoulder, so the sleeve grows out of the shirt
+			{type: 'fist', x: 1045, y: 395, s: 1.45, rot: 26, skin: '#cf9670', arm: {x: 790, y: 790, w: 130, w2: 112, ink: 12, back: 30, sleeve: {color: '#8fd0ff', len: 0.36}}},
+			{type: 'ball', x: 1212, y: 205, r: 150, rot: 8, hit: -5},
+			{type: 'ring', x: 1132, y: 287, r: 160, color: '#ffd21f', w: 16},
+			{type: 'stamp', text: 'NO GOAL', tab: 'VAR:', tabSize: 112, x: 1420, y: 765, w: 800, h: 264, size: 188, rot: -6, color: '#e5202a', rough: true},
+		],
+	},	{
+		id: 'ThumbE4',
+		bg: {set: NIGHT, blur: 9, dark: 0.62},
+		vignette: 0.9,
+		glow: {x: 1330, y: 420, r: 700, color: '#6fc3ff', alpha: 0.4},
+		els: [
+			{type: 'actor', who: 'maradona', kit: 'argentina1994', pose: 'idle', ch: {face: {...YOUNG, eyeH: 13.2, eyeW: 17.3}, hair: {cleanEdge: true}}, ex: {sweat: 1, eyeWide: 1, open: 0.2, teeth: 1, lowerTeeth: 1, mouthW: 1.25, curve: -0.6, cheek: 0, browIn: 0.45}, expr: 'scared', look: [1, -0.05], x: 430, y: 2560, s: 2.45, yaw: 22, glow: '#8fd0ff'},
+			{type: 'monitor', x: 1335, y: 400, w: 740, h: 420, rot: 8, label: 'VAR', labelSize: 118, screenBg: '#3b78bd', inner: [
+				{type: 'rays', x: 480, y: 170, color: '#ffffff', opacity: 0.1, r: 900},
+				{type: 'ball', x: 520, y: 150, r: 168, rot: 15, hit: -30},
+				{type: 'fist', x: 300, y: 300, s: 2.0, rot: 28, skin: '#cf9670', arm: {x: 40, y: 640, w: 190}},
+				{type: 'ring', x: 405, y: 225, r: 175, color: '#ff2b2b', w: 10},
+			]},
+			{type: 'stamp', text: 'NO GOAL', x: 1300, y: 800, w: 740, h: 215, size: 165, rot: -6, color: '#e5202a', rough: true},
+		],
+	},];

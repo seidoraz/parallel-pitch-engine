@@ -123,3 +123,18 @@ prop never had them, so the video is unchanged. C3 keeps the amber 1966 leather 
 168 px check (mobile/thumb*3_168.png, feedDark/Light-small): A3 reads as ball + fist + "VAR: NO GOAL" with the face
 looking out; C3 reads as amber ball on the line + "1966 / 6 CM SHORT" with the tail; E3 reads as fist + ball inside the
 VAR screen + NO GOAL. The bottom-right 220×110 px is empty on all three.
+
+---
+
+# Round 4 (review "Round 3"): A4, E4 (C3 ships unchanged)
+
+* `out/thumbs/thumbA4.png` (`ThumbA4`): the arm is a tapered shape, 130 → 112 design px (≈ 87 → 75 px @1280), with a
+  12 px (≈ 8 px @1280) outline. The light-blue sleeve covers the top ~36 % of the arm. Its rounded cap sits on the
+  rig's right shoulder, so it grows out of the shirt: no skin gap and no rounded skin end showing. Outline and fill
+  are drawn as one silhouette. The left hairline stroke is also softened (`hair.cleanEdge`, the review's optional fix 4).
+* `out/thumbs/thumbE4.png` (`ThumbE4`): `hair.cleanEdge` (new opt-in HairDNA flag: no hairline stroke and no forehead
+  hair shadow) removes the zigzag, so the mop meets the skin in one outline. browIn 0.45 (< 0.5) drops the vertical
+  forehead crease; the worried brow angle stays.
+* The video is unchanged: `cleanEdge` is opt-in and only the thumbnails set it. In the video, Maradona at yaw 0
+  (L46) shows a straight temple line, not the zigzag; the zigzag comes from the 22° turn used in E.
+* Feeds: `feedDark.png`, `feedLight.png` and `mobile/` with A4, C3, E4 (`scripts/thumb-feed.sh` default).

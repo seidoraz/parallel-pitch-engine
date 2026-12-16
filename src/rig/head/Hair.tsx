@@ -370,7 +370,7 @@ export const HairFront: React.FC<{g: HairGeo | null; h: HairDNA; f: FaceDNA; pro
 				</linearGradient>
 			</defs>
 			{/* soft shadow the hair casts on the forehead */}
-			{!buzz && hairlinePts.length > 2 && (
+			{!buzz && !h.cleanEdge && hairlinePts.length > 2 && (
 				<g opacity={0.22}>
 					<Ink pts={hairlinePts.map((p) => add2(p, [0, 6]))} o={{w: 16, taper: 0.6}} color={shadowTone(f.skin, light.shadow, 0.9)} />
 				</g>
@@ -436,7 +436,7 @@ export const HairFront: React.FC<{g: HairGeo | null; h: HairDNA; f: FaceDNA; pro
 				)}
 			</g>
 			{/* hairline edge */}
-			{!buzz && hairlinePts.length > 2 && <Ink pts={hairlinePts} o={{w: 3, taper: 0.7}} alpha={0.85} />}
+			{!buzz && !h.cleanEdge && hairlinePts.length > 2 && <Ink pts={hairlinePts} o={{w: 3, taper: 0.7}} alpha={0.85} />}
 			{(h.locks ?? []).map((l, i) => {
 				const y0 = l.y ?? hairY(h, l.th) - 4;
 				const dec = proj.decal(l.th, y0, vol(h, l.th, y0) * 0.6 + 1);

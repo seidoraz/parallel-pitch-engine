@@ -104,6 +104,8 @@ export type HairDNA = {
 	baldTop?: number;
 	/** curly silhouette: number of outline points before scalloping (bumps ≈ n) and bump size (px); default {n: 30, amp: 5} */
 	curl?: {n: number; amp: number};
+	/** no hairline stroke / forehead shadow: the hair meets the skin in one outline (big mops in 3/4 view zigzag) */
+	cleanEdge?: boolean;
 };
 
 export type BeardDNA = {

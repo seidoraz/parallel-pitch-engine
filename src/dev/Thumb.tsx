@@ -218,7 +218,43 @@ const El: React.FC<{e: ThumbEl; i: number}> = ({e, i}): React.ReactElement | nul
 			const O = {stroke: INK, strokeWidth: 7, strokeLinejoin: 'round' as const};
 			return (
 				<g>
-					{e.arm && (() => {
+					{e.arm && e.arm.w2 !== undefined && (() => {
+						// tapered arm (w at the shoulder -> w2 at the wrist) with a shirt sleeve that starts inside the torso
+						// (no outline on its shoulder end, so it reads as part of the shirt) and covers the top `len` of the arm
+						const a = e.arm;
+						const w2 = a.w2 as number;
+						const r = ((e.rot ?? 0) * Math.PI) / 180;
+						const wx = e.x - Math.sin(r) * 50 * e.s;
+						const wy = e.y + Math.cos(r) * 50 * e.s;
+						const L = Math.hypot(wx - a.x, wy - a.y) || 1;
+						const u: [number, number] = [(wx - a.x) / L, (wy - a.y) / L];
+						const n: [number, number] = [-u[1], u[0]];
+						const at = (t: number, off: number): string => `${a.x + u[0] * t + n[0] * off},${a.y + u[1] * t + n[1] * off}`;
+						const armPts = [at(-10, -a.w / 2), at(L, -w2 / 2), at(L, w2 / 2), at(-10, a.w / 2)].join(' ');
+						const sl = a.sleeve;
+						const t1 = L * (sl?.len ?? 0);
+						const sw0 = a.w * 1.22;
+						const sw1 = a.w * 1.12;
+						const back = a.back ?? 40;
+						const slPts = sl ? [at(-back, -sw0 / 2), at(t1, -sw1 / 2), at(t1, sw1 / 2), at(-back, sw0 / 2)].join(' ') : '';
+						return (
+							<g strokeLinejoin="round" strokeLinecap="round">
+								<polygon points={armPts} fill={skin} stroke={INK} strokeWidth={a.ink ?? 12} />
+								<polygon points={[at(0, a.w * 0.12), at(L, w2 * 0.12), at(L, w2 / 2 - 4), at(0, a.w / 2 - 4)].join(' ')} fill={dark} opacity={0.45} />
+								{sl && (
+									<g>
+										{/* outline first (sleeve + rounded shoulder cap), then the fills over it: one silhouette, no seam inside */}
+										<polygon points={slPts} fill="none" stroke={INK} strokeWidth={(a.ink ?? 12) * 2} />
+										<circle cx={a.x - u[0] * back} cy={a.y - u[1] * back} r={sw0 / 2} fill="none" stroke={INK} strokeWidth={(a.ink ?? 12) * 2} />
+										<polygon points={slPts} fill={sl.color} />
+										<circle cx={a.x - u[0] * back} cy={a.y - u[1] * back} r={sw0 / 2} fill={sl.color} />
+										<polygon points={[at(-back, sw0 * 0.18), at(t1, sw1 * 0.18), at(t1, sw1 / 2), at(-back, sw0 / 2)].join(' ')} fill="#000" opacity={0.1} />
+									</g>
+								)}
+							</g>
+						);
+					})()}
+					{e.arm && e.arm.w2 === undefined && (() => {
 						const a = e.arm;
 						const wx = e.x;
 						const wy = e.y + 40 * e.s;
