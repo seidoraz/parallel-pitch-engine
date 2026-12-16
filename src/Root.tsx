@@ -8,6 +8,8 @@ import {ModelSheet} from './dev/ModelSheet';
 import {BodyTest} from './dev/BodyTest';
 import {ArenaTest} from './dev/ArenaTest';
 import {HeadTilt} from './dev/HeadTilt';
+import {Thumb} from './dev/Thumb';
+import {THUMBS} from './episodes';
 
 export const Root: React.FC = () => (
 	<>
@@ -27,6 +29,11 @@ export const Root: React.FC = () => (
 					/>
 				);
 			})}
+		</Folder>
+		<Folder name="Thumbs">
+			{THUMBS.map((t) => (
+				<Composition key={t.id} id={t.id} component={Thumb} defaultProps={{spec: t}} durationInFrames={1} fps={30} width={1280} height={720} />
+			))}
 		</Folder>
 		<Folder name="Dev">
 			<Composition
