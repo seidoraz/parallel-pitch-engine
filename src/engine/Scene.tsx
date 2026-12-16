@@ -341,7 +341,7 @@ const ShotBody: React.FC<{shot: Shot; words: Word[]; first?: boolean; epGrade?: 
 	const setProps = {W, H, t, frame, opts: shot.set};
 
 	// transition in
-	const tr = first && (shot.transition === 'fade' || shot.transition === 'whip' || shot.transition === 'zoom') ? 'cut' : (shot.transition ?? 'cut');
+	const tr = first && (shot.transition === 'fade' || shot.transition === 'flash' || shot.transition === 'whip' || shot.transition === 'zoom') ? 'cut' : (shot.transition ?? 'cut');
 	const k = clamp(frame / (fps * 0.3));
 	let wrapStyle: React.CSSProperties = {};
 	// whip: overscaled so the frame edge never shows; zoom: light blur only

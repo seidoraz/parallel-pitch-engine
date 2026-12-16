@@ -412,7 +412,7 @@
      "text": "WHAT IF VAR",
      "sub": "EXISTED AT EVERY WORLD CUP?",
      "t": 2.9,
-     "y": 520
+     "y": 180
     }
    ],
    "crop": null,
@@ -505,7 +505,7 @@
      "type": "counter",
      "from": 2014,
      "to": 1930,
-     "label": "VAR SWITCHED ON BACK TO",
+     "label": "VAR SWITCHED ON FROM",
      "t": 2.4,
      "dur": 2.9,
      "y": 300
@@ -662,14 +662,16 @@
      "text": "NO BIAS",
      "t": 0.15,
      "x": 520,
-     "y": 330
+     "y": 330,
+     "color": "#ffffff"
     },
     {
      "type": "stamp",
      "text": "NO HINDSIGHT",
      "t": 1.2,
      "x": 1400,
-     "y": 330
+     "y": 330,
+     "color": "#ffffff"
     },
     {
      "type": "stamp",
@@ -677,7 +679,7 @@
      "t": 2.5,
      "x": 960,
      "y": 720,
-     "color": "#2fe6a0"
+     "color": "#ffffff"
     }
    ],
    "crop": null,
@@ -789,7 +791,6 @@
      "#1b2a6b",
      "#ffffff"
     ],
-    "place": "WEMBLEY · 1966",
     "teams": {
      "home": "england1966",
      "away": "westgermany",
@@ -1127,7 +1128,7 @@
      "label": "REPLAYS",
      "t": 0.2,
      "dur": 2.4,
-     "y": 300
+     "y": 520
     }
    ],
    "crop": {
@@ -1298,7 +1299,7 @@
    "ui": [],
    "crop": {
     "cx": 540,
-    "cy": 1000,
+    "cy": 1180,
     "w": 2560
    },
    "grade": "retro",
@@ -1349,7 +1350,7 @@
     {
      "type": "var",
      "verdict": "NO GOAL",
-     "at": 1.29,
+     "at": 0.85,
      "t": 0
     },
     {
@@ -1383,8 +1384,8 @@
     "kit": "westgermany",
     "number": 4,
     "from": 101,
-    "to": 120,
-    "label": "19 MIN LEFT",
+    "to": 101,
+    "label": "19 MIN TO PLAY",
     "expr": "determined",
     "time": "day",
     "crowdColors": [
@@ -1584,7 +1585,6 @@
      "#ff7a00",
      "#ffffff"
     ],
-    "place": "MUNICH · 1974",
     "teams": {
      "home": "westgermany",
      "away": "netherlands1974",
@@ -1747,7 +1747,7 @@
      "homeColor": "#ffffff",
      "awayColor": "#ff7a00",
      "t": 0,
-     "dur": 1.5
+     "dur": 0.8
     },
     {
      "type": "bug",
@@ -1759,7 +1759,7 @@
      "event": "WORLD CUP FINAL 1974",
      "homeColor": "#ffffff",
      "awayColor": "#ff7a00",
-     "t": 1.5,
+     "t": 0.8,
      "dur": 1.0
     },
     {
@@ -1952,7 +1952,7 @@
      "text": "50 YEARS OF ARGUING",
      "t": 2.6,
      "x": 960,
-     "y": 860,
+     "y": 300,
      "color": "#ffd23f"
     }
    ],
@@ -2068,7 +2068,7 @@
       1974
      ],
      "t": 2.0,
-     "y": 760,
+     "y": 700,
      "dur": 1.0
     },
     {
@@ -2081,12 +2081,12 @@
       1974
      ],
      "t": 3.0,
-     "y": 760
+     "y": 700
     }
    ],
    "crop": {
     "cx": 540,
-    "cy": 1000,
+    "cy": 1180,
     "w": 2560
    },
    "grade": "retro",
@@ -2211,7 +2211,6 @@
      "#d71920",
      "#111111"
     ],
-    "place": "SEVILLE · 1982",
     "teams": {
      "home": "westgermany",
      "away": "france1998",
@@ -2561,7 +2560,7 @@
    ],
    "crop": {
     "cx": 540,
-    "cy": 820,
+    "cy": 900,
     "w": 2560
    },
    "grade": "cool"
@@ -2767,7 +2766,6 @@
      "#1d3a8f",
      "#d0161e"
     ],
-    "place": "MEXICO CITY · AZTECA · 1986",
     "teams": {
      "home": {
       "shirt": "#1d3a8f",
@@ -2856,7 +2854,7 @@
     {
      "type": "lowerThird",
      "text": "PETER SHILTON",
-     "t": 0.4,
+     "t": 2.2,
      "dur": 2.6,
      "sub": "ENGLAND GK"
     }
@@ -2897,7 +2895,8 @@
      "#d0161e"
     ],
     "dur": 1.69,
-    "freezeAt": 0.6
+    "freezeAt": 0.6,
+    "slowmo": true
    },
    "ui": [
     {
@@ -2913,7 +2912,11 @@
      "t": 0
     }
    ],
-   "crop": null,
+   "crop": {
+    "cx": 540,
+    "cy": 1000,
+    "w": 1800
+   },
    "grade": "retro"
   },
   {
@@ -2969,7 +2972,7 @@
      "type": "title",
      "text": "HAND OF GOD",
      "t": 2.0,
-     "y": 210
+     "y": 320
     }
    ],
    "crop": {
@@ -3095,15 +3098,15 @@
      "type": "stamp",
      "text": "NO ARGUMENTS",
      "t": 0.2,
-     "x": 560,
-     "y": 300
+     "x": 1450,
+     "y": 250
     },
     {
      "type": "stamp",
      "text": "NO CONSPIRACY",
      "t": 1.3,
-     "x": 1380,
-     "y": 300
+     "x": 1450,
+     "y": 250
     }
    ],
    "crop": {
@@ -3550,7 +3553,6 @@
      "#8fd0ff",
      "#1d3a8f"
     ],
-    "place": "ROME · 1990",
     "teams": {
      "home": "westgermany",
      "away": {
@@ -3874,7 +3876,7 @@
      "text": "BALL FIRST?",
      "t": 1.0,
      "x": 1450,
-     "y": 300,
+     "y": 700,
      "color": "#2fe6a0"
     }
    ],
@@ -3974,7 +3976,7 @@
      "to": 91,
      "label": "EXTRA TIME",
      "t": 0.1,
-     "y": 230
+     "y": 900
     },
     {
      "type": "bug",
@@ -4373,7 +4375,7 @@
    ],
    "crop": {
     "cx": 1000,
-    "cy": 1100,
+    "cy": 760,
     "w": 2560
    },
    "grade": null
@@ -4443,7 +4445,7 @@
     "kit": "suitNavy",
     "expr": "embarrassed",
     "color": "#14264f",
-    "logo": "FIFA",
+    "logo": "PRESS",
     "dur": 2.5
    },
    "ui": [
@@ -4458,7 +4460,7 @@
      "type": "stamp",
      "text": "I GOT IT WRONG",
      "t": 1.0,
-     "x": 1450,
+     "x": 1500,
      "y": 320
     }
    ],
@@ -5274,7 +5276,7 @@
      "text": "LEGENDS UNCHANGED",
      "t": 1.9,
      "x": 960,
-     "y": 820,
+     "y": 700,
      "color": "#2fe6a0"
     }
    ],
@@ -5338,9 +5340,9 @@
    "ui": [
     {
      "type": "chapter",
-     "year": "RECOUNT",
+     "year": "1930–2014",
      "title": "THE RECOUNT",
-     "sub": "20 WORLD CUPS · 1930–2014",
+     "sub": "20 WORLD CUPS · 6 IN QUESTION",
      "n": 8,
      "of": 8,
      "t": 0,
@@ -5414,7 +5416,7 @@
       2006
      ],
      "t": 0,
-     "y": 420,
+     "y": 540,
      "dur": 2.89
     },
     {
@@ -5431,7 +5433,7 @@
       2006
      ],
      "t": 2.89,
-     "y": 420,
+     "y": 540,
      "dur": 1.32
     },
     {
@@ -5449,7 +5451,7 @@
       2006
      ],
      "t": 4.21,
-     "y": 420,
+     "y": 540,
      "dur": 1.36
     },
     {
@@ -5468,7 +5470,7 @@
       2006
      ],
      "t": 5.57,
-     "y": 420,
+     "y": 540,
      "dur": 1.36
     },
     {
@@ -5488,7 +5490,7 @@
       2006
      ],
      "t": 6.93,
-     "y": 420,
+     "y": 540,
      "dur": 1.12
     },
     {
@@ -5509,7 +5511,7 @@
       2006
      ],
      "t": 8.05,
-     "y": 420,
+     "y": 540,
      "dur": 1.12
     },
     {
@@ -5531,7 +5533,7 @@
       2006
      ],
      "t": 9.17,
-     "y": 420
+     "y": 540
     }
    ],
    "crop": null,
@@ -5818,7 +5820,11 @@
      "t": 3.6
     }
    ],
-   "crop": null,
+   "crop": {
+    "cx": 540,
+    "cy": 1200,
+    "w": 2560
+   },
    "grade": "retro"
   },
   {

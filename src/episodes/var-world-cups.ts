@@ -70,7 +70,14 @@ export const varWorldCups: Episode = (() => {
 			return p.acts![id] ? {...a, acts: p.acts![id]} : a;
 		}) as Shot['actors']};
 		if (p.patch) out = {...out, ...(p.patch as Partial<Shot>)};
-		if (p.ui?.length) out = {...out, ui: [...(out.ui ?? []), ...(p.ui.map(expandUi) as Shot['ui'] & object)]};
+		if (p.ui?.length) {
+			let ui = p.ui.map(expandUi);
+			// var 'at' is relative to the overlay's own start; the plan wrote it in shot seconds
+			ui = ui.map((u) => (u.type === 'var' && typeof u.at === 'number' && typeof u.t === 'number' && u.at > (u.t as number) ? {...u, at: (u.at as number) - (u.t as number)} : u));
+			// one banner at a time: no score bug while a VAR review pill or split-screen labels are on screen
+			if (ui.some((u) => u.type === 'var') || p.macro === 'splitScreen') ui = ui.filter((u) => u.type !== 'bug');
+			out = {...out, ui: [...(out.ui ?? []), ...(ui as Shot['ui'] & object)]};
+		}
 		return out;
 	});
 	return {
