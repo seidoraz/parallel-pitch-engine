@@ -1,0 +1,161 @@
+{
+ "title": "What If VAR Existed at Every World Cup?",
+ "chapters": [
+  {
+   "id": "c0_hook",
+   "year": null,
+   "match": null,
+   "lines": [
+    "Six World Cup trophies. VAR could put every one of them back up for grabs.",
+    "England's only World Cup.",
+    "Argentina's Hand of God.",
+    "And one country's trophy cabinet gets turned upside down. It's not England."
+   ],
+   "speed": 1.06,
+   "gap": 0.35
+  },
+  {
+   "id": "c1_rules",
+   "year": null,
+   "match": null,
+   "lines": [
+    "Goal-line technology arrived in 2014. VAR in 2018. We switch both on for every World Cup before that.",
+    "Twenty tournaments. Clear and obvious errors only.",
+    "First up: the most famous goal that maybe never went in."
+   ],
+   "speed": 1.08,
+   "gap": 0.6
+  },
+  {
+   "id": "c2_1966",
+   "year": 1966,
+   "match": "England v West Germany, final",
+   "lines": [
+    "Wembley, 1966. The World Cup final. England against West Germany.",
+    "Extra time. 101st minute. 2-2.",
+    "Geoff Hurst spins and hits the crossbar.",
+    "The ball smashes down. On the line? Over it?",
+    "The linesman says goal. Germany have argued about it ever since.",
+    "Now add VAR. The ref holds a finger to his ear.",
+    "Oxford researchers later studied the footage. Their verdict: the ball was about six centimetres short.",
+    "If they're right, it never fully crossed. And the whole ball has to.",
+    "No goal.",
+    "It stays 2-2, with 19 minutes left to play.",
+    "England's only World Cup is back up for grabs. That's one.",
+    "And keep an eye on the team that lost that day. West Germany will be back. Twice."
+   ],
+   "speed": 1.04,
+   "gap": 0.9
+  },
+  {
+   "id": "c3_1974",
+   "year": 1974,
+   "match": "West Germany v Netherlands, final",
+   "lines": [
+    "Munich, 1974. Johan Cruyff's Netherlands score in the second minute, before a German player has even touched the ball.",
+    "25th minute. Bernd Hölzenbein goes down in the box.",
+    "Penalty. The Germans level, then win 2-1.",
+    "So here's the replay. You're the VAR.",
+    "Penalty, or dive? Fifty years on, people still can't agree.",
+    "Overturn it, and the Dutch stay ahead for most of the game.",
+    "The greatest team never to win a World Cup might not deserve that title anymore. That's two."
+   ],
+   "speed": 1.04,
+   "gap": 0.7
+  },
+  {
+   "id": "c4_nochange",
+   "year": null,
+   "match": "The ones VAR does not change",
+   "lines": [
+    "Now, before you type it in the comments: yes, we checked Zidane. And Lampard. And the worst foul in World Cup history.",
+    "Zidane's headbutt, 2006? He was sent off anyway. VAR changes nothing.",
+    "Suárez's handball, 2010? Red card and penalty, already given.",
+    "Lampard's ghost goal, 2010? VAR gives it. Germany still win 4-1.",
+    "De Jong's kung-fu kick in the 2010 final? VAR makes it red. Spain win anyway.",
+    "And Seville, 1982. Keeper Harald Schumacher charges out and smashes straight into Patrick Battiston.",
+    "Broken teeth, cracked ribs, a damaged vertebra. And no punishment at all.",
+    "VAR sends Schumacher off. France could reach the final instead of West Germany.",
+    "But the champion is still Italy. VAR fixes mistakes. It doesn't rewrite every legend."
+   ],
+   "speed": 1.1,
+   "gap": 0.8
+  },
+  {
+   "id": "c5_1986",
+   "year": 1986,
+   "match": "Argentina v England, quarter-final",
+   "lines": [
+    "Except the next one. The most famous handball in history.",
+    "Mexico City, 1986. Argentina against England.",
+    "51st minute. Maradona rises with Peter Shilton.",
+    "And punches it into the net.",
+    "The goal stands. Maradona calls it the Hand of God.",
+    "With VAR, this is the easiest review in the whole video.",
+    "Just a fist on a monitor.",
+    "Handball. No goal. Certain.",
+    "But four minutes later, Maradona dribbles past half of England's team for the Goal of the Century.",
+    "That one stands.",
+    "So it finishes 1-1, not 2-1.",
+    "Argentina's second star is back in play. That's three."
+   ],
+   "speed": 1.04,
+   "gap": 0.5
+  },
+  {
+   "id": "c6_1990",
+   "year": 1990,
+   "match": "West Germany v Argentina, final",
+   "lines": [
+    "And four years later, Argentina are on the wrong end of a call.",
+    "Rome, 1990. The final. West Germany against Argentina. Again.",
+    "85 minutes gone. Still 0-0.",
+    "Rudi Völler goes down under Roberto Sensini's challenge.",
+    "Penalty. Germany score. Germany win 1-0.",
+    "One decision, five minutes from the end of a World Cup final.",
+    "Plenty of people think Sensini got the ball.",
+    "With VAR, this goes to the monitor. And it could be overturned.",
+    "That means extra time. Maybe penalties.",
+    "Against a keeper who saved kicks in both of Argentina's shoot-outs on the way here: Sergio Goycochea.",
+    "West Germany's third star is up for grabs too. That's four."
+   ],
+   "speed": 1.04,
+   "gap": 0.8
+  },
+  {
+   "id": "c7_rapid",
+   "year": null,
+   "match": "2002 and 2006",
+   "lines": [
+    "Two more. And they come fast.",
+    "2002. Spain against South Korea. Two Spanish goals ruled out.",
+    "With VAR, Spain could get them back. And the bracket opens wide.",
+    "Same tournament. Belgium's Marc Wilmots heads in against Brazil. Disallowed.",
+    "The referee later admitted he got it wrong.",
+    "VAR says goal. The eventual champions are suddenly in a real fight. That's five.",
+    "2006. Italy against Australia. Last seconds. Fabio Grosso goes down.",
+    "Penalty. Italy go through, and go on to lift the trophy.",
+    "VAR takes a long look at that dive. Six."
+   ],
+   "speed": 1.14,
+   "gap": 0.6
+  },
+  {
+   "id": "c8_recount",
+   "year": null,
+   "match": "The recount",
+   "lines": [
+    "Recount time. Twenty World Cups before VAR.",
+    "Six of them back in play. Nearly a third of World Cup history.",
+    "And that trophy cabinet I said gets turned upside down? It's West Germany's.",
+    "1966: they lose a final on a goal that probably wasn't.",
+    "1974 and 1990: they win finals on penalties that could be overturned.",
+    "One title they could gain. Two they could lose.",
+    "VAR wouldn't just change games. It could change who gets to wear a star.",
+    "So you're the VAR. One title gets taken away: England's 1966, Argentina's 1986, or Germany's 1990? Comment your call."
+   ],
+   "speed": 1.02,
+   "gap": 1.1
+  }
+ ]
+}

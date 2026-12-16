@@ -12,14 +12,14 @@ parts, durs, words, lines, chapters, t = [], [], [], [], [], 0.0
 os.makedirs(os.path.join(ROOT, 'out', 'vo'), exist_ok=True)
 for c in spec['chapters']:
     cid = f"{eid}_{c['id']}"
-    cfg = {'id': cid, 'lines': c['lines'], 'minDur': [1.2] * len(c['lines']), 'speed': 1.05, 'keepGap': 0.18}
+    cfg = {'id': cid, 'lines': c['lines'], 'minDur': [1.2] * len(c['lines']), 'speed': c.get('speed', 1.05), 'keepGap': 0.18}
     inp = os.path.join(ROOT, 'out', 'vo', f'{cid}.in.json')
     json.dump(cfg, open(inp, 'w', encoding='utf8'))
     vo_json = os.path.join(ROOT, 'src', 'episodes', 'vo', f'{cid}.json')
     if not os.path.exists(vo_json) or json.load(open(vo_json)).get('estimated', True):
         subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'vo', 'voice.py'), inp], check=True)
     v = json.load(open(vo_json, encoding='utf8'))
-    d = list(v['durs']); d[-1] += GAP
+    d = list(v['durs']); d[-1] += c.get('gap', GAP)
     chapters.append({'id': c['id'], 'start': round(t, 3), 'n': len(d)})
     for w in v['words']:
         words.append({**w, 's': w['s'] + t, 'e': w['e'] + t, **({'until': w['until'] + t} if 'until' in w else {})})
