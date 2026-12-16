@@ -1559,7 +1559,7 @@
      "label": "≈ 6 CM SHORT",
      "at": 4.49
     },
-    "label": "OXFORD STUDY",
+    "label": "OXFORD",
     "zoomTo": 1.45,
     "dur": 5.78
    },
@@ -1639,7 +1639,7 @@
    },
    "crop": {
     "cx": 540,
-    "cy": 1180,
+    "cy": 1000,
     "w": 2560
    },
    "grade": "retro",
@@ -1673,15 +1673,6 @@
      "x": 1520,
      "y": 640,
      "color": "#ffd23f"
-    },
-    {
-     "type": "counter",
-     "style": "badge",
-     "label": "TROPHIES IN PLAY",
-     "to": 0,
-     "of": 6,
-     "t": -1,
-     "dur": 99
     }
    ],
    "punch": [
@@ -2479,8 +2470,8 @@
      "type": "stamp",
      "text": "YOU'RE THE VAR",
      "t": 1.42,
-     "x": 960,
-     "y": 330,
+     "x": 1480,
+     "y": 240,
      "color": "#ffd23f"
     }
    ],
@@ -2618,9 +2609,9 @@
     }
    },
    "crop": {
-    "cx": 540,
-    "cy": 845,
-    "w": 3200
+    "cx": 1400,
+    "cy": 820,
+    "w": 2560
    },
    "grade": "retro",
    "patch": {
@@ -4345,7 +4336,7 @@
      "number": 1
     },
     "kind": "handball",
-    "contactAt": 0.45,
+    "contactAt": 0.4,
     "time": "day",
     "crowdColors": [
      "#8fd0ff",
@@ -4353,13 +4344,12 @@
      "#1d3a8f",
      "#d0161e"
     ],
-    "dur": 1.85,
-    "slowmo": true
+    "dur": 1.85
    },
    "crop": {
     "cx": 540,
     "cy": 1000,
-    "w": 1800
+    "w": 2560
    },
    "grade": "retro",
    "ui": [
@@ -5091,15 +5081,6 @@
      "x": 1300,
      "y": 700,
      "color": "#ff3b3b"
-    },
-    {
-     "type": "counter",
-     "style": "badge",
-     "label": "TROPHIES IN PLAY",
-     "to": 2,
-     "of": 6,
-     "t": -1,
-     "dur": 99
     }
    ],
    "punch": [
@@ -7209,7 +7190,7 @@
       "dur": 1.6
      }
     },
-    "freezeAt": 0.7,
+    "freezeAt": 1.05,
     "ring": "contact",
     "label": "LONG LOOK",
     "speed": 0.4,
@@ -7222,15 +7203,7 @@
     "w": 2560
    },
    "grade": null,
-   "ui": [
-    {
-     "type": "var",
-     "verdict": "CHECKING",
-     "t": 0.09,
-     "at": 99,
-     "dur": 2.5
-    }
-   ],
+   "ui": [],
    "punch": [
     {
      "t": 0.89,
