@@ -13,7 +13,7 @@ export const retime = (shots: Shot[], durs: number[], sayAt = 0.04): Shot[] => {
 		if (v && typeof v === 'object') {
 			const o: Record<string, unknown> = {};
 			for (const [key, val] of Object.entries(v as Record<string, unknown>)) {
-				o[key] = (key === 't' || key === 'dur' || key === 'at') && typeof val === 'number' ? val * k : scale(val, k);
+				o[key] = (key === 't' || key === 'dur' || key === 'at' || key === 'freezeAt') && typeof val === 'number' ? val * k : scale(val, k);
 			}
 			return o;
 		}

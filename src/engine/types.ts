@@ -124,7 +124,29 @@ export type Shot = {
 	cues?: ShotCue[];
 	/** story beat this shot belongs to (set by the story engine; drives the music mood) */
 	beat?: string;
+	/**
+	 * Time remap (slow-mo inside a shot): piecewise-linear map from shot seconds (`t`, after `speed`)
+	 * to animation seconds (`at`). Actors, props, camera and fx run on the mapped clock.
+	 */
+	warp?: {t: number; at: number}[];
+	/** freeze frame: actors, props, set and camera stop at this ANIMATION time (fx, ui, marks keep running) */
+	freezeAt?: number;
+	/** after the freeze: camera pushes in (zoom ×) toward x/y (default: the first ring mark), starting at real time t */
+	freezeCam?: {t: number; zoom: number; x?: number; y?: number; dur?: number};
+	/** world-space annotations (ring, measuring line), times in real shot seconds */
+	marks?: MarkSpec[];
+	/** the contact point of an incident (set by duel): what replayFreeze's ring 'contact' circles */
+	focus?: MarkPt[];
 };
+
+/** a point in the world: stage coords, an actor's joint (live, follows the pose), or the ball prop */
+export type MarkPt = [number, number] | {actor: string; joint: JointName; dx?: number; dy?: number} | {ball: true};
+export type JointName = 'head' | 'chest' | 'pelvis' | 'handL' | 'handR' | 'footL' | 'footR' | 'kneeL' | 'kneeR';
+export type MarkSpec =
+	/** highlight ring popping in at t around a point (or the midpoint of several) */
+	| {type: 'ring'; at: MarkPt[]; t: number; r?: number; color?: string; dur?: number}
+	/** dimension line with end ticks from a point to another point or straight down to the line y = toY, with a label pill */
+	| {type: 'measure'; from: MarkPt; to?: MarkPt; toY?: number; label: string; t: number; color?: string};
 
 export type GradeName = 'auto' | 'none' | 'day' | 'night' | 'dusk' | 'warm' | 'cool' | 'studio' | 'retro' | 'teal' | 'gold';
 

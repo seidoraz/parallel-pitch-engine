@@ -2,8 +2,10 @@ import type {Kit} from './character/types';
 import type {ExprName} from '../rig/expressions';
 import {KITS} from '../cast';
 import {pickFlyover, pickPlayerCam, type CamMove, type FlyStyle, type PlayerCam} from '../world/camPaths';
-import type {ActorSpec, Shot} from './types';
+import type {ActorSpec, JointName, MarkPt, MarkSpec, Shot} from './types';
 import type {ShotCue} from './sound';
+import type {PathKey} from './props';
+import {actorJoint, ballAt, unwarpTime, warpTime} from './sceneMath';
 import type {UiSpec} from './ui/Overlays';
 
 /**
@@ -747,7 +749,8 @@ export const replay = (s: Shot, o: {speed?: number; say?: string; label?: string
 		filter: 'saturate(0.2) sepia(0.35) contrast(1.18) brightness(1.05)',
 		// push in for a tighter 'second angle'
 		camera: s.camera?.map((c) => ({...c, zoomMul: c.frame === 'full' || c.frame === 'wide' ? 0.85 : 1.2})),
-		ui: [...(s.ui ?? []).filter((u) => u.type !== 'title'), {type: 'replay', t: 0, label: o.label}],
+		// ui runs on real shot seconds: stretch the inner shot's overlays with the slow-down
+		ui: [...(s.ui ?? []).filter((u) => u.type !== 'title').map((u) => ({...u, ...(u.t !== undefined ? {t: u.t / k} : {}), ...(u.dur !== undefined ? {dur: u.dur / k} : {})})), {type: 'replay', t: 0, label: o.label}],
 		fx: [...(s.fx ?? []).filter((f) => typeof f === 'string'), 'cool'],
 		cues: (s.cues ?? []).map((c) => ({...c, t: c.t / k, gain: (c.gain ?? -8) - 3})),
 		transition: 'flash',
@@ -802,3 +805,433 @@ export const refereeCall = (o: Base & Who & {ref?: string; card?: 'yellow' | 're
 		},
 	];
 };
+
+/* ------------------------------ incidents (VAR long video) ------------------------------ */
+
+export type DuelKind = 'trip' | 'slide' | 'charge' | 'aerial' | 'handball' | 'headbutt' | 'highKick';
+const FLOOR = 1651; // stadium floor (H * 0.86)
+const BALL = 30; // ball radius next to scale-1.5 players
+
+/**
+ * 17. Two named players in contact: approach -> contact -> reaction, in the box.
+ * A (the one who commits the act) comes from the left facing right, B from the right facing left.
+ * Every time in the args is in real shot seconds; with `slowmo` the shot runs at half speed from
+ * contactAt-0.4 to contactAt+0.6 (Shot.warp), `freezeAt` stops the picture (white flash + shutter).
+ * Contact points are solved on the rig (foot meets ankle, knee meets head, fist meets ball...).
+ */
+export const duel = (
+	o: Base & {a: Who; b: Who; kind: DuelKind; contactAt: number; freezeAt?: number; slowmo?: boolean; time?: 'day' | 'dusk' | 'night'; crowdColors?: string[]; dur: number},
+): Shot => {
+	const D = o.dur;
+	const c = Math.max(0.3, Math.min(o.contactAt, D - 0.1));
+	// slow motion as a time remap (real -> animation): half speed around the contact
+	const s0 = Math.max(0, c - 0.4);
+	const warp = o.slowmo ? [{t: 0, at: 0}, {t: s0, at: s0}, {t: c + 0.6, at: s0 + (c + 0.6 - s0) * 0.5}] : undefined;
+	const W = (t: number) => warpTime(warp, t);
+	const C = W(c); // contact in animation seconds
+	const idA = o.a.who;
+	const idB = o.b.who === o.a.who ? `${o.b.who}2` : o.b.who;
+	const cx = 540;
+	const k = o.kind;
+
+	// actor builders: x of each actor is given relative to its position at contact (X), solved below
+	type Mk = (X: number) => ActorSpec;
+	const run = (x0: number, x1: number, t1: number, max = 560): {x: number; t: number; ease?: 'linear'}[] => {
+		const d = Math.min(max, Math.abs(x1 - x0));
+		const sgn = Math.sign(x1 - x0) || 1;
+		return [{t: 0, x: x1 - sgn * d}, {t: t1, x: x1, ease: 'linear'}];
+	};
+	const base = (w: Who, id: string, facing: 1 | -1, dy = 0): ActorSpec => ({id, who: w.who, kit: w.kit, number: w.number, x: cx, y: FLOOR + dy, scale: 1.5, facing});
+	const exA = [{t: 0, expr: 'determined' as const}, {t: C, expr: 'shout' as const}];
+	const exB = [{t: 0, expr: 'focused' as const}, {t: C, expr: 'shock' as const}, {t: C + 0.7, expr: 'scared' as const}];
+	const ground = k !== 'aerial' && k !== 'handball';
+	// B's x at the contact moment
+	const Bc = ground ? cx + 110 : cx + 105;
+
+	let mkA: Mk;
+	let mkB: Mk;
+	let aim: {aj: JointName | 'frontFoot'; target: (b: ActorSpec) => [number, number]} | undefined;
+	let ball: ((A: ActorSpec, B: ActorSpec) => PathKey[]) | undefined;
+	let focus: (A: ActorSpec, B: ActorSpec) => MarkPt[];
+	const footDown = (b: ActorSpec, t: number): JointName => (actorJoint(b, 'footL', t)[1] > actorJoint(b, 'footR', t)[1] ? 'footL' : 'footR');
+	const frontFoot = (a: ActorSpec, t: number): JointName => {
+		const s = a.facing ?? 1;
+		return actorJoint(a, 'footL', t)[0] * s > actorJoint(a, 'footR', t)[0] * s ? 'footL' : 'footR';
+	};
+	const frontKnee = (a: ActorSpec, t: number): JointName => {
+		const s = a.facing ?? 1;
+		return actorJoint(a, 'kneeL', t)[0] * s > actorJoint(a, 'kneeR', t)[0] * s ? 'kneeL' : 'kneeR';
+	};
+
+	switch (k) {
+		case 'trip':
+		case 'slide': {
+			// B dribbles toward the left; A slides in from the left. trip: A's boot takes B's standing leg.
+			// slide: A's boot reaches the ball first, then B goes over the leg.
+			const ts = Math.max(0.05, C - 0.34);
+			mkB = () => ({
+				...base(o.b, idB, -1, 22),
+				moves: [...run(Bc + 600, Bc, C), {t: C + 0.65, x: Bc - (k === 'slide' ? 380 : 400), ease: 'out'}],
+				acts: [{t: 0, pose: 'dribble'}, {t: C + (k === 'slide' ? 0.1 : 0.02), pose: 'fall'}, ...exB],
+			});
+			mkA = (X) => ({
+				...base(o.a, idA, 1, -26),
+				moves: [...run(X - 700, X - 170, ts, 520), {t: C, x: X, ease: 'linear'}, {t: C + 0.3, x: X + 15, ease: 'out'}],
+				acts: [{t: 0, pose: 'run'}, {t: ts, pose: 'slideTackle'}, ...exA, {t: C + 1.1, expr: 'worried', look: [0.6, -0.3]}],
+			});
+			const ballPt = (B: ActorSpec, t: number) => [actorJoint(B, 'pelvis', t)[0] - 95, FLOOR + 22 - BALL] as [number, number];
+			aim =
+				k === 'trip'
+					? {aj: 'frontFoot', target: (B) => {
+						const f = actorJoint(B, footDown(B, C), C);
+						return [f[0] + 10, f[1]];
+					}}
+					: {aj: 'frontFoot', target: (B) => [ballPt(B, C)[0] - BALL * 0.8, FLOOR]};
+			ball = (A, B) => {
+				const at0 = ballPt(B, 0);
+				const atC = ballPt(B, C);
+				if (k === 'trip')
+					return [
+						{t: 0, x: at0[0], y: at0[1]},
+						{t: C, x: atC[0], y: atC[1], ease: 'linear'},
+						{t: C + 1.0, x: atC[0] - 1150, y: FLOOR + 22 - BALL, ease: 'out'},
+					];
+				return [
+					{t: 0, x: at0[0], y: at0[1]},
+					{t: C - 0.02, x: atC[0], y: atC[1], ease: 'linear'},
+					{t: C + 0.55, x: atC[0] + 430, y: FLOOR - BALL - 40, ease: 'out', arc: 170},
+					{t: C + 1.1, x: atC[0] + 640, y: FLOOR - BALL, ease: 'out', arc: 40},
+				];
+			};
+			focus = (A, B) => (k === 'trip' ? [{actor: idA, joint: frontFoot(A, C)}, {actor: idB, joint: footDown(B, C)}] : [{ball: true}]);
+			break;
+		}
+		case 'charge': {
+			// B runs at goal and pokes the ball past the keeper; A (keeper) leaps hip/knee-first into him
+			mkB = () => ({
+				...base(o.b, idB, -1),
+				moves: [...run(Bc + 560, Bc, C), {t: C + 0.5, x: Bc + 230, ease: 'out'}],
+				acts: [{t: 0, pose: 'dribble'}, {t: C - 0.4, pose: 'run'}, {t: C + 0.02, pose: 'fallBack'}, ...exB],
+			});
+			mkA = (X) => ({
+				...base(o.a, idA, 1),
+				moves: [...run(X - 650, X - 170, C - 0.4, 480), {t: C, x: X, ease: 'linear'}, {t: C + 0.45, x: X + 150, ease: 'out'}],
+				acts: [{t: 0, pose: 'run'}, {t: C - 0.4, pose: 'charge'}, {t: C + 0.5, pose: 'gk'}, {t: C + 1.3, pose: 'hips', look: [0.5, 0]}, ...exA, {t: C + 1.3, expr: 'determined'}],
+			});
+			aim = {aj: 'kneeL', target: (B) => {
+				const h = actorJoint(B, 'head', C);
+				const ch = actorJoint(B, 'chest', C);
+				return [(h[0] + ch[0]) / 2 - 30, (h[1] + ch[1]) / 2];
+			}};
+			ball = (A, B) => {
+				const p0 = actorJoint(B, 'pelvis', 0)[0] - 95;
+				const p1 = actorJoint(B, 'pelvis', C - 0.3)[0] - 95;
+				return [
+					{t: 0, x: p0, y: FLOOR - BALL},
+					{t: C - 0.3, x: p1, y: FLOOR - BALL, ease: 'linear'},
+					{t: C + 0.5, x: p1 - 620, y: FLOOR - BALL, ease: 'out'},
+				];
+			};
+			focus = (A) => [{actor: idA, joint: frontKnee(A, C)}, {actor: idB, joint: 'head'}];
+			break;
+		}
+		case 'aerial':
+		case 'handball': {
+			// both leave the ground for a looping ball; handball: A's raised fist meets it and it flies past B
+			const up = C - 0.4;
+			const late = k === 'handball' ? 0.3 : 0;
+			mkB = () => ({
+				...base(o.b, idB, -1),
+				moves: [...run(Bc + 420, Bc, up + late, 420), {t: C + 0.45, x: Bc - 30, ease: 'out'}],
+				acts: [
+					{t: 0, pose: 'run', look: [0.4, -0.8]},
+					{t: up + late, pose: 'leapReach', look: [-0.3, -1]},
+					{t: C + 0.45, pose: k === 'handball' ? 'handsOnHead' : 'gk', look: [0.6, -0.4]},
+					...exB,
+					...(k === 'aerial' ? [{t: C, expr: 'determined' as const}, {t: C + 0.7, expr: 'focused' as const}] : [{t: C + 0.5, expr: 'angry' as const}]),
+				],
+			});
+			mkA = (X) => ({
+				...base(o.a, idA, 1),
+				moves: [...run(X - 480, X - 40, up, 480), {t: C + 0.45, x: X + 30, ease: 'out'}],
+				acts: [
+					{t: 0, pose: 'run', look: [-0.2, -0.8]},
+					{t: up, pose: k === 'handball' ? 'leapFist' : 'leapArm', look: [0.3, -1]},
+					{t: C + 0.5, pose: k === 'handball' ? 'fistPump' : 'idle', look: [0.6, -0.3]},
+					...exA,
+					...(k === 'aerial' ? [{t: C, expr: 'focused' as const}] : [{t: C + 0.5, expr: 'joy' as const}]),
+				],
+			});
+			// A's raised hand sits just left of B's reach: solve X so A's fist is 60 px left of B's hands' centre
+			aim = {aj: 'handR', target: (B) => {
+				const l = actorJoint(B, 'handL', C);
+				const r = actorJoint(B, 'handR', C);
+				return [Math.min(l[0], r[0]) - 80, (l[1] + r[1]) / 2];
+			}};
+			ball = (A, B) => {
+				const f = actorJoint(A, 'handR', C);
+				const top: [number, number] =
+					k === 'handball'
+						? [f[0] + 4, f[1] - BALL - 16]
+						: (() => {
+								const h = actorJoint(B, 'handL', C);
+								return [(f[0] + h[0]) / 2, (f[1] + h[1]) / 2 - BALL - 10];
+							})();
+				return [
+					{t: 0, x: top[0] - 1500, y: top[1] - 700},
+					{t: Math.max(0.01, C - 1.2), x: top[0] - 1500, y: top[1] - 700},
+					{t: C, x: top[0], y: top[1], ease: 'linear', arc: 260},
+					// handball: the fist pushes it on for a beat (the freeze reads fist + ball), then it loops over B's reach
+					...(k === 'handball'
+						? [
+								{t: C + 0.14, x: top[0] + 26, y: top[1] - 14, ease: 'out' as const},
+								{t: C + 0.6, x: top[0] + 820, y: top[1] + 160, ease: 'linear' as const, arc: 150},
+							]
+						: [{t: C + 0.7, x: top[0] + 620, y: top[1] + 420, ease: 'linear' as const, arc: 120}]),
+				];
+			};
+			focus = () => (k === 'handball' ? [{actor: idA, joint: 'handR'}] : [{actor: idA, joint: 'handR'}, {actor: idB, joint: 'handL'}]);
+			break;
+		}
+		case 'headbutt': {
+			// B (taunting) stands; A walks into him and drives his head into B's chest; B goes down flat
+			mkB = () => ({
+				...base(o.b, idB, -1),
+				moves: [{t: C, x: Bc}, {t: C + 0.3, x: Bc + 140, ease: 'out'}, {t: C + 0.7, x: Bc + 190, ease: 'out'}],
+				acts: [
+					{t: 0, pose: 'angryTalk', expr: 'sly', turn: -0.55},
+					{t: C, pose: 'armsOut', expr: 'shock', turn: -0.2},
+					{t: C + 0.22, pose: 'fallBack'},
+					{t: C + 0.8, expr: 'scared'},
+				],
+				talk: [[0, Math.max(0, C - 0.6)]],
+			});
+			const tb = Math.max(0.05, C - 0.32);
+			mkA = (X) => ({
+				...base(o.a, idA, 1, 18),
+				moves: [...run(X - 300, X - 40, tb, 300), {t: C, x: X, ease: 'linear'}, {t: C + 0.5, x: X + 30, ease: 'out'}],
+				acts: [
+					{t: 0, pose: 'walk', expr: 'focused'},
+					{t: tb, pose: 'headbutt', expr: 'furious'},
+					{t: C + 0.7, pose: 'defiant', expr: 'angry', look: [0.5, 0.2]},
+				],
+			});
+			aim = {aj: 'head', target: (B) => {
+				const ch = actorJoint(B, 'chest', C);
+				return [ch[0] - 75, ch[1]];
+			}};
+			ball = undefined;
+			focus = () => [{actor: idA, joint: 'head', dx: 60}];
+			break;
+		}
+		case 'highKick':
+		default: {
+			// B waits to chest a dropping ball; A arrives late, studs-up boot into B's chest
+			mkB = () => ({
+				...base(o.b, idB, -1),
+				moves: [...run(Bc + 160, Bc, C - 0.3, 160), {t: C, x: Bc}, {t: C + 0.35, x: Bc + 170, ease: 'out'}, {t: C + 0.8, x: Bc + 210, ease: 'out'}],
+				acts: [
+					{t: 0, pose: 'walk', look: [0, -0.9]},
+					{t: C - 0.3, pose: 'armsOut', look: [0, -0.7]},
+					{t: C + 0.02, pose: 'fallBack'},
+					...exB,
+				],
+			});
+			const tk = Math.max(0.05, C - 0.32);
+			mkA = (X) => ({
+				...base(o.a, idA, 1, 18),
+				moves: [...run(X - 650, X - 120, tk, 520), {t: C, x: X, ease: 'linear'}, {t: C + 0.5, x: X + 60, ease: 'out'}],
+				acts: [{t: 0, pose: 'run'}, {t: tk, pose: 'highKick'}, {t: C + 0.75, pose: 'idle', look: [0.6, 0.3]}, ...exA, {t: C + 0.9, expr: 'worried'}],
+			});
+			aim = {aj: 'footR', target: (B) => actorJoint(B, 'chest', C)};
+			ball = (A, B) => {
+				const ch = actorJoint(B, 'chest', C);
+				return [
+					{t: 0, x: ch[0] + 40, y: ch[1] - 1400},
+					{t: Math.max(0.01, C - 1.0), x: ch[0] + 40, y: ch[1] - 1400},
+					{t: C - 0.02, x: ch[0] - 10, y: ch[1] - 70, ease: 'in'},
+					{t: C + 0.45, x: ch[0] - 160, y: FLOOR - BALL, ease: 'in'},
+					{t: C + 1.1, x: ch[0] - 420, y: FLOOR - BALL, ease: 'out', arc: 50},
+				];
+			};
+			focus = () => [{actor: idA, joint: 'footR'}];
+			break;
+		}
+	}
+
+	// solve A's contact x so the chosen joint lands on the target
+	const B = mkB(0);
+	let X = cx - 120;
+	if (aim) {
+		const tgt = aim.target(B);
+		const a0 = mkA(0);
+		const j0 = actorJoint(a0, aim.aj === 'frontFoot' ? frontFoot(a0, C) : aim.aj, C);
+		X = tgt[0] - j0[0];
+		// shift so the pair is centred on the stage
+	}
+	const A = mkA(X);
+	const mid = (A2: ActorSpec, B2: ActorSpec) => (actorJoint(A2, 'pelvis', C)[0] + actorJoint(B2, 'pelvis', C)[0]) / 2;
+	const shift = cx - mid(A, B);
+	const sh = (a: ActorSpec): ActorSpec => ({...a, x: a.x + shift, moves: a.moves?.map((m) => ({...m, ...(m.x !== undefined ? {x: m.x + shift} : {})}))});
+	const A2 = sh(A);
+	const B2 = sh(B);
+	const ballPath = ball?.(A2, B2);
+
+	// camera: centred on the pair, push in to the contact, settle on the aftermath (B on the floor)
+	const air = !ground || k === 'charge';
+	const y0 = air ? 1120 : 1220;
+	const camX = (t: number) => {
+		const xa = actorJoint(A2, 'pelvis', t)[0];
+		const xb = actorJoint(B2, 'pelvis', t)[0];
+		return Math.max(cx - 260, Math.min(cx + 260, (xa + xb) / 2));
+	};
+	const tEnd = W(D);
+	const camera = [
+		{t: 0, x: camX(0), y: y0, zoom: 1.12},
+		{t: C, x: camX(C), y: y0 - 10, zoom: 1.34, ease: 'in' as const},
+		{t: Math.min(tEnd, C + 0.7), x: camX(Math.min(tEnd, C + 0.7)), y: y0 + (air ? 20 : 70), zoom: 1.28, ease: 'out' as const},
+		{t: Math.max(tEnd, C + 0.8), x: camX(Math.min(tEnd, C + 0.7)), y: y0 + (air ? 25 : 80), zoom: 1.32},
+	];
+	const fA = o.freezeAt !== undefined ? W(o.freezeAt) : undefined;
+	const head = k === 'headbutt' || k === 'aerial' || k === 'handball';
+	return {
+		dur: D,
+		set: {type: 'stadium', area: 'box', time: o.time ?? 'night', crowd: o.crowdColors, hype: 0.5, blur: 3},
+		actors: [B2, A2],
+		props: ballPath ? [{type: 'ball', size: BALL, trail: true, path: ballPath}] : [],
+		camera,
+		shake: [{t: C, amt: k === 'aerial' ? 0.4 : 1.2}],
+		fx: [{type: 'impact', t: C}, {type: 'flash', t: C, dur: 0.08}, ...(fA !== undefined ? [{type: 'flash' as const, t: fA, dur: 0.14}] : [])],
+		cues: [
+			{t: c, id: head ? 'header' : 'kick', gain: -3},
+			{t: c + 0.25, id: k === 'aerial' ? 'crowd_swell' : 'crowd_despair', gain: -9},
+			...(o.freezeAt !== undefined ? [{t: o.freezeAt, id: 'shutter' as const, gain: -4}] : []),
+		],
+		...(warp ? {warp} : {}),
+		...(fA !== undefined ? {freezeAt: fA} : {}),
+		twos: !o.slowmo,
+		focus: focus(A2, B2),
+		crop: {cx: 540, cy: 960, w: 2560},
+		transition: 'cut',
+		say: o.say,
+		...o.patch,
+	};
+};
+
+/**
+ * 18. Referee at a pitchside VAR monitor; the incident (`inner`, any shot) replays on the screen through the
+ * nested ShotView (desaturated, REPLAY tag). Camera starts wide on referee + monitor and eases onto the screen
+ * by 60 % of the shot. The VAR banner/verdict is NOT built in: add {type: 'var'} ui where the line speaks it.
+ */
+export const varMonitor = (o: Base & {ref?: string; inner: Shot; time?: 'day' | 'dusk' | 'night'; crowdColors?: string[]; dur: number}): Shot => {
+	const ref = o.ref ?? 'referee';
+	const D = o.dur;
+	const inner: Shot = {
+		...o.inner,
+		dur: Math.max(o.inner.dur, D),
+		filter: 'saturate(0.2) contrast(1.15)',
+		ui: [...(o.inner.ui ?? []).filter((u) => u.type !== 'title' && u.type !== 'var'), {type: 'replay', t: 0, label: 'VAR'}],
+		crop: o.inner.crop ?? {cx: 540, cy: 960, w: 2560},
+		transition: 'cut',
+		say: undefined,
+	};
+	const mx = 760;
+	const my = 1160;
+	return {
+		dur: D,
+		set: {type: 'stadium', time: o.time ?? 'night', crowd: o.crowdColors, hype: 0.3, blur: 4},
+		actors: [
+			{
+				who: ref,
+				kit: 'ref',
+				x: 300,
+				scale: 1.5,
+				facing: 1,
+				moves: [{t: 0, x: 170}, {t: Math.min(0.6, D * 0.25), x: 300, ease: 'out'}],
+				acts: [
+					{t: 0, pose: 'walk', expr: 'focused', turn: -0.45},
+					{t: Math.min(0.6, D * 0.25), pose: 'thinking', expr: 'focused', look: [0.8, -0.1], turn: 0.6},
+					{t: D * 0.7, pose: 'point', expr: 'determined', look: [0.6, 0], turn: 0.5},
+				],
+			},
+		],
+		props: [{type: 'monitor', x: mx, y: my, floor: FLOOR, inner}],
+		camera: [
+			{t: 0, x: 520, y: 1230, zoom: 1.5},
+			// ease onto the screen but keep the referee's head in the 16:9 window
+			{t: D * 0.6, x: mx - 110, y: my - 70, zoom: 1.95, ease: 'inOut'},
+			{t: D, x: mx - 100, y: my - 70, zoom: 2.02, ease: 'linear'},
+		],
+		handheld: 0.4,
+		cues: [{t: 0, id: 'whoosh', gain: -12}, ...Array.from({length: Math.max(0, Math.ceil(D) - 1)}, (_, i) => ({t: i + 0.5, id: 'tick' as const, gain: -15}))],
+		crop: {cx: 540, cy: 960, w: 2560},
+		transition: 'cut',
+		say: o.say,
+		...o.patch,
+	};
+};
+
+type ReplayFreezeOpts = {
+	/** the wrapped shot's own time (its seconds at normal playback) where the picture stops */
+	freezeAt: number;
+	ring?: 'ball' | 'contact' | {x: number; y: number; r: number};
+	/** yellow dimension line; `at` = real seconds of this shot (default: 0.6 s after the freeze) */
+	measure?: {from: 'ball' | [number, number]; to: 'goalLine' | [number, number]; label: string; at?: number};
+	label?: string;
+	speed?: number;
+	/** camera push toward the ring after the freeze (default 1.3) */
+	zoomTo?: number;
+	dur: number;
+};
+
+/**
+ * 19. Replay that freezes on the detail: replay(s) at `speed`, the picture stops at `freezeAt` (white flash,
+ * shutter), the camera pushes toward a white ring on the ball / the contact point (duel's focus: boot on
+ * ankle, knee on head, the fist for a handball), with an optional measuring line + label. Light desaturated look.
+ * Call as replayFreeze(shot, opts) or replayFreeze({shot, ...opts}).
+ */
+export function replayFreeze(s: Shot, o: ReplayFreezeOpts): Shot;
+export function replayFreeze(o: ReplayFreezeOpts & {shot: Shot}): Shot;
+export function replayFreeze(a: Shot | (ReplayFreezeOpts & {shot: Shot}), b?: ReplayFreezeOpts): Shot {
+	const [s, o] = b ? [a as Shot, b] : [(a as ReplayFreezeOpts & {shot: Shot}).shot, a as ReplayFreezeOpts];
+	const k = o.speed ?? 0.5;
+	const r = replay(s, {speed: k, label: o.label});
+	// freeze: inner seconds -> animation time (speed + slow-mo warp of the inner shot) and -> real seconds here
+	const fA = warpTime(s.warp, o.freezeAt * (s.speed ?? 1));
+	const fR = unwarpTime(s.warp, fA) / ((s.speed ?? 1) * k);
+	const ballP = (s.props ?? []).find((p) => p.type === 'ball');
+	const ballR = ballP && ballP.type === 'ball' ? ballAt(ballP, fA).r : 30;
+	const ringAt: MarkPt[] | undefined =
+		o.ring === undefined
+			? undefined
+			: o.ring === 'ball'
+				? [{ball: true}]
+				: o.ring === 'contact'
+					? (s.focus ?? (s.actors && s.actors.length > 1 ? [{actor: s.actors[0].id ?? String(s.actors[0].who), joint: 'chest' as const}, {actor: s.actors[1].id ?? String(s.actors[1].who), joint: 'chest' as const}] : [{ball: true}]))
+					: [[o.ring.x, o.ring.y]];
+	const ringR = o.ring === 'ball' ? Math.max(58, ballR * 2.1) : typeof o.ring === 'object' ? o.ring.r : 105;
+	const marks: MarkSpec[] = [
+		...(ringAt ? [{type: 'ring' as const, at: ringAt, t: fR + 0.05, r: ringR}] : []),
+		...(o.measure
+			? [
+					{
+						type: 'measure' as const,
+						from: o.measure.from === 'ball' ? ({ball: true} as const) : o.measure.from,
+						...(o.measure.to === 'goalLine' ? {toY: 1920 * 0.83 + 4} : {to: o.measure.to}),
+						label: o.measure.label,
+						t: o.measure.at ?? fR + 0.6,
+					},
+				]
+			: []),
+	];
+	return {
+		...r,
+		dur: o.dur,
+		freezeAt: fA,
+		freezeCam: {t: fR, zoom: o.zoomTo ?? 1.3, dur: 0.7},
+		marks,
+		filter: 'saturate(0.45) contrast(1.12) brightness(1.04)',
+		fx: [...(r.fx ?? []), {type: 'flash', t: fA, dur: 0.1}],
+		cues: [...(r.cues ?? []).filter((q) => q.t < fR), {t: fR, id: 'shutter', gain: -4}],
+	};
+}

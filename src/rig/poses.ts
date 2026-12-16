@@ -233,10 +233,142 @@ DYN3.celebrateRun = (t) => {
 	return {...r, l: {raise: 85, swing: 0, bend: 5, inward: 0}, r: {raise: 85, swing: 0, bend: 5, inward: 0}, lh: 'open', rh: 'open', side: 10 * Math.sin(t * 3), headPitch: 12};
 };
 
+/* ---- contact / foul poses (duel macro). Profile poses (yaw 90): `facing` decides left/right. ---- */
+const sm = (t: number, a: number, b: number) => {
+	const k = seg(t, a, b);
+	return k * k * (3 - 2 * k);
+};
+/** tripped / pushed: pitches forward over the legs and lands face-down, chin up, arms out to break the fall */
+DYN3.fall = (t) => {
+	const k = sm(t, 0, 0.5);
+	const w = t > 0.6 ? Math.sin((t - 0.6) * 5) : 0;
+	return p({
+		yaw: 90,
+		lean: 84 * k,
+		air: 70 * Math.sin(Math.min(1, t / 0.5) * Math.PI),
+		l: {swing: 40 + 120 * k, raise: 12 + 10 * k, bend: 30 - 10 * k, inward: 0},
+		r: {swing: 20 + 135 * k, raise: 18, bend: 35 - 15 * k, inward: 0},
+		lh: 'spread',
+		rh: 'spread',
+		ll: {swing: -10 - 15 * k, knee: 25 + 45 * k, spread: 6},
+		rl: {swing: 15 - 40 * k, knee: 15 + 70 * k, spread: 6},
+		headPitch: 38 * k + 4 * w,
+		headRoll: 3 * w,
+	});
+};
+/** knocked backwards: arms flung up, lands flat on the back, head lifting off the grass */
+DYN3.fallBack = (t) => {
+	const k = sm(t, 0, 0.45);
+	const w = t > 0.6 ? Math.sin((t - 0.6) * 4) : 0;
+	return p({
+		yaw: 90,
+		lean: -82 * k,
+		air: 60 * Math.sin(Math.min(1, t / 0.45) * Math.PI),
+		l: {swing: 40 - 10 * k, raise: 60 + 70 * k, bend: 25, inward: 0},
+		r: {swing: 20 + 20 * k, raise: 50 + 60 * k, bend: 40, inward: 0},
+		lh: 'spread',
+		rh: 'open',
+		ll: {swing: 20 + 40 * k, knee: 20 + 40 * k, spread: 6},
+		rl: {swing: 10 + 15 * k, knee: 10 + 20 * k, spread: 8},
+		headPitch: -26 * k + 4 * w,
+		spinePitch: 8 * k,
+		headRoll: 4 * w,
+	});
+};
+/** sliding tackle along the grass: hip down, lead leg straight out along the ground, trailing leg folded, hand behind */
+DYN3.slideTackle = (t) => {
+	const k = sm(t, 0, 0.2);
+	return p({
+		yaw: 90,
+		lean: -52 * k,
+		ll: {swing: 10 + 28 * k, knee: 30 - 30 * k, ankle: -15, spread: 4},
+		rl: {swing: 10 + 22 * k, knee: 40 + 95 * k, spread: 10},
+		l: {swing: -20 - 35 * k, raise: 20, bend: 10, inward: 0},
+		r: {swing: 30 + 30 * k, raise: 30 + 15 * k, bend: 25, inward: 0},
+		lh: 'open',
+		rh: 'open',
+		headPitch: -28 * k,
+		spinePitch: 10 * k,
+	});
+};
+/** goalkeeper leaps hip- and knee-first into an opponent (Schumacher 1982) */
+DYN3.charge = (t) => {
+	const up = Math.sin(Math.min(1, t / 0.8) * Math.PI);
+	const k = sm(t, 0, 0.25);
+	return p({
+		yaw: 70,
+		lean: -12 * k,
+		side: 0,
+		air: 210 * up,
+		ll: {swing: 20 + 70 * k, knee: 30 + 70 * k, spread: 10},
+		rl: {swing: -10 * k, knee: 30 + 20 * k, spread: 8},
+		l: {swing: 10, raise: 50 + 50 * k, bend: 60, inward: 0},
+		r: {swing: 30, raise: 40 + 30 * k, bend: 90, inward: 0},
+		lh: 'fist',
+		rh: 'fist',
+		spineYaw: -10 * k,
+		headPitch: 6,
+	});
+};
+/** jump for a high ball: arc peaks at 0.4 s; `hand` = shape of the raised right hand (fist = handball) */
+const leap = (hand: 'fist' | 'open' | 'point', both = false) => (t: number) => {
+	const up = Math.sin(Math.min(1, t / 0.8) * Math.PI);
+	const k = sm(t, 0, 0.3);
+	return p({
+		yaw: both ? 10 : 25,
+		air: (both ? 230 : 210) * up,
+		r: {raise: 60 + 112 * k, swing: 8 * k, bend: 30 - 26 * k, inward: 0},
+		l: both ? {raise: 60 + 100 * k, swing: 10, bend: 25 - 15 * k, inward: 0} : {raise: 40, swing: 15, bend: 95, inward: 0.3},
+		lh: both ? 'spread' : 'fist',
+		rh: both ? 'spread' : hand,
+		ll: {knee: 25 + 55 * up, swing: 15 * up, spread: 8},
+		rl: {knee: 15 + 30 * up, swing: -5 * up, spread: 6},
+		headPitch: 26 * k,
+		spineRoll: both ? 0 : -6 * k,
+	});
+};
+DYN3.leapFist = leap('fist');
+DYN3.leapArm = leap('open');
+DYN3.leapReach = leap('open', true);
+/** head-first lunge into the chest: wind-up 0–0.22 s, strike at 0.32 s, holds */
+DYN3.headbutt = (t) => {
+	const w = sm(t, 0, 0.22);
+	const s = sm(t, 0.22, 0.32);
+	return p({
+		yaw: 90,
+		lean: -10 * w + 52 * s,
+		spinePitch: 18 * s,
+		headPitch: 12 * w - 42 * s,
+		l: {swing: -20 - 20 * s, raise: 14, bend: 20, inward: 0},
+		r: {swing: -10 - 25 * s, raise: 14, bend: 25, inward: 0},
+		lh: 'relaxed',
+		rh: 'relaxed',
+		ll: {swing: 18 * s, knee: 10, spread: 6},
+		rl: {swing: -22 * s, knee: 12, spread: 6},
+	});
+};
+/** studs-up kick at chest height: chamber 0–0.2 s, extend to 0.32 s, holds (de Jong 2010) */
+DYN3.highKick = (t) => {
+	const c = sm(t, 0, 0.2);
+	const e = sm(t, 0.2, 0.32);
+	return p({
+		yaw: 90,
+		lean: -10 * c - 16 * e,
+		air: 130 * Math.sin(Math.min(1, t / 0.75) * Math.PI),
+		rl: {swing: 62 * c + 12 * e, knee: 90 * c - 86 * e, ankle: 10 * e, spread: 4},
+		ll: {swing: -6, knee: 15 + 10 * c, spread: 6},
+		l: {raise: 70 + 20 * e, swing: -30, bend: 20, inward: 0},
+		r: {raise: 60 + 20 * e, swing: 30, bend: 30, inward: 0},
+		lh: 'open',
+		rh: 'open',
+		headPitch: 4,
+	});
+};
+
 /** poses whose cycle should be synced to how fast the actor actually moves */
 export const STRIDE_POSES: Record<string, number> = {run: 2.4, walk: 1.1, dribble: 2.0, celebrateRun: 2.4};
 /** one-shot actions get motion trails */
-export const ACTION_POSES = new Set(['shoot', 'header', 'dive', 'bicycle', 'slide', 'kneeSlide', 'jump']);
+export const ACTION_POSES = new Set(['shoot', 'header', 'dive', 'bicycle', 'slide', 'kneeSlide', 'jump', 'fall', 'fallBack', 'slideTackle', 'charge', 'leapFist', 'leapArm', 'leapReach', 'headbutt', 'highKick']);
 
 export type PoseName3 = keyof typeof POSES3 | keyof typeof DYN3;
 

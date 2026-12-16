@@ -10,12 +10,12 @@ import type {Light} from '../rig/types';
 import type {Kit} from './character/types';
 import './fonts';
 import {Look, ScreenFx, autoGrade} from './fx/Fx';
-import {PropShape, WorldProp} from './props';
+import {PropShape, WorldProp, monitorScreen} from './props';
 import {SETS} from './sets';
 import {ArenaView} from '../world/ArenaView';
-import {actorId, actorPos, headInfo, shotCamera} from './sceneMath';
+import {actorId, actorPos, ballAt, headInfo, markPoint, shotCamera, shotClocks} from './sceneMath';
 import {LightCtx, STYLE} from './style';
-import type {ActorSpec, Episode, GradeName, Shot} from './types';
+import type {ActorSpec, Episode, GradeName, MarkSpec, Shot} from './types';
 import {DUCK_DB, dbToGain, episodeCues, speechAt} from './sound';
 import {Captions, chunkWords, timeWords, type Word} from './ui/Captions';
 import {NameTag, Overlay} from './ui/Overlays';
@@ -230,14 +230,81 @@ const SplitView: React.FC<{shot: Shot; words: Word[]; epGrade?: GradeName}> = ({
 	);
 };
 
-export const ShotView: React.FC<{shot: Shot; words: Word[]; first?: boolean; epGrade?: GradeName}> = ({shot, words, first, epGrade}) => {
+/** `size` renders the shot at another frame size than the video (nested screens: a VAR monitor plays a 16:9 shot) */
+export const ShotView: React.FC<{shot: Shot; words: Word[]; first?: boolean; epGrade?: GradeName; size?: {w: number; h: number}}> = ({shot, words, first, epGrade, size}) => {
 	if (shot.split) return <SplitView shot={shot} words={words} epGrade={epGrade} />;
-	return <ShotBody shot={shot} words={words} first={first} epGrade={epGrade} />;
+	return <ShotBody shot={shot} words={words} first={first} epGrade={epGrade} size={size} />;
 };
 
-const ShotBody: React.FC<{shot: Shot; words: Word[]; first?: boolean; epGrade?: GradeName}> = ({shot, words, first, epGrade}) => {
+/** ring + measuring line, drawn in world coords on top of the actors */
+const Marks: React.FC<{shot: Shot; marks: MarkSpec[]; r: number; tA: number; W: number; H: number; floor: number}> = ({shot, marks, r, tA, W, H, floor}) => (
+	<g>
+		{marks.map((m, i) => {
+			if (r < m.t) return null;
+			const k = r - m.t;
+			if (m.type === 'ring') {
+				if (m.dur !== undefined && k > m.dur) return null;
+				const [x, y] = markPoint(shot, m.at, tA, W, H, floor);
+				const s = ease('back', clamp(k / 0.35));
+				const R = (m.r ?? 90) * s * (1 + 0.04 * Math.sin(k * 6));
+				const c = m.color ?? '#ffffff';
+				return (
+					<g key={i} opacity={clamp(k / 0.12)}>
+						<circle cx={x} cy={y} r={R} fill="none" stroke="#000" strokeWidth={18} opacity={0.35} />
+						<circle cx={x} cy={y} r={R} fill="none" stroke={c} strokeWidth={10} />
+						<circle cx={x} cy={y} r={R + 22 + 30 * clamp(k / 0.5)} fill="none" stroke={c} strokeWidth={4} opacity={0.5 * (1 - clamp(k / 0.5))} />
+					</g>
+				);
+			}
+			// measure: from a point (the ball = its bottom edge) to another point, or straight down to the line y = toY
+			const ball = (shot.props ?? []).find((p) => p.type === 'ball');
+			const ballFrom = !Array.isArray(m.from) && 'ball' in m.from;
+			const ballR = ballFrom && ball && ball.type === 'ball' ? ballAt(ball, tA).r : 0;
+			const [fx, fy0] = markPoint(shot, [m.from], tA, W, H, floor);
+			const fy = fy0 + ballR;
+			const [tx, ty] = m.to ? markPoint(shot, [m.to], tA, W, H, floor) : [fx, m.toY ?? floor];
+			const c = m.color ?? '#ffd23f';
+			const g = ease('out', clamp(k / 0.35));
+			const off = m.to ? 0 : ballR + 46;
+			const ax = fx + off;
+			const bx = tx + off;
+			const ex = ax + (bx - ax) * g;
+			const ey = fy + (ty - fy) * g;
+			const ang = Math.atan2(ty - fy, bx - ax);
+			const nx = -Math.sin(ang) * 22;
+			const ny = Math.cos(ang) * 22;
+			const lk = ease('back', clamp((k - 0.3) / 0.3));
+			const mx = (ax + bx) / 2;
+			const my = (fy + ty) / 2;
+			const lw = m.label.length * 25 + 48;
+			return (
+				<g key={i}>
+					{!m.to && <line x1={tx - 260} y1={ty} x2={tx + 260} y2={ty} stroke="#ffffff" strokeWidth={9} opacity={0.85 * g} strokeLinecap="round" />}
+					{!m.to && <line x1={fx} y1={fy} x2={ax + 12} y2={fy} stroke={c} strokeWidth={4} strokeDasharray="10 8" opacity={g} />}
+					<line x1={ax} y1={fy} x2={ex} y2={ey} stroke="#000" strokeWidth={13} opacity={0.35} strokeLinecap="round" />
+					<line x1={ax} y1={fy} x2={ex} y2={ey} stroke={c} strokeWidth={7} strokeLinecap="round" />
+					<line x1={ax - nx} y1={fy - ny} x2={ax + nx} y2={fy + ny} stroke={c} strokeWidth={7} strokeLinecap="round" />
+					{g >= 1 && <line x1={bx - nx} y1={ty - ny} x2={bx + nx} y2={ty + ny} stroke={c} strokeWidth={7} strokeLinecap="round" />}
+					{lk > 0 && (
+						<g transform={`translate(${mx + 34 + lw / 2},${my}) scale(${lk})`}>
+							<rect x={-lw / 2} y={-32} width={lw} height={64} rx={32} fill={c} stroke={STYLE.outline} strokeWidth={6} />
+							<text x={0} y={14} textAnchor="middle" fontFamily={STYLE.titleFont} fontSize={40} fill="#14110a">
+								{m.label}
+							</text>
+						</g>
+					)}
+				</g>
+			);
+		})}
+	</g>
+);
+
+const ShotBody: React.FC<{shot: Shot; words: Word[]; first?: boolean; epGrade?: GradeName; size?: {w: number; h: number}}> = ({shot, words, first, epGrade, size}) => {
 	const frame = useCurrentFrame();
-	const {width: VW, height: VH, fps} = useVideoConfig();
+	const vc = useVideoConfig();
+	const fps = vc.fps;
+	const VW = size?.w ?? vc.width;
+	const VH = size?.h ?? vc.height;
 	// 16:9: the 2D world stays a 1080x1920 stage and a wide window is cut out of it (see "stage crop" below);
 	// screen-space layers (look, fx, overlays) use the real video size
 	const wide = VW > VH;
@@ -248,11 +315,25 @@ const ShotBody: React.FC<{shot: Shot; words: Word[]; first?: boolean; epGrade?: 
 	const ch = (cw * VH) / VW;
 	const ccx = crop.cx ?? 540;
 	const ccy = crop.cy ?? 960; // cameras aim their subject at stage centre (540,960)
-	const t = (frame / fps) * (shot.speed ?? 1);
+	// clocks: r = real shot seconds (ui, marks, freeze push), tw = speed + warp (fx), t = tw frozen at freezeAt (world)
+	const r = frame / fps;
+	const {tw, tA: t} = shotClocks(shot, r);
 	const set = SETS[shot.set.type];
 	if (!set) throw new Error(`Unknown set "${shot.set.type}"`);
 	const floor = set.floor(H);
-	const cam = shotCamera(shot, t, W, H, floor);
+	const cam = (() => {
+		const c = shotCamera(shot, t, W, H, floor);
+		const fc = shot.freezeCam;
+		if (!fc || r <= fc.t) return c;
+		const k = ease('inOut', clamp((r - fc.t) / (fc.dur ?? 0.6)));
+		const ring = (shot.marks ?? []).find((m) => m.type === 'ring');
+		const [px, py] = fc.x !== undefined && fc.y !== undefined ? [fc.x, fc.y] : ring && ring.type === 'ring' ? markPoint(shot, ring.at, t, W, H, floor) : [c.x, c.y];
+		const z = c.zoom * (1 + (fc.zoom - 1) * k);
+		// bring the point toward the centre of the visible window (the 16:9 crop centre, or the stage centre)
+		const dx = px - ((wide ? ccx : W / 2) - W / 2) / z;
+		const dy = py - ((wide ? ccy : H / 2) - H / 2) / z;
+		return {...c, zoom: z, x: c.x + (dx - c.x) * k * 0.85, y: c.y + (dy - c.y) * k * 0.85};
+	})();
 	const light = set.light(shot.set);
 	const rigLight = toLight(light);
 	const actors = [...(shot.actors ?? [])].sort((a, b) => actorPos(a, t, W, H, floor).y - actorPos(b, t, W, H, floor).y);
@@ -285,9 +366,30 @@ const ShotBody: React.FC<{shot: Shot; words: Word[]; first?: boolean; epGrade?: 
 								<set.Back {...setProps} />
 							</g>
 							<Layer depth={1}>
-								{(shot.props ?? []).filter((p) => p.type !== 'ball').map((p, i) => (
-									<WorldProp key={i} p={p} t={t} />
-								))}
+								{(shot.props ?? []).filter((p) => p.type !== 'ball').map((p, i) => {
+									if (p.type !== 'monitor' || !p.inner) return <WorldProp key={i} p={p} t={t} />;
+									// nested screen: the inner shot rendered at 1920x1080 and scaled (cover) into the screen rect
+									const sc = monitorScreen(p);
+									const iw = 1920;
+									const ih = 1080;
+									const sk = Math.max(sc.w / iw, sc.h / ih);
+									return (
+										<WorldProp
+											key={i}
+											p={p}
+											t={t}
+											screen={
+												<g transform={`translate(${sc.x + (sc.w - iw * sk) / 2},${sc.y + (sc.h - ih * sk) / 2}) scale(${sk})`}>
+													<foreignObject x={0} y={0} width={iw} height={ih}>
+														<div style={{position: 'relative', width: iw, height: ih, overflow: 'hidden'}}>
+															<ShotView shot={{...p.inner, transition: 'cut', say: undefined}} words={[]} size={{w: iw, h: ih}} epGrade={epGrade} />
+														</div>
+													</foreignObject>
+												</g>
+											}
+										/>
+									);
+								})}
 								{actors.map((a) => (
 									<ActorView key={actorId(a)} a={a} t={t} W={W} H={H} floor={floor} words={shot.speaker === actorId(a) ? words : []} light={rigLight} twos={shot.twos ?? true} />
 								))}
@@ -319,12 +421,26 @@ const ShotBody: React.FC<{shot: Shot; words: Word[]; first?: boolean; epGrade?: 
 						const g = shot.grade ?? epGrade ?? 'auto';
 						return g === 'auto' ? autoGrade(shot.arena ? 'stadium' : shot.set.type, (shot.arena?.time ?? shot.set.time) as string | undefined) : g;
 					})()} />
-					<ScreenFx W={VW} H={VH} t={t} dur={shot.dur} frame={frame} fx={shot.fx ?? []} />
+					<ScreenFx W={VW} H={VH} t={tw} dur={shot.dur} frame={frame} fx={shot.fx ?? []} />
 					{(shot.ui ?? []).map((u, i) => (
-						<Overlay key={i} W={VW} H={VH} t={t} shotDur={shot.dur} u={u} />
+						<Overlay key={i} W={VW} H={VH} t={r} shotDur={shot.dur} u={u} />
 					))}
 				</svg>
 			</AbsoluteFill>
+			{/* marks (ring, measuring line) sit above the replay filter and the grade, so they keep their colours */}
+			{shot.marks?.length && !shot.arena ? (
+				<AbsoluteFill style={{transform: wrapStyle.transform}}>
+					<svg viewBox={`0 0 ${VW} ${VH}`} width={VW} height={VH} style={{display: 'block', position: 'absolute'}}>
+						<svg x={0} y={0} width={VW} height={VH} viewBox={wide ? `${ccx - cw / 2} ${ccy - ch / 2} ${cw} ${ch}` : `0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" overflow="hidden">
+							<CamCtx.Provider value={{cam, W, H}}>
+								<Layer depth={1}>
+									<Marks shot={shot} marks={shot.marks} r={r} tA={t} W={W} H={H} floor={floor} />
+								</Layer>
+							</CamCtx.Provider>
+						</svg>
+					</svg>
+				</AbsoluteFill>
+			) : null}
 			{tr === 'flash' && k < 1 && <AbsoluteFill style={{background: '#fff', opacity: 1 - ease('out', k)}} />}
 			{tr === 'fade' && k < 1 && <AbsoluteFill style={{background: '#000', opacity: 1 - ease('inOut', k)}} />}
 			{(shot.sfx ?? []).map((s, i) => (
