@@ -1,6 +1,6 @@
 /**
  * Long video (16:9, ~6:24): What If VAR Existed at Every World Cup?
- * v2: every shot is hand-directed in docs/var-shots.json (one entry per VO line, written by the director pass,
+ * v2: every shot is hand-directed in docs/var-shots-v6.json (one entry per VO line, written by the director pass,
  * checked against docs/var-review.md). This file only interprets that plan:
  *   macro 'name' | 'name.N' (element N of an array macro) | 'replay(X)' (args.inner = X's args)
  *   any arg object of the form {macro, args, crop?} is built recursively (splitScreen a/b, varMonitor inner, replayFreeze shot)
@@ -17,8 +17,8 @@ import * as M from '../engine/macros';
 import {retime} from '../engine/retime';
 import {warpTime} from '../engine/sceneMath';
 import type {Episode, Shot} from '../engine/types';
-import PLAN from '../../docs/var-shots.json';
-import VO from './vo/VarWorldCups.json';
+import PLAN from '../../docs/var-shots-v6.json';
+import VO from './vo/VarWorldCups6.json';
 
 type Spec = {macro: string; args?: Record<string, unknown>; crop?: Shot['crop'] | null; grade?: string | null};
 type Obj = Record<string, unknown>;
@@ -202,12 +202,19 @@ export const planShots = (plan: PlanShot[], durs: number[], lines: string[]): Sh
 };
 
 export const varWorldCups: Episode = (() => {
-	const shots = planShots(PLAN.shots as unknown as PlanShot[], VO.durs, VO.lines);
+	// the full-time whistle is a punctuation mark: once per chapter at most, never twice in a row
+	let lastWhistle = -1e9, t = 0;
+	const shots = planShots(PLAN.shots as unknown as PlanShot[], VO.durs, VO.lines).map((s) => {
+		const start = t; t += s.dur;
+		if (!(s.actors ?? []).some((a) => (a as {hold?: string}).hold === 'trophy')) return s;
+		if (start - lastWhistle < 30) return {...s, quietTrophy: true};
+		lastWhistle = start; return s;
+	});
 	return {
 		id: 'VarWorldCups',
 		title: 'What If VAR Existed at Every World Cup?',
 		format: 'horizontal',
-		audio: {voice: 'vo/VarWorldCups.mp3', music: 'music/VarWorldCups.mp3', musicVolume: 0.5, duckDb: -6},
+		audio: {voice: 'vo/VarWorldCups6.mp3', music: 'music/VarWorldCups.mp3', musicVolume: 0.5, duckDb: -6},
 		words: VO.words as Episode['words'],
 		shots,
 	};

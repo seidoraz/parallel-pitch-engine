@@ -127,6 +127,8 @@ export type Shot = {
 	/** music: extra drum hits (tom + kick) at these shot seconds (compose.py, e.g. one per tally flip) */
 	stingAt?: number[];
 	sfx?: {t: number; src: string; volume?: number}[];
+	/** trophy shot without the automatic final whistle (chant bed stays) */
+	quietTrophy?: boolean;
 	/** characters animate on twos (15 fps, hand-drawn feel). Default true */
 	twos?: boolean;
 	/** time-warp: 0.5 = slow motion for the whole shot */

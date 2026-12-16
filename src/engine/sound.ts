@@ -163,7 +163,7 @@ const ruleCues = (s: Shot): ShotCue[] => {
 		}
 	}
 	if ((s.actors ?? []).some((a) => a.hold === 'trophy')) {
-		out.push({t: 0.05, id: 'whistle_final', gain: -9});
+		if (!s.quietTrophy) out.push({t: 0.05, id: 'whistle_final', gain: -9});
 		out.push({t: 0, id: 'crowd_chant', gain: -12, dur: D});
 	}
 	return out;
