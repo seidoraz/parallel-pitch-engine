@@ -55,6 +55,8 @@ export const POSES3 = {
 	handsOnHead: p({l: {raise: 140, bend: 90, inward: 1, ik: [-78, -205, 18]}, r: {raise: 140, bend: 90, inward: 1, ik: [78, -205, 18]}, lh: 'open', rh: 'open', headPitch: 8}),
 	facepalm: p({r: {swing: 60, raise: 25, bend: 120, inward: 0.6, ik: [12, -112, 118]}, rh: 'open', headPitch: -14, headRoll: -6, spinePitch: 6}),
 	thinking: p({r: {swing: 30, raise: 10, bend: 145, inward: 0.55, ik: [18, -30, 105]}, rh: 'fist', l: {swing: 15, raise: 10, bend: 100, inward: 1}, lh: 'relaxed', headRoll: -6, headYaw: -8}),
+	// referee listening to the VAR: right hand flat at the side of the head over the earpiece, elbow out, face clear
+	earpiece: p({r: {raise: 120, bend: 120, inward: 0.2, ik: [150, -62, 8]}, rh: 'open', l: {raise: 12, bend: 18}, headRoll: 5, headYaw: -6}),
 	heart: p({r: {swing: 30, raise: 8, bend: 120, inward: 1}, rh: 'open', headPitch: 6}),
 	slump: p({l: {raise: 4, bend: 4}, r: {raise: 4, bend: 4}, spinePitch: 14, headPitch: -22, bob: 8}),
 	kick: p({yaw: 60, rl: {swing: 70, knee: 20, ankle: -25, spread: 6}, ll: {swing: -12, knee: 12}, lean: -10, l: {raise: 55, swing: -20, bend: 30, inward: 0}, r: {raise: 40, swing: 30, bend: 25, inward: 0}, spineYaw: -12, lh: 'open', rh: 'open'}),

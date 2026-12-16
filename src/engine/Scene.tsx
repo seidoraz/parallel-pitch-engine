@@ -163,8 +163,28 @@ const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number; floor:
 			</g>
 		);
 	};
+	// silhouette: one SVG filter per colour pair; the body shape is flooded with the fill, a shifted copy of the
+	// alpha cut out of itself leaves a rim crescent on the upper-right edge
+	const sil = a.silhouette ? {color: '#07080b', rim: '#cfe6ff', ...(typeof a.silhouette === 'object' ? a.silhouette : {})} : undefined;
+	const silId = sil ? `sil-${(sil.color + sil.rim).replace(/[^a-z0-9]/gi, '')}` : undefined;
 	return (
-		<g transform={`translate(${pos.x},${pos.y}) scale(${pos.scale * RIG_SCALE})`}>
+		<g transform={`translate(${pos.x},${pos.y}) scale(${pos.scale * RIG_SCALE})`} filter={silId ? `url(#${silId})` : undefined}>
+			{sil && (
+				<defs>
+					<filter id={silId} x="-15%" y="-15%" width="130%" height="130%" colorInterpolationFilters="sRGB">
+						<feFlood floodColor={sil.color} result="fill" />
+						<feComposite in="fill" in2="SourceAlpha" operator="in" result="body" />
+						<feOffset in="SourceAlpha" dx={-14} dy={10} result="shifted" />
+						<feComposite in="SourceAlpha" in2="shifted" operator="out" result="edge" />
+						<feFlood floodColor={sil.rim} result="rimc" />
+						<feComposite in="rimc" in2="edge" operator="in" result="rim" />
+						<feMerge>
+							<feMergeNode in="body" />
+							<feMergeNode in="rim" />
+						</feMerge>
+					</filter>
+				</defs>
+			)}
 			{trail && ghost(0.07, 0.07)}
 			{trail && ghost(0.035, 0.13)}
 			<Body
@@ -255,6 +275,41 @@ const Marks: React.FC<{shot: Shot; marks: MarkSpec[]; r: number; tA: number; W: 
 						<circle cx={x} cy={y} r={R} fill="none" stroke="#000" strokeWidth={18} opacity={0.35} />
 						<circle cx={x} cy={y} r={R} fill="none" stroke={c} strokeWidth={10} />
 						<circle cx={x} cy={y} r={R + 22 + 30 * clamp(k / 0.5)} fill="none" stroke={c} strokeWidth={4} opacity={0.5 * (1 - clamp(k / 0.5))} />
+					</g>
+				);
+			}
+			if (m.type === 'crack') {
+				if (m.dur !== undefined && k > m.dur) return null;
+				const [x, y] = markPoint(shot, m.at, tA, W, H, floor);
+				const R = m.r ?? 80;
+				const c = m.color ?? '#ff3b3b';
+				const g = ease('out', clamp(k / 0.16));
+				// 7 fixed zigzag rays (deterministic: the same crack on every frame)
+				const rays = [0, 1, 2, 3, 4, 5, 6].map((j) => {
+					const a0 = (j / 7) * Math.PI * 2 + 0.4;
+					const len = R * (0.7 + 0.45 * ((j * 37) % 7) / 6);
+					const pts: [number, number][] = [[x, y]];
+					for (let s = 1; s <= 3; s++) {
+						const rr = (len * s) / 3;
+						const wob = (s % 2 ? 1 : -1) * 0.22;
+						pts.push([x + Math.cos(a0 + wob) * rr, y + Math.sin(a0 + wob) * rr]);
+					}
+					// draw-on: only the first g of the ray
+					const n = Math.max(1, Math.ceil(g * 3));
+					return pts.slice(0, n + 1).map((p) => p.join(',')).join(' ');
+				});
+				const gk = ease('back', clamp((k - 0.1) / 0.3));
+				return (
+					<g key={i} opacity={clamp(k / 0.06)}>
+						{rays.map((p, j) => <polyline key={`o${j}`} points={p} fill="none" stroke="#000" strokeWidth={16} opacity={0.45} strokeLinejoin="round" strokeLinecap="round" />)}
+						{rays.map((p, j) => <polyline key={`c${j}`} points={p} fill="none" stroke={c} strokeWidth={8} strokeLinejoin="round" strokeLinecap="round" />)}
+						{m.glyph && gk > 0 && (
+							<g transform={`translate(${x + R * 0.95},${y - R * 0.55}) scale(${gk}) rotate(10)`}>
+								<text x={0} y={0} textAnchor="middle" dominantBaseline="central" fontFamily={STYLE.titleFont} fontSize={R * 1.5} fill={c} stroke={STYLE.outline} strokeWidth={R * 0.16} paintOrder="stroke">
+									{m.glyph}
+								</text>
+							</g>
+						)}
 					</g>
 				);
 			}

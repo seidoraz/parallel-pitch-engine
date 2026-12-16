@@ -326,3 +326,26 @@ CueIds for `cues` / file names for `sfx`:
 Still placed by hand (var-edit.md §4f): risers into big moments, `impact` on a first frame or a key word, whistles
 that are not a `refereeCall`, `crowd_swell` / `crowd_despair` / `net` that the macro does not make, `heartbeat` under
 a review when the music is thin, `paper`, extra `stamp`s on the recount (the flips' own `tile_flip` is automatic).
+
+---
+
+## 7. v7 plan-pass additions (generic, used by the VAR v7 director pass)
+
+| feature | where | use |
+|---|---|---|
+| `ActorSpec.silhouette` | `types.ts`, `Scene.tsx` ActorView | `true` or `{color, rim}`: the whole actor (kit, face, held trophy) is flooded with `color` (default `#07080b`) by an SVG filter, with a thin rim-light crescent of `rim` (default `#cfe6ff`) on the upper-right edge. Mystery figures with no face and no kit visible. |
+| `trophyLift` arg `silhouette` | `macros.ts` | sets `silhouette` on all three lifters. Give the mystery shot the real team's kit/faces (hidden) and the reveal the same `who`/`mates`/kit without it, so the reveal reads as an unmasking (VAR L03/L69). |
+| mark `crack` | `types.ts` MarkSpec, `Scene.tsx` Marks | `{type: 'crack', at: MarkPt[], t, r?: 80, color?: '#ff3b3b', glyph?: '?', dur?}`: 7 zigzag crack lines burst out of the point (drawn on over 0.16 s), the optional glyph pops beside it. For a cup in a `lift`: `at: [{actor, joint: 'handL', dy: -70}, {actor, joint: 'handR', dy: -70}]`. Plan: `add.marks`. |
+| pose `earpiece` | `rig/poses.ts` | the referee listening to the VAR: right hand flat beside the head at ear level, elbow out, face clear (the old `thinking` read as a hand over the face). `varMonitor` now uses it. Pair it with a small green ring on `{actor, joint: 'handR'}`. |
+| tally `turn: true` | `ui/Overlays.tsx` | flips (and `flipped` items) turn the tile a half turn and leave it **upside down** with its code (no `?`); white blink, pop and shake as before. "The cabinet gets turned upside down." |
+| stamp width | `ui/Overlays.tsx` | the stamp box grows with the text (`max(360, 45 × chars + 60)`), so `CLEAR & OBVIOUS?` / `1930–2014` no longer overflow it. |
+| `duel` args `board`, `boardColor` | `macros.ts` | LED board text of the box set (one per chapter: `MÜNCHEN 1974 • WM-FINALE • `). |
+| plan spec `filter` | `var-world-cups.ts` `build()` | a CSS filter on any built spec, including a split half (`args.a.filter`); overrides `replay()`'s own. 1974 replays: `saturate(0.75) sepia(0.1) contrast(1.12)` keeps the Dutch orange (plan shots can also use `patch.filter`). |
+
+VO: `tools/vo/specs/var-v7.json` now also holds `{"match": "Penalty, or dive?", "post": 1.0}` (the OUR CALL? beat);
+it was re-applied from the `*.pre-repace.*` originals, so the stretch is not stacked (326.98 s).
+
+Plan notes for these shots: a `var` pill's beep never on the first frame of a drop (L42: `t` after the first word);
+in a line with a pre-pause the reaction pose and the verdict go on the word (`acts` from the verdict time, L15/L42);
+a cut segment's own macro is retimed to the segment, so a goal that must land on a word is its own segment starting
+about 0.6 s before the word (L63: the net at 1.61 for "goal" 1.53).

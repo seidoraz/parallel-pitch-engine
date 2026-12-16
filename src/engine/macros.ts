@@ -408,15 +408,16 @@ export const rivalReaction = (o: Base & {who: string; kit: K; expr?: ExprName; d
 });
 
 /* 6. Trophy lift with team-mates, score bug and confetti */
-export const trophyLift = (o: Base & {who: string; kit: K; number?: number | string; mates?: {who: string; number?: number | string}[]; score?: {home: string; away: string; hs: number; as: number; minute?: string; homeColor?: string; awayColor?: string}; crowdColors?: string[]; time?: 'day' | 'dusk' | 'night'; board?: string}): Shot => {
+export const trophyLift = (o: Base & {who: string; kit: K; number?: number | string; mates?: {who: string; number?: number | string}[]; score?: {home: string; away: string; hs: number; as: number; minute?: string; homeColor?: string; awayColor?: string}; crowdColors?: string[]; time?: 'day' | 'dusk' | 'night'; board?: string; /** mystery team: every lifter is a black silhouette (ActorSpec.silhouette) */ silhouette?: ActorSpec['silhouette']}): Shot => {
 	const mates = o.mates ?? [];
+	const sil = o.silhouette ? {silhouette: o.silhouette} : {};
 	return {
 		dur: 3.4,
 		set: {type: 'stadium', time: o.time ?? 'night', crowd: o.crowdColors, hype: 1, flashes: 4, board: o.board},
 		actors: [
-			...(mates[0] ? [{who: mates[0].who, kit: o.kit, number: mates[0].number, x: 230, y: 1620, scale: 1.3, acts: [{t: 0, pose: 'armsUp' as const, expr: 'joy' as const}]}] : []),
-			...(mates[1] ? [{who: mates[1].who, kit: o.kit, number: mates[1].number, x: 850, y: 1620, scale: 1.3, acts: [{t: 0, pose: 'jump' as const, expr: 'laugh' as const}]}] : []),
-			{who: o.who, kit: o.kit, number: o.number, x: 540, y: 1720, scale: 1.55, hold: 'trophy', acts: [{t: 0, pose: 'lift', expr: 'laugh', look: [0, -1]}]},
+			...(mates[0] ? [{who: mates[0].who, kit: o.kit, number: mates[0].number, x: 230, y: 1620, scale: 1.3, ...sil, acts: [{t: 0, pose: 'armsUp' as const, expr: 'joy' as const}]}] : []),
+			...(mates[1] ? [{who: mates[1].who, kit: o.kit, number: mates[1].number, x: 850, y: 1620, scale: 1.3, ...sil, acts: [{t: 0, pose: 'jump' as const, expr: 'laugh' as const}]}] : []),
+			{who: o.who, kit: o.kit, number: o.number, x: 540, y: 1720, scale: 1.55, hold: 'trophy' as const, ...sil, acts: [{t: 0, pose: 'lift' as const, expr: 'laugh' as const, look: [0, -1] as [number, number]}]},
 		],
 		props: [],
 		camera: [
@@ -855,7 +856,7 @@ const BALL = 30; // ball radius next to scale-1.5 players
  * Contact points are solved on the rig (foot meets ankle, knee meets head, fist meets ball...).
  */
 export const duel = (
-	o: Base & {a: Who; b: Who; kind: DuelKind; contactAt: number; freezeAt?: number; slowmo?: boolean; time?: 'day' | 'dusk' | 'night'; crowdColors?: string[]; dur: number},
+	o: Base & {a: Who; b: Who; kind: DuelKind; contactAt: number; freezeAt?: number; slowmo?: boolean; time?: 'day' | 'dusk' | 'night'; crowdColors?: string[]; dur: number; /** LED board text and colour (default: the channel board) */ board?: string; boardColor?: string},
 ): Shot => {
 	const D = o.dur;
 	const c = Math.max(0.3, Math.min(o.contactAt, D - 0.1));
@@ -1138,7 +1139,7 @@ export const duel = (
 	const head = k === 'headbutt' || k === 'aerial' || k === 'handball';
 	return {
 		dur: D,
-		set: {type: 'stadium', area: 'box', time: o.time ?? 'night', crowd: o.crowdColors, hype: 0.5, blur: 3},
+		set: {type: 'stadium', area: 'box', time: o.time ?? 'night', crowd: o.crowdColors, hype: 0.5, blur: 3, ...(o.board ? {board: o.board, boardColor: o.boardColor} : {})},
 		actors: [B2, A2],
 		props: ballPath ? [{type: 'ball', size: BALL, trail: true, path: ballPath}] : [],
 		camera,
@@ -1218,7 +1219,7 @@ export const varMonitor = (o: Base & {ref?: string; inner: Shot; time?: 'day' | 
 				moves: [{t: 0, x: 170}, {t: Math.min(0.6, D * 0.25), x: 300, ease: 'out'}],
 				acts: [
 					{t: 0, pose: 'walk', expr: 'focused', turn: -0.45},
-					{t: Math.min(0.6, D * 0.25), pose: 'thinking', expr: 'focused', look: [0.8, -0.1], turn: 0.6},
+					{t: Math.min(0.6, D * 0.25), pose: 'earpiece', expr: 'focused', look: [0.8, -0.1], turn: 0.6},
 					// with pushIn the camera ends inside the screen: no late point (the hand would cross the screen)
 					...(o.pushIn ? [] : [{t: D * 0.7, pose: 'point' as const, expr: 'determined' as const, look: [0.6, 0] as [number, number], turn: 0.5}]),
 				],

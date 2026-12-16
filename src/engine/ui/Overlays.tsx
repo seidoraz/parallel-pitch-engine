@@ -35,9 +35,10 @@ export type UiSpec =
 	/**
 	 * World Cup winners strip 1930-2014; flipped titles shake and turn to "?". `scale` (default 1) and `rows` (1 | 2:
 	 * a 2×10 grid centred on `y`); `deal`: tiles deal in left to right over 0.6 s; an item's `flipAt` (seconds after
-	 * `t`) animates its flip to "?" at that moment
+	 * `t`) animates its flip to "?" at that moment. `turn: true`: flips (and `flipped` items) turn the tile upside down
+	 * instead (half turn, the code stays, upside down: "the cabinet gets turned upside down")
 	 */
-	| {type: 'tally'; items: {year: number; code: string; color: string; flipped?: boolean; hot?: boolean; flipAt?: number}[]; t?: number; dur?: number; y?: number; scale?: number; rows?: 1 | 2; deal?: boolean}
+	| {type: 'tally'; items: {year: number; code: string; color: string; flipped?: boolean; hot?: boolean; flipAt?: number}[]; t?: number; dur?: number; y?: number; scale?: number; rows?: 1 | 2; deal?: boolean; turn?: boolean}
 	/** "YOU'RE THE VAR": two buttons, a 3-2-1 countdown, then the answer lights up (see ./decide.ts) */
 	| DecideSpec
 	| {type: 'splitLabel'; text: string; side: 'a' | 'b'; dir?: 'v' | 'h'; color?: string; t?: number; dur?: number};
@@ -155,16 +156,19 @@ export const Overlay: React.FC<P & {u: UiSpec}> = ({W, H, t, shotDur, u}) => {
 						if (dk <= 0) return null;
 						// animated flip: the tile folds shut, turns to "?", opens again, then shakes
 						const fa = it.flipAt;
-						const flipped = fa !== undefined ? lt >= fa + 0.09 : !!it.flipped;
+						const turned = fa !== undefined ? lt >= fa + 0.09 : !!it.flipped;
+						// turn: the tile spins a half turn and stays upside down (keeps its code); default: folds to "?"
+						const flipped = !u.turn && turned;
+						const rot = u.turn ? (fa !== undefined ? 180 * ease('back', clamp((lt - fa) / 0.32)) : it.flipped ? 180 : 0) : 0;
 						const fk = fa !== undefined ? clamp((lt - fa) / 0.18) : 1;
-						const sy = fa !== undefined && fk < 1 ? Math.abs(Math.cos(fk * Math.PI)) : 1;
+						const sy = !u.turn && fa !== undefined && fk < 1 ? Math.abs(Math.cos(fk * Math.PI)) : 1;
 						const since = fa !== undefined ? lt - fa : lt;
-						const shake = flipped ? Math.sin(lt * 30 + i) * 4 * s * sc * clamp(since / 0.3) * (fa !== undefined ? Math.max(0.25, 1 - since / 1.2) : 1) : 0;
+						const shake = turned ? Math.sin(lt * 30 + i) * 4 * s * sc * clamp(since / 0.3) * (fa !== undefined ? Math.max(0.25, 1 - since / 1.2) : 1) : 0;
 						const pop = fa !== undefined && since >= 0 && since < 0.4 ? 1 + 0.18 * Math.sin((since / 0.4) * Math.PI) : 1;
 						const gx = x0 + col * (cw + gap) + shake;
 						const gy = y + row * (ch + gap) + (1 - dk) * -40 * s;
 						return (
-							<g key={it.year} transform={`translate(${gx + cw / 2},${gy + ch / 2}) scale(${dk * pop},${dk * pop * sy}) translate(${-cw / 2},${-ch / 2})`}>
+							<g key={it.year} transform={`translate(${gx + cw / 2},${gy + ch / 2}) rotate(${rot}) scale(${dk * pop},${dk * pop * sy}) translate(${-cw / 2},${-ch / 2})`}>
 								<rect width={cw} height={ch} rx={10 * s * sc} fill={flipped ? '#2a2f45' : it.color} stroke={it.hot ? STYLE.accent : STYLE.outline} strokeWidth={(it.hot ? 8 : 4) * s * Math.sqrt(sc)} />
 								{fa !== undefined && since >= 0.09 && since < 0.5 && <rect width={cw} height={ch} rx={10 * s * sc} fill="#ffffff" opacity={0.6 * (1 - (since - 0.09) / 0.41)} />}
 								<text x={cw / 2} y={cw * 0.5} textAnchor="middle" {...txt(cw * 0.32, '#ffffff')}>
@@ -201,7 +205,8 @@ export const Overlay: React.FC<P & {u: UiSpec}> = ({W, H, t, shotDur, u}) => {
 			const c = u.color ?? '#e63946';
 			return (
 				<g opacity={vis * Math.min(1, k * 2)} transform={`translate(${u.x ?? W * 0.7},${u.y ?? H * 0.12}) rotate(-12) scale(${sc})`}>
-					<rect x={-180 * s} y={-62 * s} width={360 * s} height={110 * s} rx={10 * s} fill="none" stroke={c} strokeWidth={10 * s} />
+					{/* the box grows with the text (long stamps like "CLEAR & OBVIOUS?" used to overflow it) */}
+					<rect x={(-Math.max(360, u.text.length * 45 + 60) / 2) * s} y={-62 * s} width={Math.max(360, u.text.length * 45 + 60) * s} height={110 * s} rx={10 * s} fill="none" stroke={c} strokeWidth={10 * s} />
 					<text textAnchor="middle" y={22 * s} {...txt(78 * s, c, 'none', 0)}>
 						{u.text}
 					</text>

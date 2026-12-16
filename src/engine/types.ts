@@ -49,6 +49,11 @@ export type ActorSpec = {
 	hold?: 'trophy' | 'ballondor' | 'contract' | 'phone' | 'medal' | 'ball';
 	/** slide in from off-screen */
 	enter?: {from: 'left' | 'right' | 'bottom' | 'top'; at?: number; dur?: number};
+	/**
+	 * mystery figure: the whole actor (kit, face, held object) is filled with `color` (default near-black) with a thin
+	 * rim light of `rim` (default cold white) on the upper-right edge; `true` = defaults
+	 */
+	silhouette?: boolean | {color?: string; rim?: string};
 	exit?: {to: 'left' | 'right' | 'bottom'; at: number; dur?: number};
 };
 
@@ -169,7 +174,9 @@ export type MarkSpec =
 	/** highlight ring popping in at t around a point (or the midpoint of several) */
 	| {type: 'ring'; at: MarkPt[]; t: number; r?: number; color?: string; dur?: number}
 	/** dimension line with end ticks from a point to another point or straight down to the line y = toY, with a label pill */
-	| {type: 'measure'; from: MarkPt; to?: MarkPt; toY?: number; label: string; t: number; color?: string};
+	| {type: 'measure'; from: MarkPt; to?: MarkPt; toY?: number; label: string; t: number; color?: string}
+	/** jagged crack lines bursting out of a point (an object "breaks"), with an optional glyph (e.g. "?") beside it */
+	| {type: 'crack'; at: MarkPt[]; t: number; r?: number; color?: string; glyph?: string; dur?: number};
 
 export type GradeName = 'auto' | 'none' | 'day' | 'night' | 'dusk' | 'warm' | 'cool' | 'studio' | 'retro' | 'teal' | 'gold';
 

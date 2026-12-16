@@ -1,18 +1,45 @@
 {
- "name": "var-v7 (retention2 P2/P3)",
+ "name": "var-v7 (retention2 P2/P3, P6 OUR CALL pause)",
  "vo": "src/episodes/vo/VarWorldCups6.json",
  "audio": "public/vo/VarWorldCups6.mp3",
  "plan": "docs/var-shots-v6.json",
  "script": "docs/var-script-v6.json",
  "chapters": {
-  "c1_rules": {"tempo": 1.06, "gap": 0.3},
-  "c2_1966": {"gap": 0.6},
-  "c4_nochange": {"tempo": 1.07},
-  "c7_rapid": {"tempo": 1.10, "gap": 0.25}
+  "c1_rules": {
+   "tempo": 1.06,
+   "gap": 0.3
+  },
+  "c2_1966": {
+   "gap": 0.6
+  },
+  "c4_nochange": {
+   "tempo": 1.07
+  },
+  "c7_rapid": {
+   "tempo": 1.1,
+   "gap": 0.25
+  }
  },
  "lines": [
-  {"match": "No goal.", "pre": 0.6, "post": 0.7},
-  {"match": "VAR says goal", "pre": 0.5},
-  {"match": "And that trophy cabinet", "split": {"word": "It's", "pause": 0.9}}
+  {
+   "match": "No goal.",
+   "pre": 0.6,
+   "post": 0.7
+  },
+  {
+   "match": "Penalty, or dive?",
+   "post": 1.0
+  },
+  {
+   "match": "VAR says goal",
+   "pre": 0.5
+  },
+  {
+   "match": "And that trophy cabinet",
+   "split": {
+    "word": "It's",
+    "pause": 0.9
+   }
+  }
  ]
 }

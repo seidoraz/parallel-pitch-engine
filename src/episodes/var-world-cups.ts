@@ -20,7 +20,8 @@ import type {Episode, Shot} from '../engine/types';
 import PLAN from '../../docs/var-shots-v6.json';
 import VO from './vo/VarWorldCups6.json';
 
-type Spec = {macro: string; args?: Record<string, unknown>; crop?: Shot['crop'] | null; grade?: string | null};
+/** `filter`: CSS filter on the built shot (e.g. a split half's replay tint; replay() sets its own, this overrides it) */
+type Spec = {macro: string; args?: Record<string, unknown>; crop?: Shot['crop'] | null; grade?: string | null; filter?: string};
 type Obj = Record<string, unknown>;
 type Punch = {t: number; mul: number; rot?: number};
 type Add = {fx?: Obj[]; sfx?: Obj[]; cues?: Obj[]; shake?: Obj[] | number; marks?: Obj[]; ui?: Obj[]; props?: Obj[]};
@@ -64,7 +65,7 @@ function build(s: Spec): Shot {
 		if (!shot) throw new Error(`var-world-cups: ${s.macro} returned nothing`);
 	}
 	const crop = cropFor(s);
-	return {...shot, ...(crop ? {crop} : {}), ...(s.grade ? {grade: s.grade as never} : {})};
+	return {...shot, ...(crop ? {crop} : {}), ...(s.grade ? {grade: s.grade as never} : {}), ...(s.filter ? {filter: s.filter} : {})};
 }
 /** tally: `flipped` years start as "?", `flips: [{year, t}]` flip on screen at shot second t, `hot` years are outlined */
 const expandUi = (u: Record<string, unknown>): Record<string, unknown> => {
