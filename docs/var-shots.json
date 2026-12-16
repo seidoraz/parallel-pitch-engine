@@ -962,15 +962,17 @@
      "type": "stamp",
      "text": "ON THE LINE?",
      "t": 1.7,
-     "x": 1600,
-     "y": 560
+     "x": 1560,
+     "y": 780,
+     "color": "#ffd23f"
     },
     {
      "type": "stamp",
      "text": "OVER IT?",
      "t": 2.55,
-     "x": 1600,
-     "y": 830
+     "x": 1560,
+     "y": 930,
+     "color": "#ffd23f"
     }
    ],
    "crop": {
@@ -3023,13 +3025,14 @@
      "text": "HAND OF GOD",
      "x": 1450,
      "y": 300,
-     "t": 2.0
+     "t": 2.0,
+     "color": "#ffd23f"
     }
    ],
    "crop": {
-    "cx": 1000,
+    "cx": 960,
     "cy": 1100,
-    "w": 2560
+    "w": 2400
    },
    "grade": "retro"
   },
@@ -3859,20 +3862,7 @@
      "#1d3a8f"
     ]
    },
-   "ui": [
-    {
-     "type": "bug",
-     "home": "FRG",
-     "away": "ARG",
-     "hs": 1,
-     "as": 0,
-     "minute": "85'",
-     "event": "WORLD CUP FINAL 1990",
-     "homeColor": "#ffffff",
-     "awayColor": "#1d3a8f",
-     "t": 0
-    }
-   ],
+   "ui": [],
    "crop": {
     "cx": 1400,
     "cy": 820,
@@ -5180,27 +5170,21 @@
    },
    "ui": [
     {
-     "type": "var",
-     "verdict": "GOAL",
-     "at": 2.65,
-     "t": 2.0,
-     "dur": 1.4
-    },
-    {
      "type": "stamp",
      "text": "GOAL",
      "t": 2.65,
      "dur": 0.85,
-     "x": 1440,
-     "y": 600,
+     "x": 1500,
+     "y": 800,
      "color": "#2fe6a0"
     },
     {
      "type": "stamp",
      "text": "GER 4–1 · FT",
      "t": 3.5,
-     "x": 1440,
-     "y": 600
+     "x": 1500,
+     "y": 800,
+     "color": "#ffd23f"
     }
    ],
    "crop": null,
