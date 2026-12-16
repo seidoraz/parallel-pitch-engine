@@ -877,13 +877,14 @@
    "line": "Geoff Hurst spins and hits the crossbar.",
    "dur": 2.42,
    "intent": "Hurst turns and strikes; ball flies high toward the bar.",
-   "macro": "goalSequence.1",
+   "macro": "goalSequence.2",
    "args": {
     "scorer": "keeper",
     "kit": "england1966",
     "number": 10,
-    "oppKit": "westgermany",
-    "finish": "shoot",
+    "keeper": "extra1",
+    "keeperKit": "gkBlack",
+    "beaten": "barDown",
     "time": "day",
     "crowdColors": [
      "#d0161e",
@@ -908,8 +909,8 @@
    ],
    "crop": {
     "cx": 540,
-    "cy": 950,
-    "w": 2560
+    "cy": 960,
+    "w": 2200
    },
    "grade": "retro"
   },
@@ -928,7 +929,7 @@
       "number": 10,
       "keeper": "extra1",
       "keeperKit": "gkBlack",
-      "beaten": "post",
+      "beaten": "barDown",
       "time": "day",
       "crowdColors": [
        "#d0161e",
@@ -971,8 +972,8 @@
    ],
    "crop": {
     "cx": 540,
-    "cy": 1150,
-    "w": 2560
+    "cy": 960,
+    "w": 2200
    },
    "grade": "retro"
   },
@@ -1237,7 +1238,7 @@
       "number": 10,
       "keeper": "extra1",
       "keeperKit": "gkBlack",
-      "beaten": "post",
+      "beaten": "barDown",
       "time": "day",
       "crowdColors": [
        "#d0161e",
@@ -1247,7 +1248,7 @@
       ]
      }
     },
-    "freezeAt": 0.95,
+    "freezeAt": 0.68,
     "ring": "ball",
     "measure": {
      "from": "ball",
@@ -1256,7 +1257,8 @@
      "at": 4.5
     },
     "label": "OXFORD STUDY",
-    "dur": 5.78
+    "dur": 5.78,
+    "zoomTo": 1.1
    },
    "ui": [
     {
@@ -1275,8 +1277,8 @@
    ],
    "crop": {
     "cx": 540,
-    "cy": 1150,
-    "w": 2560
+    "cy": 960,
+    "w": 2200
    },
    "grade": "retro"
   },
@@ -1891,12 +1893,13 @@
       },
       "freezeAt": 1.0,
       "ring": "contact",
-      "dur": 4.3
+      "dur": 4.3,
+      "zoomTo": 1.15
      },
      "crop": {
       "cx": 540,
-      "cy": 1100,
-      "w": 2560
+      "cy": 900,
+      "w": 4000
      }
     },
     "b": {
@@ -1932,8 +1935,8 @@
      },
      "crop": {
       "cx": 540,
-      "cy": 1100,
-      "w": 2560
+      "cy": 900,
+      "w": 4000
      }
     },
     "labels": [
@@ -1956,8 +1959,8 @@
      "color": "#ffd23f"
     }
    ],
-   "crop": null,
-   "grade": "retro"
+   "grade": "retro",
+   "crop": null
   },
   {
    "i": 31,
@@ -2383,7 +2386,7 @@
    "ui": [],
    "crop": {
     "cx": 540,
-    "cy": 720,
+    "cy": 960,
     "w": 2200
    },
    "grade": "retro",
@@ -2391,8 +2394,8 @@
     "extra7": [
      {
       "t": 0,
-      "pose": "slump",
-      "expr": "dread",
+      "pose": "hurtSlump",
+      "expr": "pain",
       "look": [
        0,
        0.4
@@ -2400,12 +2403,8 @@
      },
      {
       "t": 2.4,
-      "pose": "kneel",
-      "expr": "cry",
-      "look": [
-       0,
-       0.5
-      ]
+      "pose": "lyingOut",
+      "expr": "unconscious"
      }
     ]
    },
@@ -2420,7 +2419,21 @@
       "#111111"
      ],
      "blur": 6
-    }
+    },
+    "camera": [
+     {
+      "t": 0,
+      "x": 540,
+      "y": 1120,
+      "zoom": 1.0
+     },
+     {
+      "t": 4.42,
+      "x": 540,
+      "y": 1140,
+      "zoom": 1.04
+     }
+    ]
    }
   },
   {
@@ -4917,7 +4930,7 @@
    "macro": "duel",
    "args": {
     "a": {
-     "who": "zidane",
+     "who": "zidane2006",
      "kit": {
       "shirt": "#ffffff",
       "shorts": "#ffffff",
@@ -4928,7 +4941,7 @@
      "number": 10
     },
     "b": {
-     "who": "extra6",
+     "who": "materazzi",
      "kit": "italy1994",
      "number": 23
     },
@@ -5251,7 +5264,7 @@
    "macro": "versus",
    "args": {
     "left": {
-     "who": "zidane",
+     "who": "zidane2006",
      "kit": {
       "shirt": "#ffffff",
       "shorts": "#ffffff",
@@ -5754,8 +5767,8 @@
      },
      "crop": {
       "cx": 540,
-      "cy": 1100,
-      "w": 2560
+      "cy": 900,
+      "w": 4000
      },
      "grade": "retro"
     },
@@ -5797,8 +5810,8 @@
      },
      "crop": {
       "cx": 540,
-      "cy": 1100,
-      "w": 2560
+      "cy": 900,
+      "w": 4000
      },
      "grade": "retro"
     },
@@ -5820,12 +5833,8 @@
      "t": 3.6
     }
    ],
-   "crop": {
-    "cx": 540,
-    "cy": 1200,
-    "w": 2560
-   },
-   "grade": "retro"
+   "grade": "retro",
+   "crop": null
   },
   {
    "i": 93,

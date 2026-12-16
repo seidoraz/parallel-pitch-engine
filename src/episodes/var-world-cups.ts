@@ -74,6 +74,17 @@ export const varWorldCups: Episode = (() => {
 			let ui = p.ui.map(expandUi);
 			// var 'at' is relative to the overlay's own start; the plan wrote it in shot seconds
 			ui = ui.map((u) => (u.type === 'var' && typeof u.at === 'number' && typeof u.t === 'number' && u.at > (u.t as number) ? {...u, at: (u.at as number) - (u.t as number)} : u));
+			// name tags never sit over the contact moment of an incident
+			const hit = (p.args as {contactAt?: number} | undefined)?.contactAt;
+			if (p.macro === 'duel' && typeof hit === 'number')
+				ui = ui.map((u) => {
+					if (u.type !== 'lowerThird') return u;
+					const t0 = (u.t as number) ?? 0;
+					const d0 = (u.dur as number) ?? 2.4;
+					if (t0 + d0 < hit - 0.2 || t0 > hit + 1.2) return u;
+					if (p.dur - (hit + 1.2) >= 1.2) return {...u, t: hit + 1.2, dur: Math.min(d0, p.dur - hit - 1.2)};
+					return hit - 0.2 - t0 >= 0.8 ? {...u, dur: hit - 0.2 - t0} : {...u, t: 0, dur: Math.max(0.8, hit - 0.2)};
+				});
 			// one banner at a time: no score bug while a VAR review pill or split-screen labels are on screen
 			if (ui.some((u) => u.type === 'var') || p.macro === 'splitScreen') ui = ui.filter((u) => u.type !== 'bug');
 			out = {...out, ui: [...(out.ui ?? []), ...(ui as Shot['ui'] & object)]};
