@@ -107,8 +107,25 @@ export type Shot = {
 	speaker?: string;
 	/** when `say` starts inside the shot (s). Default 0.15 */
 	sayAt?: number;
-	/** how this shot appears */
-	transition?: 'cut' | 'flash' | 'whip' | 'fade' | 'zoom' | 'glitch';
+	/**
+	 * how this shot appears. 'wipe' = broadcast replay stinger: an accent band sweeps across the cut (starts 0.2 s
+	 * before it, on the outgoing shot) with `wipeLabel` (default "PARALLEL PITCH · REPLAY"); automatic whoosh.
+	 */
+	transition?: 'cut' | 'flash' | 'whip' | 'fade' | 'zoom' | 'glitch' | 'wipe';
+	wipeLabel?: string;
+	/**
+	 * jump-cut punch-ins/outs inside the shot: from real shot second `t` on, the framing is multiplied by `mul`
+	 * (zoom about the centre of the visible window) and turned by `rot` degrees. Cumulative and hard (1-frame reframe).
+	 * Works on 2D and 3D (arena) shots; UI overlays are not affected.
+	 */
+	punch?: {t: number; mul: number; rot?: number}[];
+	/**
+	 * continuation segment: the shot plays from its own real second `offset` on (every clock: actors, camera, ui,
+	 * fx, marks, freeze; cues shift by -offset). Set by the plan's `cuts`.
+	 */
+	offset?: number;
+	/** music: extra drum hits (tom + kick) at these shot seconds (compose.py, e.g. one per tally flip) */
+	stingAt?: number[];
 	sfx?: {t: number; src: string; volume?: number}[];
 	/** characters animate on twos (15 fps, hand-drawn feel). Default true */
 	twos?: boolean;
@@ -122,7 +139,11 @@ export type Shot = {
 	filter?: string;
 	/** sound events inside the shot (real seconds); scene sounds are added automatically (src/engine/sound.ts) */
 	cues?: ShotCue[];
-	/** story beat this shot belongs to (set by the story engine; drives the music mood) */
+	/**
+	 * story beat this shot belongs to (set by the story engine or the plan; drives the music mood):
+	 * hook, setup, turn, consequence, stats, question, review, drop, build, or a mood name directly
+	 * (intro, tension, build, action, triumph, groove, calm, review, drop). See scripts/music.mjs.
+	 */
 	beat?: string;
 	/**
 	 * Time remap (slow-mo inside a shot): piecewise-linear map from shot seconds (`t`, after `speed`)
@@ -162,7 +183,7 @@ export type Episode = {
 	grade?: GradeName;
 	captions?: boolean;
 	/** optional real voiceover + word timings (seconds, episode-global) */
-	audio?: {voice?: string; music?: string; musicVolume?: number};
+	audio?: {voice?: string; music?: string; musicVolume?: number; duckDb?: number};
 	words?: {w: string; s: number; e: number}[];
 	/** false = no automatic SFX layer */
 	sound?: boolean;

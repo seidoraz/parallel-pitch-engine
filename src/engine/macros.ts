@@ -6,6 +6,7 @@ import type {ActorSpec, JointName, MarkPt, MarkSpec, Shot} from './types';
 import type {ShotCue} from './sound';
 import type {PathKey} from './props';
 import {actorJoint, ballAt, markPoint, unwarpTime, warpTime} from './sceneMath';
+import {ease} from './util';
 import type {UiSpec} from './ui/Overlays';
 
 /**
@@ -384,7 +385,7 @@ export const goalSequence = (
 			fx: [{type: 'confetti', t: 0, colors: o.crowdColors}],
 			cues: [{t: 0, id: 'crowd_chant', gain: -11, dur: 2.8}],
 			ui: [{type: 'title', text: 'GOAL!', t: 0.1, dur: 1.4, y: 210}],
-			transition: 'flash',
+			transition: 'cut',
 			say: L[3],
 			...o.patch,
 		},
@@ -424,7 +425,7 @@ export const trophyLift = (o: Base & {who: string; kit: K; number?: number | str
 		],
 		ui: o.score ? [{type: 'score', ...o.score, t: 0.2}] : [],
 		fx: [{type: 'confetti', t: 0.2, colors: o.crowdColors}],
-		transition: 'flash',
+		transition: 'cut',
 		say: o.say,
 		...o.patch,
 	};
@@ -695,7 +696,7 @@ export const versus = (o: Base & {left: {who: string; kit: K; number?: number | 
 		{t: 3, x: 540, y: 1200, zoom: 1.08},
 	],
 	ui: [{type: 'versus', left: o.leftName ?? '', right: o.rightName ?? '', t: 0.1}],
-	transition: 'flash',
+	transition: 'whip',
 	say: o.say,
 	...o.patch,
 });
@@ -711,7 +712,6 @@ export const headlineInsert = (o: Base & {text: string; kicker?: string; who?: s
 	actors: o.who ? [{who: o.who, kit: o.kit ?? 'auto', x: 540, y: 1960, acts: [{t: 0, pose: (o.pose ?? 'thinking') as never, expr: o.expr ?? 'shock', look: [0, -0.5]}]}] : [],
 	camera: o.who ? [{t: 0, x: 540, y: 1250, zoom: 1.35}, {t: o.dur ?? 2.6, x: 540, y: 1230, zoom: 1.5}] : undefined,
 	ui: [{type: 'headline', text: o.text, kicker: o.kicker, t: 0.05}],
-	fx: [{type: 'flash', t: 0.05, dur: 0.18}],
 	shake: [{t: 0.12, amt: 0.7}],
 	transition: 'zoom',
 	say: o.say,
@@ -782,7 +782,8 @@ export const replay = (s: Shot, o: {speed?: number; say?: string; label?: string
 		ui: [...(s.ui ?? []).filter((u) => u.type !== 'title').map((u) => ({...u, ...(u.t !== undefined ? {t: u.t / k} : {}), ...(u.dur !== undefined ? {dur: u.dur / k} : {})})), {type: 'replay', t: 0, label: o.label}],
 		fx: [...(s.fx ?? []).filter((f) => typeof f === 'string'), 'cool'],
 		cues: (s.cues ?? []).map((c) => ({...c, t: c.t / k, gain: (c.gain ?? -8) - 3})),
-		transition: 'flash',
+		// broadcast replay stinger (white flashes are reserved for a few memory/climax cuts)
+		transition: 'wipe',
 		say: o.say,
 	};
 };
@@ -809,18 +810,23 @@ export const portrait = (o: Who & {pose: string; expr: ExprName; pose2?: string;
 });
 
 /* 16. Referee decision: whistle, card or pointing, then the player's reaction */
-export const refereeCall = (o: Base & Who & {ref?: string; card?: 'yellow' | 'red'; point?: 'spot' | 'away'; reaction?: ExprName; reactionPose?: string; time?: 'day' | 'dusk' | 'night'; crowdColors?: string[]}): Shot[] => {
-	const ref = o.ref ?? 'referee';
+/**
+ * `ref`: any roster id of a referee look ('referee' bald, 'ref_hair_dark', 'ref_moustache', 'ref_grey', 'ref_young',
+ * 'linesman'); the actor's id stays 'referee' (camera `on`, plan `acts`). `whistleAt`: whistle time (default 0.4).
+ * The call shot cuts in (no whip: a whip + whistle on a ref reaction is mush).
+ */
+export const refereeCall = (o: Base & Who & {ref?: string; card?: 'yellow' | 'red'; point?: 'spot' | 'away'; reaction?: ExprName; reactionPose?: string; time?: 'day' | 'dusk' | 'night'; crowdColors?: string[]; whistleAt?: number}): Shot[] => {
+	const ref = 'referee';
 	return [
 		{
 			dur: 2.0,
 			set: {type: 'stadium', time: o.time ?? 'night', crowd: o.crowdColors, hype: 0.3, blur: 5},
-			actors: [{who: ref, kit: 'ref', x: 540, acts: [{t: 0, pose: 'idle', expr: 'focused', look: [0.3, 0]}, {t: 0.45, pose: o.card ? 'pointUp' : 'point', expr: 'determined', look: [0, 0]}]}],
+			actors: [{id: ref, who: o.ref ?? 'referee', kit: 'ref', x: 540, acts: [{t: 0, pose: 'idle', expr: 'focused', look: [0.3, 0]}, {t: 0.45, pose: o.card ? 'pointUp' : 'point', expr: 'determined', look: [0, 0]}]}],
 			props: o.card ? [{type: 'card', x: 640, y: 905, scale: 1.0, t: 0.5, pop: true, color: o.card === 'red' ? '#e0161e' : '#ffd400'}] : [],
 			camera: [{t: 0, frame: 'mcu', on: ref}, {t: 2.0, frame: 'cu', on: ref, ease: 'in'}],
-			cues: [{t: 0.4, id: 'whistle_short', gain: -4}],
+			cues: [{t: o.whistleAt ?? 0.4, id: 'whistle_short', gain: -8}],
 			fx: [{type: 'impact', t: 0.45}],
-			transition: 'whip',
+			transition: 'cut',
 			say: o.say,
 		},
 		{
@@ -1137,7 +1143,8 @@ export const duel = (
 		props: ballPath ? [{type: 'ball', size: BALL, trail: true, path: ballPath}] : [],
 		camera,
 		shake: [{t: C, amt: k === 'aerial' ? 0.4 : 1.2}],
-		fx: [{type: 'impact', t: C}, {type: 'flash', t: C, dur: 0.08}, ...(fA !== undefined ? [{type: 'flash' as const, t: fA, dur: 0.14}] : [])],
+		// contact: the warm impact blink only; freeze: a short cold-blue blink (no white flashes, see docs/var-edit.md §6)
+		fx: [{type: 'impact', t: C}, ...(fA !== undefined ? [{type: 'flash' as const, t: fA, dur: 0.08, color: '#9fd8ff'}] : [])],
 		cues: [
 			{t: c, id: head ? 'header' : 'kick', gain: -3},
 			{t: c + 0.25, id: k === 'aerial' ? 'crowd_swell' : 'crowd_despair', gain: -9},
@@ -1155,11 +1162,35 @@ export const duel = (
 };
 
 /**
+ * varMonitor `pushIn`: the camera's usual move until `from`, then a push that ends with the screen filling the 16:9
+ * window (match-cut into a full-frame replay on the next shot). The 16:9 window is cut out around stage
+ * (540, 960) at width 2560, so the camera centre is offset to put the screen centre (mx, my) in the middle of the
+ * window, same compensation as freezeCam in Scene.tsx.
+ */
+const monitorPushIn = (from: number, D: number, mx: number, my: number) => {
+	const f = Math.max(0.05, Math.min(from, D - 0.3));
+	const base = [
+		{t: 0, x: 520, y: 1230, zoom: 1.5},
+		{t: D * 0.6, x: mx - 110, y: my - 70, zoom: 1.95, ease: 'inOut' as const},
+	];
+	// camera at `from` on the usual path (same inOut curve as sampleTrack), held as the start of the push
+	const k = Math.min(1, f / (D * 0.6));
+	const e = ease('inOut', k);
+	const hold = f < D * 0.6 ? {t: f, x: 520 + (mx - 110 - 520) * e, y: 1230 + (my - 70 - 1230) * e, zoom: 1.5 + 0.45 * e} : {t: f, x: mx - 110, y: my - 70, zoom: 1.95};
+	// screen 480×260 at (mx, my) must cover the 2560×1440 window: zoom = max(2560/480, 1440/260) ≈ 5.54 (+1 % margin).
+	// The window (crop cx 540, cy 960) is centred on the stage centre, so the camera simply centres on the screen.
+	const Z = 5.6;
+	// arrive 0.12 s before the cut and hold, so the last frames are the full screen (the match cut)
+	const end = Math.max(f + 0.3, D - 0.12);
+	return [...base.filter((c) => c.t < f), hold, {t: end, x: mx, y: my, zoom: Z, ease: 'in' as const}, {t: D + 0.01, x: mx, y: my, zoom: Z, ease: 'linear' as const}];
+};
+
+/**
  * 18. Referee at a pitchside VAR monitor; the incident (`inner`, any shot) replays on the screen through the
  * nested ShotView (desaturated, REPLAY tag). Camera starts wide on referee + monitor and eases onto the screen
  * by 60 % of the shot. The VAR banner/verdict is NOT built in: add {type: 'var'} ui where the line speaks it.
  */
-export const varMonitor = (o: Base & {ref?: string; inner: Shot; time?: 'day' | 'dusk' | 'night'; crowdColors?: string[]; dur: number}): Shot => {
+export const varMonitor = (o: Base & {ref?: string; inner: Shot; time?: 'day' | 'dusk' | 'night'; crowdColors?: string[]; dur: number; pushIn?: {from: number}}): Shot => {
 	const ref = o.ref ?? 'referee';
 	const D = o.dur;
 	const inner: Shot = {
@@ -1178,6 +1209,7 @@ export const varMonitor = (o: Base & {ref?: string; inner: Shot; time?: 'day' | 
 		set: {type: 'stadium', time: o.time ?? 'night', crowd: o.crowdColors, hype: 0.3, blur: 4},
 		actors: [
 			{
+				id: 'referee',
 				who: ref,
 				kit: 'ref',
 				x: 300,
@@ -1187,19 +1219,24 @@ export const varMonitor = (o: Base & {ref?: string; inner: Shot; time?: 'day' | 
 				acts: [
 					{t: 0, pose: 'walk', expr: 'focused', turn: -0.45},
 					{t: Math.min(0.6, D * 0.25), pose: 'thinking', expr: 'focused', look: [0.8, -0.1], turn: 0.6},
-					{t: D * 0.7, pose: 'point', expr: 'determined', look: [0.6, 0], turn: 0.5},
+					// with pushIn the camera ends inside the screen: no late point (the hand would cross the screen)
+					...(o.pushIn ? [] : [{t: D * 0.7, pose: 'point' as const, expr: 'determined' as const, look: [0.6, 0] as [number, number], turn: 0.5}]),
 				],
 			},
 		],
 		props: [{type: 'monitor', x: mx, y: my, floor: FLOOR, inner}],
-		camera: [
+		camera: o.pushIn ? monitorPushIn(o.pushIn.from, D, mx, my) : [
 			{t: 0, x: 520, y: 1230, zoom: 1.5},
 			// ease onto the screen but keep the referee's head in the 16:9 window
 			{t: D * 0.6, x: mx - 110, y: my - 70, zoom: 1.95, ease: 'inOut'},
 			{t: D, x: mx - 100, y: my - 70, zoom: 2.02, ease: 'linear'},
 		],
 		handheld: 0.4,
-		cues: [{t: 0, id: 'whoosh', gain: -12}, ...Array.from({length: Math.max(0, Math.ceil(D) - 1)}, (_, i) => ({t: i + 0.5, id: 'tick' as const, gain: -15}))],
+		cues: [
+			{t: 0, id: 'whoosh', gain: -12},
+			...Array.from({length: Math.max(0, Math.ceil(D) - 1)}, (_, i) => ({t: i + 0.5, id: 'tick' as const, gain: -15})).filter((c) => !o.pushIn || c.t < o.pushIn.from),
+			...(o.pushIn ? [{t: Math.min(D - 0.1, o.pushIn.from + 0.5), id: 'whoosh' as const, gain: -10}] : []),
+		],
 		crop: {cx: 540, cy: 960, w: 2560},
 		transition: 'cut',
 		say: o.say,
@@ -1276,7 +1313,7 @@ export function replayFreeze(a: Shot | (ReplayFreezeOpts & {shot: Shot}), b?: Re
 		freezeCam: {t: fR, zoom: o.zoomTo ?? 1.3, dur: 0.7, ...pushAt},
 		marks,
 		filter: 'saturate(0.45) contrast(1.12) brightness(1.04)',
-		fx: [...(r.fx ?? []), {type: 'flash', t: fA, dur: 0.1}],
+		fx: [...(r.fx ?? []), {type: 'flash', t: fA, dur: 0.08, color: '#9fd8ff'}],
 		cues: [...(r.cues ?? []).filter((q) => q.t < fR), {t: fR, id: 'shutter', gain: -4}],
 	};
 }

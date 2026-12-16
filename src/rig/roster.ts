@@ -653,6 +653,11 @@ G('extra7', 'PLAYER', {face: {skin: SKIN2.olive}, hair: {color: HAIR2.dark, leng
 G('extra8', 'PLAYER', {face: {skin: SKIN2.medium}, hair: {color: HAIR2.black, texture: 'cornrows', top: 4, sides: 2}, body: {build: 1.1}});
 G('keeper', 'KEEPER', {face: {skin: SKIN2.fair, jawW: 1.05}, hair: {color: HAIR2.dark, top: 8}, body: {height: 1.1, build: 1.08}});
 G('referee', 'REF', {face: {skin: SKIN2.light, age: 0.3}, hair: {style: 'bald', color: HAIR2.dark}, acc: {outfit: 'ref'}});
+// referee looks (VAR video: Dienst, Taylor, Corver, Bin Nasser, Codesal must not share one face); use as `ref` / `who`
+G('ref_hair_dark', 'REF', {face: {skin: SKIN2.fair, age: 0.2, jawW: 1.04, browW: 7.5}, hair: {color: HAIR2.brown, hairline: -70, top: 14, front: 12, sides: 9, back: 10, length: 50, texture: 'wavy', part: -0.4}, acc: {outfit: 'ref'}});
+G('ref_moustache', 'REF', {face: {skin: SKIN2.tan, age: 0.35, cheekW: 1.04}, hair: {color: HAIR2.black, top: 5, recede: 0.45}, beard: {style: 'goatee', color: HAIR2.black, thick: 1.2, top: 30, moustache: 1}, acc: {outfit: 'ref'}});
+G('ref_grey', 'REF', {face: {skin: SKIN2.pale, age: 0.65, bags: 0.5, nasolabial: 0.6}, hair: {color: HAIR2.grey, top: 6, front: 4, recede: 0.55, sides: 3}, acc: {outfit: 'ref'}, body: {build: 1.06}});
+G('ref_young', 'REF', {face: {skin: SKIN2.brown, age: 0, noseW: 1.25}, hair: {style: 'buzz', color: HAIR2.black, texture: 'tight'}, acc: {outfit: 'ref'}, body: {build: 0.94}});
 G('linesman', 'LINESMAN', {face: {skin: SKIN2.tan}, hair: {color: HAIR2.dark, top: 6}, acc: {outfit: 'ref'}});
 G('journalist', 'REPORTER', {face: {skin: SKIN2.light}, hair: {color: HAIR2.brown, top: 8, part: -0.4}, acc: {glasses: {style: 'thin'}, outfit: 'suitGrey'}});
 G('journalist2', 'REPORTER', {face: {skin: SKIN2.brown}, hair: {style: 'buzz', color: HAIR2.black}, beard: {style: 'short', color: HAIR2.black, thick: 3}, acc: {outfit: 'jacketBlack'}});
@@ -668,5 +673,5 @@ export const GROUPS: Record<string, string[]> = {
 	players: ['pedri', 'vannistelrooy', 'scholes', 'giggs', 'zidane@1998', 'robertocarlos', 'rivaldo', 'barthez', 'xavi', 'iniesta', 'kaka', 'salah', 'firmino', 'mane', 'casillas', 'sneijder', 'bruno', 'rashford', 'henry', 'bergkamp', 'lampard', 'drogba', 'terry', 'benzema', 'vinicius', 'modric', 'mbappe', 'messi'],
 	week49: ['baggio@1994', 'ramos@2014', 'cantona@1995', 'pele@1966', 'maradona@1994', 'gerrard@2014', 'beckham@1998', 'ronaldinho@2003', 'henry@2009', 'robben@2010', 'casillas@2010', 'lewandowski@2010'],
 	week49staff: ['sacchi', 'rodgers', 'capello', 'ramsey', 'hoddle', 'simeone', 'simeone@1998', 'mourinho@2014', 'ancelotti@2014', 'ferguson@1995', 'taffarel', 'pagliuca', 'bebeto', 'romario', 'suarez', 'dembaba', 'given', 'courtois', 'eusebio'],
-	extras: ['extra1', 'extra2', 'extra3', 'extra4', 'extra5', 'extra6', 'extra7', 'extra8', 'keeper', 'referee', 'linesman', 'journalist', 'journalist2', 'agent', 'president'],
+	extras: ['extra1', 'extra2', 'extra3', 'extra4', 'extra5', 'extra6', 'extra7', 'extra8', 'keeper', 'referee', 'ref_hair_dark', 'ref_moustache', 'ref_grey', 'ref_young', 'linesman', 'journalist', 'journalist2', 'agent', 'president'],
 };

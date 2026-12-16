@@ -34,3 +34,10 @@ Freesound (filter "Creative Commons 0"), Pixabay Sound Effects, Sonniss GDC Game
 | `whoosh.wav` | real | short air whoosh for whip cuts (subtle) | [Dragon Studio, simple whoosh](https://pixabay.com/sound-effects/film-special-effects-simple-whoosh-382724/) | Pixabay Content License |
 | `paper.wav` | real | newspaper slapped on a desk | [newspaper on table 43969](https://pixabay.com/sound-effects/film-special-effects-newspaper-on-table-43969/) | Pixabay Content License |
 | `tick.wav` | real | clock tick | [clock tick 76039 (one tick)](https://pixabay.com/sound-effects/household-clock-tick-76039/) | Pixabay Content License |
+| `var_beep.wav` | synthetic | VAR "check" chime: two tones 880 → 1320 Hz, 2 × 90 ms, slight digital grit, 0.4 s | `tools/sfx/synth.py` `var_beep()` | own work (code-generated) |
+| `stamp.wav` | synthetic | heavy rubber stamp: 70–90 Hz thump + paper slap, 0.3 s | `tools/sfx/synth.py` `stamp()` | own work (code-generated) |
+| `impact.wav` | synthetic | cinematic sub hit: sine drop 60 → 35 Hz + noise burst + 1.2 s tail, 1.5 s | `tools/sfx/synth.py` `impact()` | own work (code-generated) |
+| `riser.wav` | synthetic | filtered-noise + tonal riser that ends on a clean cut, 2.0 s | `tools/sfx/synth.py` `riser_fx()` | own work (code-generated) |
+| `glitch.wav` | synthetic | bit-crushed digital stutter (glitch transitions, VAR scan), 0.25 s | `tools/sfx/synth.py` `glitch()` | own work (code-generated) |
+| `tile_flip.wav` | synthetic | split-flap board flip (the tally), 0.15 s | `tools/sfx/synth.py` `tile_flip()` | own work (code-generated) |
+| `heartbeat.wav` | synthetic | low double thump, loopable 1.6 s (review tension) | `tools/sfx/synth.py` `heartbeat()` | own work (code-generated) |

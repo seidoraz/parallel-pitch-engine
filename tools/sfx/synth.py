@@ -355,6 +355,110 @@ def tick():
     return norm(stereo(x), 0.6)
 
 
+# ------------------------------------------------------------------ VAR / edit hits (v6)
+
+def var_beep():
+    """VAR 'check' chime: two tones 880 -> 1320 Hz, 90 ms each, slight digital grit (bit-crush)"""
+    d = 0.4
+    x = np.zeros(int(d * SR))
+    for st, f in [(0.0, 880.0), (0.12, 1320.0)]:
+        tt = t(0.09)
+        tone = (np.sin(2 * np.pi * f * tt) + 0.25 * np.sin(2 * np.pi * 2 * f * tt) + 0.08 * np.sign(np.sin(2 * np.pi * f * tt)))
+        e = np.minimum(1, tt / 0.004) * np.minimum(1, (0.09 - tt) / 0.02)
+        i = int(st * SR)
+        x[i:i + len(tt)] += tone * e
+    x = np.round(x * 24) / 24  # grit
+    y = reverb(x, 0.25, 0.18, 0.25)[: len(x)]
+    return norm(y, 0.8)
+
+
+def stamp():
+    """heavy rubber stamp: 70-90 Hz thump + paper slap"""
+    d = 0.3
+    tt = t(d)
+    f = 70 + 30 * np.exp(-tt / 0.03)
+    thump = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(d, 0.001, 0.07)
+    slap = bp(noise(d), 700, 5000) * env(d, 0.0005, 0.018) * 0.7
+    knock = bp(noise(d), 200, 900) * env(d, 0.0005, 0.03) * 0.5
+    return norm(stereo(np.tanh((thump + slap + knock) * 1.8), 0.2), 0.89)
+
+
+def impact():
+    """cinematic sub hit: sine drop 60 -> 35 Hz + noise burst + 1.2 s tail"""
+    d = 1.5
+    tt = t(d)
+    f = 35 + 25 * np.exp(-tt / 0.18) + 60 * np.exp(-tt / 0.015)
+    sub = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt / 0.45)
+    burst = lp(noise(d), 2500) * env(d, 0.0005, 0.06) * 0.8
+    crack = hp(noise(d), 3000) * env(d, 0.0002, 0.01) * 0.3
+    x = np.tanh((sub * 1.3 + burst + crack) * 1.5)
+    y = reverb(x, 1.2, 0.3, 1.1)[: len(x)]
+    y *= np.minimum(1, (d - tt) / 0.2)[:, None]
+    return norm(y, 0.89)
+
+
+def riser_fx(d=2.0):
+    """filtered-noise + tonal riser, ends on a clean cut"""
+    tt = t(d)
+    x = noise(d)
+    out = np.zeros(len(x))
+    hop = 512
+    for i in range(0, len(x) - hop, hop):
+        k = i / len(x)
+        fc = 250 + 7000 * k ** 2
+        out[i:i + hop] = bp(x[max(0, i - 2048):i + hop], fc * 0.6, fc * 1.5, 2)[-hop:]
+    f = 110 * 2 ** (2.5 * tt / d)  # tonal sweep up 2.5 octaves
+    tone = (np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.4 * np.sin(2 * np.pi * np.cumsum(f * 1.5) / SR)) * 0.25
+    y = (out + tone) * (tt / d) ** 2.2
+    y[-int(0.004 * SR):] *= np.linspace(1, 0, int(0.004 * SR))
+    return norm(stereo(y, 0.7), 0.85)
+
+
+def glitch():
+    """bit-crushed digital stutter (glitch transitions, VAR scan)"""
+    d = 0.25
+    x = np.zeros(int(d * SR))
+    pos = 0
+    k = 0
+    while pos < len(x):
+        n = int((0.012 + 0.02 * rng.random()) * SR)
+        seg = np.sign(np.sin(2 * np.pi * (300 + 2400 * rng.random()) * t(n / SR))) * (0.4 + 0.6 * rng.random())
+        if k % 3 == 2:
+            seg = bp(noise(n / SR), 1000, 8000) * 1.5
+        x[pos:pos + n] = seg[: len(x) - pos]
+        pos += n + int(0.004 * SR * rng.random())
+        k += 1
+    x = np.round(x * 6) / 6
+    x = x[:: 3].repeat(3)[: len(x)]  # sample-rate crush
+    x *= np.minimum(1, (d - t(d)) / 0.03)
+    return norm(stereo(x, 0.4), 0.7)
+
+
+def tile_flip():
+    """split-flap board flip (the tally)"""
+    d = 0.15
+    x = np.zeros(int(d * SR))
+    for st, a, lo in [(0, 1.0, 1800), (0.028, 0.6, 1200), (0.05, 0.35, 900)]:
+        c = bp(noise(0.015), lo, 7000) * env(0.015, 0.0002, 0.003) * a
+        c += np.sin(2 * np.pi * 420 * t(0.015)) * env(0.015, 0.0002, 0.005) * a * 0.5
+        i = int(st * SR)
+        x[i:i + len(c)] += c
+    return norm(stereo(x, 0.3), 0.75)
+
+
+def heartbeat():
+    """low double thump ('lub-dub'), loopable 1.6 s"""
+    d = 1.6
+    x = np.zeros(int(d * SR))
+    for st, a in [(0.0, 1.0), (0.28, 0.65)]:
+        tt = t(0.25)
+        f = 45 + 25 * np.exp(-tt / 0.03)
+        thump = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt / 0.07) * np.minimum(1, tt / 0.004)
+        i = int(st * SR)
+        x[i:i + len(tt)] += lp(thump, 180) * a
+    return norm(stereo(np.tanh(x * 1.5)), 0.85)
+
+
 SOUNDS = {
     'crowd_bed': crowd_bed,
     'crowd_swell': crowd_swell,
@@ -375,6 +479,13 @@ SOUNDS = {
     'whoosh': whoosh,
     'paper': paper,
     'tick': tick,
+    'var_beep': var_beep,
+    'stamp': stamp,
+    'impact': impact,
+    'riser': riser_fx,
+    'glitch': glitch,
+    'tile_flip': tile_flip,
+    'heartbeat': heartbeat,
 }
 
 

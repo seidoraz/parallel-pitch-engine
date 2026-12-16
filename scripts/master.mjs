@@ -27,5 +27,24 @@ const m = json(ff(['-i', inp, '-af', `loudnorm=I=${I}:TP=${TP}:LRA=${LRA}:print_
 // pass 2: linear correction with the measured values
 const af = `loudnorm=I=${I}:TP=${TP}:LRA=${LRA}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true:print_format=json,aresample=48000`;
 const isWav = /\.wav$/i.test(out);
-const r = json(ff(['-i', inp, '-af', af, ...(isWav ? [] : ['-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k']), out]));
-console.log(`${inp}: ${m.input_i} LUFS (peak ${m.input_tp} dBTP) -> ${r.output_i} LUFS (peak ${r.output_tp} dBTP) -> ${out}`);
+const enc = isWav ? [] : ['-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k'];
+const r = json(ff(['-i', inp, '-af', af, ...enc, out]));
+console.log(`${inp}: ${m.input_i} LUFS (peak ${m.input_tp} dBTP) -> ${r.output_i} LUFS (peak ${r.output_tp} dBTP, ${r.normalization_type}) -> ${out}`);
+// verify the file as written (AAC encode included); when loudnorm could not stay linear and missed, trim the
+// level with one plain gain pass so the integrated loudness lands on the target
+const measure = (f) => {
+	const e = ff(['-i', f, '-af', 'ebur128=peak=true', '-f', 'null', '-']);
+	const I = Number(/I:\s+(-?[\d.]+) LUFS/.exec(e.slice(e.lastIndexOf('Summary')))?.[1]);
+	const P = Number(/Peak:\s+(-?[\d.]+) dBFS/.exec(e.slice(e.lastIndexOf('Summary')))?.[1]);
+	return {I, P};
+};
+const v = measure(out);
+if (Number.isFinite(v.I) && Math.abs(v.I - I) > 0.5) {
+	const g = (I - v.I).toFixed(2);
+	const tmp = out.replace(/\.(\w+)$/, '-fix.$1');
+	ff(['-i', out, '-af', `volume=${g}dB,alimiter=limit=${Math.pow(10, (TP - 0.5) / 20).toFixed(4)}:level=false`, ...enc, tmp]);
+	const {renameSync} = await import('node:fs');
+	renameSync(tmp, out);
+	const v2 = measure(out);
+	console.log(`  corrected ${g} dB: ${v2.I} LUFS integrated (true peak ${v2.P} dBFS)`);
+} else console.log(`  check: ${v.I} LUFS integrated (true peak ${v.P} dBFS)`);

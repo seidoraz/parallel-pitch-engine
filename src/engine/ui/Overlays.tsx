@@ -1,17 +1,24 @@
 import React from 'react';
 import {STYLE} from '../style';
 import {clamp, ease} from '../util';
+import {isNegativeVerdict} from '../sound';
+import {decideTimes, type DecideSpec} from './decide';
 
 export type UiSpec =
 	| {type: 'title'; text: string; sub?: string; t?: number; dur?: number; y?: number}
 	| {type: 'stamp'; text: string; t?: number; dur?: number; color?: string; x?: number; y?: number}
-	| {type: 'stat'; title?: string; rows: [string, string | number][]; t?: number; dur?: number; y?: number; accent?: string}
+	/** `rowAt`: reveal time of each row, seconds after `t` (default: staggered 0.25 + i*0.18) */
+	| {type: 'stat'; title?: string; rows: [string, string | number][]; t?: number; dur?: number; y?: number; accent?: string; rowAt?: number[]}
 	| {type: 'score'; home: string; away: string; hs: number; as: number; minute?: string; t?: number; dur?: number; homeColor?: string; awayColor?: string}
 	| {type: 'headline'; text: string; kicker?: string; t?: number; dur?: number}
 	| {type: 'lowerThird'; text: string; sub?: string; t?: number; dur?: number; color?: string; y?: number}
 	/** TV score bug, top-left: who plays, the score, the minute and the competition (always-on context) */
 	| {type: 'bug'; home: string; away: string; hs: number; as: number; minute?: string; event?: string; t?: number; dur?: number; homeColor?: string; awayColor?: string}
-	| {type: 'counter'; from?: number; to: number; label: string; t?: number; dur?: number; prefix?: string; suffix?: string; y?: number}
+	/**
+	 * big centred number counting from → to; or `style: 'badge'`: a corner pill "LABEL from/of" whose number flips to
+	 * `to` at `at` (seconds after `t`, default 0.4), e.g. TROPHIES IN PLAY 2/6 → 3/6
+	 */
+	| {type: 'counter'; from?: number; to: number; label: string; t?: number; dur?: number; prefix?: string; suffix?: string; y?: number; style?: 'big' | 'badge'; of?: number; at?: number; corner?: 'tl' | 'tr' | 'bl' | 'br'; color?: string}
 	| {type: 'versus'; left: string; right: string; t?: number; dur?: number; leftColor?: string; rightColor?: string}
 	/** TV replay bug: blinking REPLAY badge + frame corners */
 	| {type: 'replay'; t?: number; dur?: number; label?: string}
@@ -20,10 +27,19 @@ export type UiSpec =
 	/** big label in one half of a split screen */
 	/** chapter title card: big year, match line, chapter n/N */
 	| {type: 'chapter'; year: string; title: string; sub?: string; n?: number; of?: number; color?: string; t?: number; dur?: number}
-	/** VAR review: tinted screen, "VAR · CHECKING..." with a blinking dot, then the verdict stamp at `at` seconds */
-	| {type: 'var'; verdict: string; at?: number; color?: string; t?: number; dur?: number}
-	/** World Cup winners strip 1930-2014; flipped titles shake and turn to "?" */
-	| {type: 'tally'; items: {year: number; code: string; color: string; flipped?: boolean; hot?: boolean}[]; t?: number; dur?: number; y?: number}
+	/**
+	 * VAR review: tinted screen, "VAR · CHECKING..." with a blinking dot, then the verdict stamp at `at` seconds (after `t`)
+	 * with a tinted flash (red for NO/RED/OFFSIDE/DISALLOWED verdicts, green otherwise; `flash: false` turns it off)
+	 */
+	| {type: 'var'; verdict: string; at?: number; color?: string; t?: number; dur?: number; flash?: boolean}
+	/**
+	 * World Cup winners strip 1930-2014; flipped titles shake and turn to "?". `scale` (default 1) and `rows` (1 | 2:
+	 * a 2×10 grid centred on `y`); `deal`: tiles deal in left to right over 0.6 s; an item's `flipAt` (seconds after
+	 * `t`) animates its flip to "?" at that moment
+	 */
+	| {type: 'tally'; items: {year: number; code: string; color: string; flipped?: boolean; hot?: boolean; flipAt?: number}[]; t?: number; dur?: number; y?: number; scale?: number; rows?: 1 | 2; deal?: boolean}
+	/** "YOU'RE THE VAR": two buttons, a 3-2-1 countdown, then the answer lights up (see ./decide.ts) */
+	| DecideSpec
 	| {type: 'splitLabel'; text: string; side: 'a' | 'b'; dir?: 'v' | 'h'; color?: string; t?: number; dur?: number};
 
 type P = {W: number; H: number; t: number; shotDur: number};
@@ -85,8 +101,9 @@ export const Overlay: React.FC<P & {u: UiSpec}> = ({W, H, t, shotDur, u}) => {
 			const kk = t - t0;
 			const decided = kk >= at;
 			const blink = Math.floor(kk * 3) % 2 === 0;
-			const c = u.color ?? (/NO |RED|OFF/.test(u.verdict) ? '#ff3b3b' : '#2fe6a0');
+			const c = u.color ?? (isNegativeVerdict(u.verdict) ? '#ff3b3b' : '#2fe6a0');
 			const pop = decided ? ease('back', clamp((kk - at) / 0.25)) : 0;
+			const fl = decided && u.flash !== false ? 1 - clamp((kk - at) / 0.22) : 0;
 			const bw = 760 * s;
 			const bh = 150 * s;
 			return (
@@ -103,6 +120,7 @@ export const Overlay: React.FC<P & {u: UiSpec}> = ({W, H, t, shotDur, u}) => {
 							{decided ? 'VAR · DECISION' : 'VAR · CHECKING...'}
 						</text>
 					</g>
+					{fl > 0 && <rect x={0} y={0} width={W} height={H} fill={c} opacity={0.6 * ease('out', fl)} />}
 					{decided && (
 						<g transform={`translate(${W / 2},${H * 0.5}) scale(${pop}) rotate(-6)`}>
 							<rect x={-bw / 2} y={-bh / 2} width={bw} height={bh} rx={18 * s} fill={c} stroke={STYLE.outline} strokeWidth={10 * s} />
@@ -116,20 +134,41 @@ export const Overlay: React.FC<P & {u: UiSpec}> = ({W, H, t, shotDur, u}) => {
 		}
 		case 'tally': {
 			const n = u.items.length;
-			const gap = 8 * s;
-			const cw = Math.min(110 * s, (W * 0.94 - gap * (n - 1)) / n);
-			const x0 = (W - (cw * n + gap * (n - 1))) / 2;
-			const y = u.y ?? H * 0.05;
-			const k = ease('out', L.i);
+			const rows = u.rows ?? 1;
+			const per = Math.ceil(n / rows);
+			const sc = u.scale ?? 1;
+			const gap = 8 * s * sc;
+			const cw = Math.min(110 * s * sc, (W * 0.94 - gap * (per - 1)) / per);
+			const ch = cw * 1.15;
+			const x0 = (W - (cw * per + gap * (per - 1))) / 2;
+			// one row: y = top of the strip (default 5 % down); two rows: y = centre of the grid
+			const y = rows > 1 ? (u.y ?? H / 2) - (ch * rows + gap * (rows - 1)) / 2 : (u.y ?? H * 0.05);
+			const k = u.deal ? 1 : ease('out', L.i);
+			const lt = t - t0;
 			return (
 				<g opacity={vis * k}>
 					{u.items.map((it, i) => {
-						const shake = it.flipped ? Math.sin((t - t0) * 30 + i) * 4 * s * clamp((t - t0) / 0.3) : 0;
+						const col = i % per;
+						const row = Math.floor(i / per);
+						// deal-in: each tile pops in with a small drop, left to right
+						const dk = u.deal ? ease('back', clamp((lt - i * 0.03) / 0.22)) : 1;
+						if (dk <= 0) return null;
+						// animated flip: the tile folds shut, turns to "?", opens again, then shakes
+						const fa = it.flipAt;
+						const flipped = fa !== undefined ? lt >= fa + 0.09 : !!it.flipped;
+						const fk = fa !== undefined ? clamp((lt - fa) / 0.18) : 1;
+						const sy = fa !== undefined && fk < 1 ? Math.abs(Math.cos(fk * Math.PI)) : 1;
+						const since = fa !== undefined ? lt - fa : lt;
+						const shake = flipped ? Math.sin(lt * 30 + i) * 4 * s * sc * clamp(since / 0.3) * (fa !== undefined ? Math.max(0.25, 1 - since / 1.2) : 1) : 0;
+						const pop = fa !== undefined && since >= 0 && since < 0.4 ? 1 + 0.18 * Math.sin((since / 0.4) * Math.PI) : 1;
+						const gx = x0 + col * (cw + gap) + shake;
+						const gy = y + row * (ch + gap) + (1 - dk) * -40 * s;
 						return (
-							<g key={it.year} transform={`translate(${x0 + i * (cw + gap) + shake},${y})`}>
-								<rect width={cw} height={cw * 1.15} rx={10 * s} fill={it.flipped ? '#2a2f45' : it.color} stroke={it.hot ? STYLE.accent : STYLE.outline} strokeWidth={it.hot ? 8 * s : 4 * s} />
+							<g key={it.year} transform={`translate(${gx + cw / 2},${gy + ch / 2}) scale(${dk * pop},${dk * pop * sy}) translate(${-cw / 2},${-ch / 2})`}>
+								<rect width={cw} height={ch} rx={10 * s * sc} fill={flipped ? '#2a2f45' : it.color} stroke={it.hot ? STYLE.accent : STYLE.outline} strokeWidth={(it.hot ? 8 : 4) * s * Math.sqrt(sc)} />
+								{fa !== undefined && since >= 0.09 && since < 0.5 && <rect width={cw} height={ch} rx={10 * s * sc} fill="#ffffff" opacity={0.6 * (1 - (since - 0.09) / 0.41)} />}
 								<text x={cw / 2} y={cw * 0.5} textAnchor="middle" {...txt(cw * 0.32, '#ffffff')}>
-									{it.flipped ? '?' : it.code}
+									{flipped ? '?' : it.code}
 								</text>
 								<text x={cw / 2} y={cw * 0.98} textAnchor="middle" {...txt(cw * 0.24, '#ffffff', 'none', 0)}>
 									{String(it.year).slice(2)}
@@ -185,7 +224,7 @@ export const Overlay: React.FC<P & {u: UiSpec}> = ({W, H, t, shotDur, u}) => {
 						</text>
 					)}
 					{u.rows.map(([a, b], i) => {
-						const ri = clamp((t - t0 - 0.25 - i * 0.18) / 0.3);
+						const ri = clamp((t - t0 - (u.rowAt?.[i] ?? 0.25 + i * 0.18)) / (u.rowAt ? 0.2 : 0.3));
 						const ry = (u.title ? 100 : 20) * s + i * rowH + rowH * 0.68;
 						return (
 							<g key={i} opacity={ri} transform={`translate(${(1 - ri) * 40},0)`}>
@@ -317,6 +356,41 @@ export const Overlay: React.FC<P & {u: UiSpec}> = ({W, H, t, shotDur, u}) => {
 			);
 		}
 		case 'counter': {
+			if (u.style === 'badge') {
+				const lt = t - t0;
+				const at = u.at ?? 0.4;
+				const changed = u.from === undefined || lt >= at + 0.08;
+				const v = changed ? u.to : u.from!;
+				const fk = u.from !== undefined && u.from !== u.to ? clamp((lt - at) / 0.16) : 1;
+				const sy = fk < 1 ? Math.abs(Math.cos(fk * Math.PI)) : 1;
+				const since = lt - at;
+				const pop = u.from !== undefined && u.from !== u.to && since >= 0 && since < 0.45 ? 1 + 0.2 * Math.sin((since / 0.45) * Math.PI) : 1;
+				const c = u.color ?? STYLE.accent;
+				const num = `${u.prefix ?? ''}${v}${u.of !== undefined ? `/${u.of}` : ''}${u.suffix ?? ''}`;
+				const lw = u.label.length * 30 * s + 40 * s;
+				const nw = num.length * 44 * s + 50 * s;
+				const bh = 92 * s;
+				const corner = u.corner ?? 'tr';
+				const bx = corner.endsWith('r') ? W - 48 * s - lw - nw : 48 * s;
+				const by = u.y ?? (corner.startsWith('t') ? 40 * s : H - 40 * s - bh);
+				const k = ease('back', L.i);
+				const slide = (1 - ease('out', L.i)) * (corner.endsWith('r') ? 1 : -1) * (lw + nw + 60 * s);
+				return (
+					<g opacity={vis} transform={`translate(${bx + slide},${by})`}>
+						<rect x={0} y={0} width={lw + nw} height={bh} rx={16 * s} fill="#0e1224" stroke={STYLE.outline} strokeWidth={6} opacity={0.94} />
+						<text x={22 * s} y={bh * 0.66} {...txt(44 * s, '#ffffff', 'none', 0)} letterSpacing={2 * s}>
+							{u.label}
+						</text>
+						<g transform={`translate(${lw + nw / 2 - 8 * s},${bh / 2}) scale(${pop * k},${pop * k * sy})`}>
+							<rect x={-nw / 2 + 6 * s} y={-bh / 2 + 10 * s} width={nw - 12 * s} height={bh - 20 * s} rx={12 * s} fill={c} stroke={STYLE.outline} strokeWidth={4} />
+							<text x={0} y={bh * 0.2} textAnchor="middle" {...txt(58 * s, '#0e1224', 'none', 0)}>
+								{num}
+							</text>
+						</g>
+						{since >= 0.08 && since < 0.5 && u.from !== undefined && u.from !== u.to && <rect x={0} y={0} width={lw + nw} height={bh} rx={16 * s} fill="#ffffff" opacity={0.5 * (1 - (since - 0.08) / 0.42)} />}
+					</g>
+				);
+			}
 			const from = u.from ?? 0;
 			const k = ease('out', clamp((t - t0) / Math.min(1.6, dur * 0.7)));
 			const v = Math.round(from + (u.to - from) * k);
@@ -374,6 +448,85 @@ export const Overlay: React.FC<P & {u: UiSpec}> = ({W, H, t, shotDur, u}) => {
 							{u.label}
 						</text>
 					)}
+				</g>
+			);
+		}
+		case 'decide': {
+			const lt = t - t0;
+			const tm = decideTimes(u);
+			const title = u.title ?? "YOU'RE THE VAR";
+			const n = u.options.length;
+			const cols = u.colors ?? ['#ff3b3b', '#2fe6a0', STYLE.accent];
+			const inK = ease('out', L.i);
+			const revealed = lt >= tm.reveal;
+			const hasAns = u.answer !== undefined;
+			const rk = revealed ? ease('back', clamp((lt - tm.reveal) / 0.3)) : 0;
+			// current countdown number (3-2-1) with a punchy scale-down per beat
+			const ci = tm.counts.findIndex((c, i) => lt >= c && lt < (tm.counts[i + 1] ?? tm.reveal));
+			const num = ci >= 0 ? tm.counts.length - ci : null;
+			const ck = ci >= 0 ? clamp((lt - tm.counts[ci]) / tm.step) : 0;
+			const gap = 100 * s;
+			const bw = Math.min((W * 0.86 - gap * (n - 1)) / n, (n > 2 ? 480 : 620) * s);
+			const bh = 170 * s;
+			const by = H * 0.6;
+			const fs = Math.min(88 * s, (bw * 0.86) / Math.max(4, Math.max(...u.options.map((o) => o.length)) * 0.62));
+			const pulse = !revealed || !hasAns ? 1 + 0.03 * Math.sin(lt * 9) : 1;
+			const button = (i: number) => {
+				const cx = W / 2 + (i - (n - 1) / 2) * (bw + gap);
+				const c = cols[i % cols.length];
+				const right = hasAns && u.answer === i;
+				const lit = revealed && right;
+				const dim = revealed && hasAns && !right;
+				const sc = (lit ? 1 + 0.12 * rk : dim ? 0.92 : pulse) * ease('back', clamp((lt - 0.1 - i * 0.08) / 0.3));
+				return (
+					<g key={i} transform={`translate(${cx},${by}) scale(${sc})`} opacity={dim ? 0.35 : 1}>
+						<rect x={-bw / 2 + 10 * s} y={-bh / 2 + 14 * s} width={bw} height={bh} rx={28 * s} fill="#000" opacity={0.4} />
+						<rect x={-bw / 2} y={-bh / 2} width={bw} height={bh} rx={28 * s} fill={lit ? c : '#0e1224'} stroke={lit ? '#ffffff' : c} strokeWidth={(lit ? 12 : 9) * s} />
+						<text x={0} y={fs * 0.36} textAnchor="middle" {...txt(fs, lit ? '#ffffff' : c)} strokeWidth={fs * 0.16}>
+							{u.options[i]}
+						</text>
+						{dim && <line x1={-bw / 2 + 30 * s} y1={0} x2={bw / 2 - 30 * s} y2={0} stroke="#ffffff" strokeWidth={10 * s} strokeLinecap="round" opacity={0.8} />}
+						{lit && (
+							<g transform={`translate(${bw / 2 - 10 * s},${-bh / 2 + 10 * s}) scale(${rk})`}>
+								<circle r={44 * s} fill="#ffffff" stroke={STYLE.outline} strokeWidth={6 * s} />
+								<path d={`M ${-20 * s},${0} L ${-5 * s},${16 * s} L ${22 * s},${-16 * s}`} fill="none" stroke={c} strokeWidth={11 * s} strokeLinecap="round" strokeLinejoin="round" />
+							</g>
+						)}
+					</g>
+				);
+			};
+			const fl = revealed && hasAns ? 1 - clamp((lt - tm.reveal) / 0.22) : 0;
+			const tw = title.length * 34 * s + 80 * s;
+			return (
+				<g opacity={vis}>
+					<rect x={0} y={0} width={W} height={H} fill="#050a1c" opacity={0.5 * inK} />
+					{Array.from({length: 24}, (_, i) => (
+						<rect key={i} x={0} y={(i / 24) * H} width={W} height={2} fill="#9fd8ff" opacity={0.05 * inK} />
+					))}
+					<g transform={`translate(${W / 2},${H * 0.14}) scale(${ease('back', L.i)}) rotate(-2)`}>
+						<rect x={-tw / 2} y={-62 * s} width={tw} height={112 * s} rx={20 * s} fill={STYLE.accent} stroke={STYLE.outline} strokeWidth={8 * s} />
+						<text x={0} y={22 * s} textAnchor="middle" {...txt(70 * s, '#0e1224', 'none', 0)}>
+							{title}
+						</text>
+					</g>
+					{num !== null && (
+						<g transform={`translate(${W / 2},${H * 0.36}) scale(${1.5 - 0.5 * ease('out', clamp(ck / 0.35))})`} opacity={1 - 0.6 * clamp((ck - 0.7) / 0.3)}>
+							<circle r={92 * s} fill="#0e1224" stroke="#ffffff" strokeWidth={8 * s} opacity={0.9} />
+							<circle r={92 * s} fill="none" stroke={STYLE.accent} strokeWidth={10 * s} strokeDasharray={`${2 * Math.PI * 92 * s * (1 - ck)} ${2 * Math.PI * 92 * s}`} transform="rotate(-90)" />
+							<text x={0} y={44 * s} textAnchor="middle" {...txt(130 * s, '#ffffff')} strokeWidth={16 * s}>
+								{num}
+							</text>
+						</g>
+					)}
+					{u.options.map((_, i) => button(i))}
+					{revealed && u.note && (
+						<g transform={`translate(${W / 2},${by + bh / 2 + 90 * s}) scale(${rk})`}>
+							<text textAnchor="middle" {...txt(54 * s, '#ffffff')}>
+								{u.note}
+							</text>
+						</g>
+					)}
+					{fl > 0 && <rect x={0} y={0} width={W} height={H} fill={cols[u.answer! % cols.length]} opacity={0.45 * fl} />}
 				</g>
 			);
 		}

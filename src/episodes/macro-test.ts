@@ -1,5 +1,6 @@
 import {duel, goalSequence, replay, replayFreeze, splitScreen, statReveal, varMonitor, versus} from '../engine/macros';
 import type {Episode, Shot} from '../engine/types';
+import {planShots, type PlanShot} from './var-world-cups';
 
 /** dev: the VAR-video incident macros on the 16:9 stage crop — every duel kind, the VAR monitor and the replay freeze */
 const ARG86 = {shirt: '#1d3a8f', shorts: '#111111', socks: '#1d3a8f', trim: '#ffffff', numberColor: '#ffffff'};
@@ -64,11 +65,38 @@ const shots: Shot[] = [
 	{...varMonitor({ref: 'referee', inner: trip06(2.8, 1.0), time: 'night', crowdColors: C06, dur: 2.8}), grade: 'cool'},
 ];
 
+// v6 engine features, built through the VAR plan interpreter (add / remove / punch / cuts / beat, new ui, wipe, refs)
+const T74 = {macro: 'duel', args: {a: {who: 'extra3', kit: 'netherlands1974', number: 6}, b: {who: 'extra4', kit: 'westgermany', number: 17}, kind: 'trip', contactAt: 1.3, time: 'day', crowdColors: C74, dur: 3.58}};
+const V6: PlanShot[] = ([
+	// 19: verdict with a red tinted flash, stamp + impact (auto), a shake, a punch-in; varied referee look
+	{macro: 'refereeCall.0', args: {who: 'extra4', kit: 'westgermany', ref: 'ref_moustache', time: 'day', crowdColors: C74, whistleAt: 0}, dur: 3,
+		ui: [{type: 'var', verdict: 'NO GOAL', t: 0.2, at: 1.2}], add: {shake: [{t: 1.2, amt: 1.8, dur: 0.45}]}, punch: [{t: 2.0, mul: 1.3, rot: -3}], beat: 'drop'},
+	// 20: replay -> broadcast wipe (macro default now)
+	{macro: 'replay(duel)', args: {inner: T74, speed: 0.5, label: 'REPLAY'}, dur: 3, beat: 'review'},
+	// 21: monitor push-in, grey-haired referee
+	{macro: 'varMonitor', args: {ref: 'ref_grey', inner: T74, time: 'day', crowdColors: C74, dur: 3.5, pushIn: {from: 1.6}}, dur: 3.5, grade: 'cool', ui: [{type: 'var', verdict: 'CHECKING', t: 0.2, at: 99}], beat: 'review'},
+	// 22: YOU'RE THE VAR on the 1974 trip (freezes at 1.4)
+	{...T74, dur: 5.2, ui: [{type: 'decide', options: ['PENALTY', 'DIVE'], answer: 0, t: 1.4, revealAt: 4.0, note: 'THE REAL CALL: PENALTY'}], beat: 'review'},
+	// 23: the big recount grid (2×10, scale 2, deal-in, animated flips) + TROPHIES IN PLAY badge
+	{macro: 'brandSting', args: {dur: 5, patch: {ui: []}}, dur: 5, grade: null,
+		ui: [{type: 'tally', flipped: [], hot: [1966, 1974, 1986], flips: [{year: 1966, t: 1.5}, {year: 1974, t: 2.3}, {year: 1986, t: 3.1}], t: 0.1, y: 560, scale: 2, rows: 2, deal: true},
+			{type: 'counter', style: 'badge', label: 'TROPHIES IN PLAY', from: 2, to: 3, of: 6, t: 0.3, at: 3.1}], stingAt: [1.5, 2.3, 3.1], beat: 'setup'},
+	// 24: stat rows on word times + one line split into three shots (continuation, then a 3D flyover with a punch)
+	{macro: 'statReveal', args: {who: 'maradona', kit: 'argentina1994', number: 10, title: 'SIX WHAT-IFS', rows: [['Titles back in play', '6 of 20'], ['World Cup history', '≈ 1/3']], color: '#3b1f6e', rim: '#ffd23f'}, dur: 6, crop: {cx: 540, cy: 720, w: 2200},
+		patch: {ui: []}, ui: [{type: 'stat', title: 'SIX WHAT-IFS', rows: [['Titles back in play', '6 of 20'], ['World Cup history', '≈ 1/3']], t: 0.2, rowAt: [0.8, 1.5], y: 90}, {type: 'stamp', text: 'SIX', t: 1.0, x: 1500, y: 800}], punch: [{t: 1.2, mul: 1.3}], beat: 'consequence',
+		cuts: [{at: 2.2, camera: [{t: 0, frame: 'cu', on: 'maradona', rot: -4}, {t: 1.4, frame: 'ecu', on: 'maradona', rot: -6}], ui: [{type: 'stamp', text: 'OPEN', t: 0.4, x: 1450, y: 300, color: '#2fe6a0'}]},
+			{at: 3.6, macro: 'flyover', args: {stadium: 'highbury', time: 'night', style: 'rise'}, transition: 'zoom', punch: [{t: 1.2, mul: 1.25}], ui: [{type: 'counter', from: 0, to: 30, suffix: '%', label: 'OF ALL WORLD CUPS', t: 0.05, dur: 2.0, y: 420}]}]},
+	// 25: two more referee looks side by side
+	{macro: 'splitScreen', args: {a: {macro: 'refereeCall.0', args: {who: 'extra1', kit: 'westgermany', ref: 'ref_hair_dark', time: 'day'}}, b: {macro: 'refereeCall.0', args: {who: 'extra1', kit: 'westgermany', ref: 'ref_young', time: 'night'}}, labels: ['REF A', 'REF B'], dur: 2.5}, dur: 2.5},
+	// 26: open poll, three options, no answer lit
+	{macro: 'brandSting', args: {dur: 4, patch: {ui: []}}, dur: 4, ui: [{type: 'decide', title: 'ONE TITLE GOES', options: ['1966', '1986', '1990'], colors: ['#d0161e', '#5aa9e6', '#ffffff'], t: 0.2, revealAt: 3.0, note: 'COMMENT YOUR CALL', freeze: false}]},
+] as Record<string, unknown>[]).map((p, i) => ({i, line: '', crop: null, grade: null, ...p}) as unknown as PlanShot);
+shots.push(...planShots(V6, V6.map((p) => p.dur), V6.map(() => '')).map((s) => ({...s, say: undefined})));
+
 export const macroTest: Episode = {
 	id: 'MacroTest',
 	title: 'Macro test: duel / varMonitor / replayFreeze',
 	format: 'horizontal',
 	captions: false,
-	sound: false,
 	shots,
 };

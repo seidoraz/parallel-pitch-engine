@@ -194,13 +194,15 @@ const SplitView: React.FC<{shot: Shot; words: Word[]; epGrade?: GradeName}> = ({
 	const {width: W, height: H, fps} = useVideoConfig();
 	const sp = shot.split!;
 	const h = sp.dir === 'h';
-	const k = ease('out', clamp(frame / (fps * 0.35)));
+	const segOff = shot.offset ?? 0;
+	const rr = frame / fps + segOff;
+	const k = ease('out', clamp(rr / 0.35));
 	const sl = 60; // slant of the divider (px)
 	const clipA = h ? `polygon(0 0, 100% 0, 100% ${50 - (sl / H) * 50}%, 0 ${50 + (sl / H) * 50}%)` : `polygon(0 0, ${50 + (sl / W) * 50}% 0, ${50 - (sl / W) * 50}% 100%, 0 100%)`;
 	const clipB = h ? `polygon(0 ${50 + (sl / H) * 50}%, 100% ${50 - (sl / H) * 50}%, 100% 100%, 0 100%)` : `polygon(${50 + (sl / W) * 50}% 0, 100% 0, 100% 100%, ${50 - (sl / W) * 50}% 100%)`;
 	// stacked halves show the upper-middle band of each sub-shot (where faces sit), not its centre
 	const off = (side: -1 | 1) => (h ? `translateY(${(side < 0 ? -0.22 : 0.56) * H + (1 - k) * side * H * 0.5}px)` : `translateX(${side * (W / 4) + (1 - k) * side * W * 0.5}px)`);
-	const sub = (x: Shot): Shot => ({...x, dur: shot.dur, transition: 'cut', say: undefined});
+	const sub = (x: Shot): Shot => ({...x, dur: shot.dur, transition: 'cut', say: undefined, ...(segOff ? {offset: (x.offset ?? 0) + segOff} : {})});
 	return (
 		<AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
 			<AbsoluteFill style={{clipPath: clipA}}>
@@ -220,10 +222,10 @@ const SplitView: React.FC<{shot: Shot; words: Word[]; epGrade?: GradeName}> = ({
 					<line x1={W / 2 + sl} y1={0} x2={W / 2 + sl - 2 * sl * k} y2={H * k} stroke={STYLE.accent} strokeWidth={14} strokeLinecap="round" />
 				)}
 				{(sp.labels ?? []).map((txt, i) =>
-					txt ? <Overlay key={i} W={W} H={H} t={frame / fps} shotDur={shot.dur} u={{type: 'splitLabel', text: txt, side: i ? 'b' : 'a', dir: sp.dir, color: sp.colors?.[i], t: 0.25}} /> : null,
+					txt ? <Overlay key={i} W={W} H={H} t={rr} shotDur={shot.dur + segOff} u={{type: 'splitLabel', text: txt, side: i ? 'b' : 'a', dir: sp.dir, color: sp.colors?.[i], t: 0.25}} /> : null,
 				)}
 				{(shot.ui ?? []).map((u, i) => (
-					<Overlay key={`u${i}`} W={W} H={H} t={frame / fps} shotDur={shot.dur} u={u} />
+					<Overlay key={`u${i}`} W={W} H={H} t={rr} shotDur={shot.dur + segOff} u={u} />
 				))}
 			</svg>
 		</AbsoluteFill>
@@ -299,6 +301,50 @@ const Marks: React.FC<{shot: Shot; marks: MarkSpec[]; r: number; tA: number; W: 
 	</g>
 );
 
+/** cumulative punch-in state at real shot second r */
+export const punchAt = (shot: Shot, r: number) => {
+	let mul = 1;
+	let rot = 0;
+	for (const p of shot.punch ?? []) if (r >= p.t) {
+		mul *= p.mul;
+		rot += p.rot ?? 0;
+	}
+	return {mul, rot};
+};
+
+/** frames of the replay wipe: it starts WIPE_LEAD frames before the cut and covers the cut itself */
+const WIPE_LEAD = 6;
+const WIPE_LEN = 13;
+/** broadcast replay stinger: a wide skewed accent band with the channel name sweeps right → left over the cut */
+const WipeBand: React.FC<{label?: string}> = ({label}) => {
+	const frame = useCurrentFrame();
+	const {width: VW, height: VH} = useVideoConfig();
+	const k = frame / (WIPE_LEN - 1);
+	const sk = 0.25 * VW;
+	const bw = 2.0 * VW;
+	const x = 1.25 * VW - 3.25 * VW * k;
+	const poly = (x0: number, w: number) => `${x0},0 ${x0 + w},0 ${x0 + w - sk},${VH} ${x0 - sk},${VH}`;
+	const s = Math.min(VW, VH) / 1080;
+	const text = label ?? 'PARALLEL PITCH · REPLAY';
+	return (
+		<AbsoluteFill style={{pointerEvents: 'none'}}>
+			<svg viewBox={`0 0 ${VW} ${VH}`} width={VW} height={VH}>
+				<polygon points={poly(x - 0.09 * VW, 0.09 * VW)} fill="#0e1224" />
+				<polygon points={poly(x, bw)} fill={STYLE.accent} />
+				<polygon points={poly(x + bw, 0.05 * VW)} fill="#ffffff" />
+				{[0.18, 0.5, 0.82].map((f) => (
+					<polygon key={f} points={poly(x + bw * f, 0.012 * VW)} fill="#0e1224" opacity={0.12} />
+				))}
+				<g transform={`translate(${x + bw / 2 - sk / 2},${VH / 2}) skewX(${(-Math.atan2(sk, VH) * 180) / Math.PI})`}>
+					<text x={0} y={34 * s} textAnchor="middle" fontFamily={STYLE.titleFont} fontSize={104 * s} fill="#0e1224" letterSpacing={6 * s}>
+						{text}
+					</text>
+				</g>
+			</svg>
+		</AbsoluteFill>
+	);
+};
+
 const ShotBody: React.FC<{shot: Shot; words: Word[]; first?: boolean; epGrade?: GradeName; size?: {w: number; h: number}}> = ({shot, words, first, epGrade, size}) => {
 	const frame = useCurrentFrame();
 	const vc = useVideoConfig();
@@ -316,7 +362,10 @@ const ShotBody: React.FC<{shot: Shot; words: Word[]; first?: boolean; epGrade?: 
 	const ccx = crop.cx ?? 540;
 	const ccy = crop.cy ?? 960; // cameras aim their subject at stage centre (540,960)
 	// clocks: r = real shot seconds (ui, marks, freeze push), tw = speed + warp (fx), t = tw frozen at freezeAt (world)
-	const r = frame / fps;
+	// a continuation segment (plan `cuts`) starts `offset` s into its shot
+	const off = shot.offset ?? 0;
+	const r = frame / fps + off;
+	const pun = punchAt(shot, r);
 	const {tw, tA: t} = shotClocks(shot, r);
 	const set = SETS[shot.set.type];
 	if (!set) throw new Error(`Unknown set "${shot.set.type}"`);
@@ -334,6 +383,16 @@ const ShotBody: React.FC<{shot: Shot; words: Word[]; first?: boolean; epGrade?: 
 		const dy = py - ((wide ? ccy : H / 2) - H / 2) / z;
 		return {...c, zoom: z, x: c.x + (dx - c.x) * k * 0.85, y: c.y + (dy - c.y) * k * 0.85};
 	})();
+	if (pun.mul !== 1 || pun.rot !== 0) {
+		// punch: zoom about the centre of the visible window (16:9 crop centre or the stage centre), keep it there
+		const wx = (wide ? ccx : W / 2) - W / 2;
+		const wy = (wide ? ccy : H / 2) - H / 2;
+		const z2 = cam.zoom * pun.mul;
+		cam.x = cam.x + wx / cam.zoom - wx / z2;
+		cam.y = cam.y + wy / cam.zoom - wy / z2;
+		cam.zoom = z2;
+		cam.rot += pun.rot;
+	}
 	const light = set.light(shot.set);
 	const rigLight = toLight(light);
 	const actors = [...(shot.actors ?? [])].sort((a, b) => actorPos(a, t, W, H, floor).y - actorPos(b, t, W, H, floor).y);
@@ -353,7 +412,7 @@ const ShotBody: React.FC<{shot: Shot; words: Word[]; first?: boolean; epGrade?: 
 	return (
 		<AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
 			<AbsoluteFill style={wrapStyle}>
-				{shot.arena && <AbsoluteFill><ArenaView a={shot.arena} t={t} dur={shot.dur} W={VW} H={VH} /></AbsoluteFill>}
+				{shot.arena && <AbsoluteFill style={pun.mul !== 1 || pun.rot !== 0 ? {transform: `scale(${pun.mul}) rotate(${pun.rot}deg)`} : undefined}><ArenaView a={shot.arena} t={t} dur={shot.dur + off} W={VW} H={VH} /></AbsoluteFill>}
 				<svg viewBox={`0 0 ${VW} ${VH}`} width={VW} height={VH} style={{display: 'block', position: 'absolute'}}>
 					{!shot.arena && <svg x={0} y={0} width={VW} height={VH} viewBox={wide ? `${ccx - cw / 2} ${ccy - ch / 2} ${cw} ${ch}` : `0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" overflow="hidden"><CamCtx.Provider value={{cam, W, H}}>
 						<LightCtx.Provider value={light}>
@@ -421,9 +480,9 @@ const ShotBody: React.FC<{shot: Shot; words: Word[]; first?: boolean; epGrade?: 
 						const g = shot.grade ?? epGrade ?? 'auto';
 						return g === 'auto' ? autoGrade(shot.arena ? 'stadium' : shot.set.type, (shot.arena?.time ?? shot.set.time) as string | undefined) : g;
 					})()} />
-					<ScreenFx W={VW} H={VH} t={tw} dur={shot.dur} frame={frame} fx={shot.fx ?? []} />
+					<ScreenFx W={VW} H={VH} t={tw} dur={shot.dur + off} frame={frame} fx={shot.fx ?? []} />
 					{(shot.ui ?? []).map((u, i) => (
-						<Overlay key={i} W={VW} H={VH} t={r} shotDur={shot.dur} u={u} />
+						<Overlay key={i} W={VW} H={VH} t={r} shotDur={shot.dur + off} u={u} />
 					))}
 				</svg>
 			</AbsoluteFill>
@@ -443,8 +502,8 @@ const ShotBody: React.FC<{shot: Shot; words: Word[]; first?: boolean; epGrade?: 
 			) : null}
 			{tr === 'flash' && k < 1 && <AbsoluteFill style={{background: '#fff', opacity: 1 - ease('out', k)}} />}
 			{tr === 'fade' && k < 1 && <AbsoluteFill style={{background: '#000', opacity: 1 - ease('inOut', k)}} />}
-			{(shot.sfx ?? []).map((s, i) => (
-				<Sequence key={i} from={Math.round(s.t * fps)} layout="none">
+			{(shot.sfx ?? []).filter((s) => s.t - off >= -0.001).map((s, i) => (
+				<Sequence key={i} from={Math.round((s.t - off) * fps)} layout="none">
 					<Audio src={staticFile(s.src)} volume={s.volume ?? 1} />
 				</Sequence>
 			))}
@@ -497,10 +556,13 @@ export const EpisodeView: React.FC<{ep: Episode}> = ({ep}) => {
 		return out;
 	})();
 	let from = 0;
+	const duck = ep.audio?.duckDb ?? DUCK_DB;
+	const wipes: {at: number; label?: string}[] = [];
 	return (
 		<AbsoluteFill style={{background: '#000'}}>
 			{ep.shots.map((s, i) => {
 				const d = shotFrames(s, fps);
+				if (s.transition === 'wipe' && i > 0) wipes.push({at: from, label: s.wipeLabel});
 				const el = (
 					<Sequence key={i} from={from} durationInFrames={d}>
 						<ShotView shot={s} words={perShot[i]} first={i === 0} epGrade={ep.grade} />
@@ -509,6 +571,11 @@ export const EpisodeView: React.FC<{ep: Episode}> = ({ep}) => {
 				from += d;
 				return el;
 			})}
+			{wipes.map((w, i) => (
+				<Sequence key={`w${i}`} from={Math.max(0, w.at - WIPE_LEAD)} durationInFrames={WIPE_LEN}>
+					<WipeBand label={w.label} />
+				</Sequence>
+			))}
 			{ep.captions !== false && (
 				<AbsoluteFill>
 					<svg viewBox={`0 0 ${W} ${H}`} width={W} height={H}>
@@ -518,7 +585,7 @@ export const EpisodeView: React.FC<{ep: Episode}> = ({ep}) => {
 			)}
 			{ep.audio?.voice && <Audio src={staticFile(ep.audio.voice)} />}
 			{ep.audio?.music && (
-				<Audio src={staticFile(ep.audio.music)} volume={(f) => (ep.audio?.musicVolume ?? 0.25) * dbToGain(DUCK_DB * speechAt(ep.words, f / fps))} />
+				<Audio src={staticFile(ep.audio.music)} volume={(f) => (ep.audio?.musicVolume ?? 0.25) * dbToGain(duck * speechAt(ep.words, f / fps))} />
 			)}
 			{episodeCues(ep, fps).map((c, i) => {
 				const from = Math.round(c.at * fps);
@@ -531,7 +598,7 @@ export const EpisodeView: React.FC<{ep: Episode}> = ({ep}) => {
 							volume={(f) => {
 								const t = f / fps;
 								let g = dbToGain(c.gain);
-								if (c.duck) g *= dbToGain(DUCK_DB * speechAt(ep.words, c.at + t));
+								if (c.duck) g *= dbToGain(duck * speechAt(ep.words, c.at + t));
 								if (c.fade && c.dur) g *= Math.min(1, t / c.fade, (c.dur - t) / c.fade);
 								return Math.max(0, g);
 							}}

@@ -1,6 +1,10 @@
 // Compose an episode's own background music (tools/music/compose.py) and save public/music/<Id>.mp3.
 // Sections follow the story: hook → intro, setup → tension, turn → action, consequence → triumph,
-// stats → groove, question → calm (shot heuristics for hand-built episodes).
+// stats → groove, question → calm, review → review (heartbeat), drop → drop (silence, then a boom into the next
+// section), build → build. A shot's `beat` may also name a mood directly (intro, tension, action, ...).
+// When ANY shot of an episode has a `beat`, the plan rules: shots without one keep the previous shot's mood
+// (no guessing from the shot content). Episodes with no beats at all fall back to the shot heuristics.
+// `stingAt` on a shot (shot seconds) adds a tom + kick hit at each time (e.g. every tally flip).
 // Usage: node scripts/music.mjs <Id> [--lufs -20]  (same level the old beds used; episodes play it at musicVolume ~0.45)
 import {build} from 'esbuild';
 import {execFileSync} from 'node:child_process';
@@ -25,7 +29,11 @@ const ep = EPISODES.find((e) => e.id === id);
 if (!ep) throw new Error(`no episode ${id}`);
 const fps = ep.fps ?? 30;
 
-const BEAT_MOOD = {hook: 'intro', setup: 'tension', turn: 'action', consequence: 'triumph', stats: 'groove', question: 'calm'};
+const BEAT_MOOD = {hook: 'intro', setup: 'tension', turn: 'action', consequence: 'triumph', stats: 'groove', question: 'calm', review: 'review', drop: 'drop', build: 'build'};
+const MOODS = new Set(['intro', 'tension', 'build', 'action', 'triumph', 'groove', 'calm', 'review', 'drop']);
+const moodOf = (beat) => BEAT_MOOD[beat] ?? (MOODS.has(beat) ? beat : undefined);
+const planned = ep.shots.some((s) => s.beat);
+const UNMERGED = ['drop', 'review'];
 // the loop tail (withLoop) is a short last shot: the real outro is the one before it
 const lastReal = ep.shots.length - 1 - (ep.shots[ep.shots.length - 1].dur < 0.8 ? 1 : 0);
 const guess = (s, i, n) => {
@@ -40,18 +48,24 @@ const guess = (s, i, n) => {
 	return 'build';
 };
 let t = 0;
+let prevMood = 'intro';
+const hits = [];
 const raw = ep.shots.map((s, i) => {
 	const d = Math.max(1, Math.round(s.dur * fps)) / fps;
-	const m = s.beat ? BEAT_MOOD[s.beat] : i > lastReal ? 'calm' : guess(s, i, ep.shots.length);
+	if (s.beat && !moodOf(s.beat)) throw new Error(`shot ${i}: unknown beat/mood "${s.beat}"`);
+	const m = s.beat ? moodOf(s.beat) : planned ? prevMood : i > lastReal ? 'calm' : guess(s, i, ep.shots.length);
+	prevMood = m;
+	for (const h of s.stingAt ?? []) if (h >= 0 && h < d) hits.push(+(t + h).toFixed(3));
 	const r = {start: t, end: t + d, mood: m};
 	t += d;
 	return r;
 });
-// merge neighbours with the same mood; a very short section (< 1.5 s) joins the previous one
+// merge neighbours with the same mood; a very short section (< 1.5 s) joins the previous one, except drops and
+// review beds (a 0.8 s drop is the point)
 const sections = [];
 for (const r of raw) {
 	const last = sections[sections.length - 1];
-	if (last && (last.mood === r.mood || r.end - r.start < 1.5)) last.end = r.end;
+	if (last && (last.mood === r.mood || (r.end - r.start < 1.5 && !UNMERGED.includes(r.mood) && !UNMERGED.includes(last.mood)))) last.end = r.end;
 	else sections.push({...r});
 }
 // seamless loop: compose LOOP s past the end, then fold that overhang onto the start (crossfade), so when the
@@ -59,7 +73,7 @@ for (const r of raw) {
 const LOOP = 1.2;
 const looped = ep.shots.length > 1 && ep.shots[ep.shots.length - 1].dur < 0.8; // has a withLoop tail
 if (looped) sections[sections.length - 1].end += LOOP;
-const tl = {id, total: looped ? t + LOOP : t, seed: ep.id, sections};
+const tl = {id, total: looped ? t + LOOP : t, seed: ep.id, sections, hits};
 const json = path.join(tmp, `${id}.json`);
 fs.writeFileSync(json, JSON.stringify(tl, null, 1));
 const wav = path.join(tmp, `${id}.wav`);

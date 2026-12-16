@@ -3,7 +3,10 @@ Parallel Pitch music composer: procedural background score, code only (no sample
 
 Input JSON (written by scripts/music.mjs):
   {"id": "...", "total": 27.4, "seed": "...", "sections": [{"start": 0, "end": 4.1, "mood": "intro"}, ...]}
-Moods: intro, tension, build, action, triumph, groove, calm.
+  optional "hits": [seconds, ...]  (tom + kick stings, from shot.stingAt)
+Moods: intro, tension, build, action, triumph, groove, calm, review, drop.
+  review: heartbeat tension (kick lub-dub on every bar's beats, 16th hats, dark Phrygian pad, tension arp)
+  drop:   silence (only the previous section's reverb tail); a boom lands on the first beat of the next section
 
 Sound: hybrid sports/cinematic score. Synthesised drums (kick, snare, clap, hats, toms), sub bass that
 follows the chords, detuned saw pad, plucked arpeggio, brass-like stabs, felt-piano for calm parts, risers
@@ -202,6 +205,7 @@ def piano(m, d):
 
 MINOR = [0, 2, 3, 5, 7, 8, 10]
 MAJOR = [0, 2, 4, 5, 7, 9, 11]
+PHRYGIAN = [0, 1, 3, 5, 7, 8, 10]  # semitone rub on the 2nd degree (review)
 PROG = {
     'intro': ('minor', [0, 5, 2, 6]),
     'tension': ('minor', [0, 0, 5, 4]),
@@ -210,11 +214,13 @@ PROG = {
     'triumph': ('major', [0, 4, 5, 3]),
     'groove': ('major', [0, 5, 3, 4]),
     'calm': ('major', [0, 3, 5, 4]),
+    'review': ('phrygian', [0, 0, 1, 0]),
+    'drop': ('minor', [0, 0, 0, 0]),
 }
 
 
 def chord(root, mode, deg):
-    sc = MINOR if mode == 'minor' else MAJOR
+    sc = MINOR if mode == 'minor' else PHRYGIAN if mode == 'phrygian' else MAJOR
     tones = [sc[(deg + k) % 7] + 12 * ((deg + k) // 7) for k in (0, 2, 4)]
     return [root + x for x in tones]
 
@@ -230,6 +236,8 @@ LAYERS = {
     'triumph': (1,    1,     1,    1,    1,   1,   1,    0,     1),
     'groove':  (1,    1,     1,    1,    1,   1,   0,    0,     0),
     'calm':    (0,    0,     0,    1,    1,   0,   0,    1,     0),
+    'review':  (1,    0,     1,    1,    1,   1,   0,    0,     0),
+    'drop':    (0,    0,     0,    0,    0,   0,   0,    0,     0),
 }
 
 
@@ -261,24 +269,36 @@ def compose(tl):
         buf[i:i + k] += x[:k] * gain
 
     secs = tl['sections']
-    # snap section starts to the beat grid
-    for s in secs:
-        s['qs'] = round(s['start'] / beat) * beat
+    # snap section starts to the beat grid, except at drops: a drop starts and ends exactly on its cut, so the
+    # silence and the boom after it land on the picture
+    for i, s in enumerate(secs):
+        at_drop = s['mood'] == 'drop' or (i > 0 and secs[i - 1]['mood'] == 'drop')
+        s['qs'] = s['start'] if at_drop else round(s['start'] / beat) * beat
     for si, s in enumerate(secs):
         mood = s['mood'] if s['mood'] in LAYERS else 'groove'
         mode, prog = PROG[mood]
         kk, sn, hh, bs, pd, ar, st, pn, tm = LAYERS[mood]
         a = s['qs']
         b = secs[si + 1]['qs'] if si + 1 < len(secs) else total + 0.5
-        if b - a < beat:
-            continue
-        # big hit when entering action / triumph
-        if mood in ('action', 'triumph') and si > 0:
-            put(music, boom(rng), a, 0.55)
-            put(music, HO, a, 0.5)
-        # riser into the next big section
         nxt = secs[si + 1]['mood'] if si + 1 < len(secs) else None
-        if nxt in ('action', 'triumph') and b - a > 1.2:
+        if mood == 'drop':
+            # silence; the next section enters on a boom (and a short riser inside the drop leads into it)
+            if si + 1 < len(secs):
+                put(music, boom(rng), b, 0.8)
+                put(music, HO, b, 0.45)
+                if nxt in ('action', 'triumph', 'review') and b - a > 0.6:
+                    d = min(1.2, (b - a) * 0.6)
+                    put(music, np.stack([riser(d, rng)] * 2, 1), b - d, 0.3)
+            continue
+        if b - a < beat * 0.5:
+            continue
+        prev = secs[si - 1]['mood'] if si > 0 else None
+        # big hit when entering action / triumph (not after a drop: the drop already put its boom here)
+        if mood in ('action', 'triumph') and si > 0 and prev != 'drop':
+            put(music, boom(rng), a, 0.75)
+            put(music, HO, a, 0.5)
+        # riser into the next big section, and into a review bed
+        if nxt in ('action', 'triumph', 'review') and b - a > 1.2:
             d = min(2.0, b - a)
             put(music, np.stack([riser(d, rng)] * 2, 1), b - d, 0.35)
         t = a
@@ -291,7 +311,7 @@ def compose(tl):
             if bi % 4 == 0 or t == a:
                 dur = min(bar, b - t)
                 if pd:
-                    put(music, pad_chord(ch, dur + 0.3, 0.75 if mood in ('triumph', 'action') else 0.35), t, 0.9 if mood != 'calm' else 0.7)
+                    put(music, pad_chord(ch, dur + 0.3, 0.75 if mood in ('triumph', 'action') else 0.0 if mood == 'review' else 0.35), t, 0.9 if mood != 'calm' else 0.7)
                 if pn:
                     for k, m in enumerate(ch):
                         put(music, piano(m + 12, dur), t + k * 0.12, 0.8, pan=(k - 1) * 0.3)
@@ -300,10 +320,10 @@ def compose(tl):
                 if mood in ('action', 'triumph', 'groove'):
                     for h8 in (0, 0.5):
                         put(bassbus, bass_note(bm + (12 if (h8 and step % 2) else 0), beat / 2 * 0.95, 1.6), t + h8 * beat)
-                elif bi % 2 == 0 or mood == 'tension':
-                    put(bassbus, bass_note(bm, beat * (2 if mood != 'tension' else 1) * 0.95, 1.2), t)
+                elif bi % 2 == 0 or mood in ('tension', 'review'):
+                    put(bassbus, bass_note(bm, beat * (2 if mood not in ('tension', 'review') else 1) * 0.95, 1.2), t)
             if ar:
-                pat = [0, 1, 2, 1] if mood != 'tension' else [0, 0, 1, 0]
+                pat = [0, 1, 2, 1] if mood not in ('tension', 'review') else [0, 0, 1, 0]
                 for q in range(2):
                     m = ch[pat[(bi * 2 + q) % 4]] + 12
                     put(music, pluck(m, beat / 2, 0.8 if mood in ('action', 'triumph') else 0.45), t + q * beat / 2, 0.8, pan=0.35 if q else -0.35)
@@ -312,15 +332,20 @@ def compose(tl):
             # drums
             if kk:
                 kick_on = (step % 4 == 0) or (mood in ('action', 'triumph') and step % 2 == 0) or (mood == 'groove' and step % 8 == 7)
-                if mood == 'tension':
+                if mood in ('tension', 'review'):
                     kick_on = step % 4 == 0
                 if kick_on:
                     put(drums, K, t, 1.0)
                     hits.append(t)
+                    if mood == 'review':  # heartbeat: lub-dub
+                        put(drums, K, t + 0.28 * beat, 0.6)
             if sn and step % 4 in (1, 3):
                 put(drums, S, t, 0.8)
                 put(drums, C, t, 0.45)
-            if hh:
+            if hh and mood == 'review':
+                for q in range(4):
+                    put(drums, HC, t + q * beat / 4, 0.35, pan=0.25)
+            elif hh:
                 for q in range(2 if mood != 'triumph' else 4):
                     put(drums, HC, t + q * beat / (2 if mood != 'triumph' else 4), 0.55 if q % 2 else 0.8, pan=0.25)
                 if mood in ('triumph', 'action') and step % 4 == 3:
@@ -335,6 +360,12 @@ def compose(tl):
                     put(drums, S, t + q * beat / 4, 0.25 + 0.15 * q)
             t += beat
             bi += 1
+
+    # stings from the plan (shot.stingAt): tom + kick on each, so a build climbs audibly with every hit
+    for h in tl.get('hits', []):
+        put(drums, tom(note_hz(root - 7), rng), h, 0.8)
+        put(drums, K, h, 0.9)
+        hits.append(h)
 
     # side-chain pump: music and bass duck on each kick
     env = np.ones(n)
