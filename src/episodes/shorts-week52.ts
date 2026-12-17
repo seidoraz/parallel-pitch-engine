@@ -94,11 +94,13 @@ export const ronaldinhoUnited2003 = ep('RonaldinhoUnited2003', 'What if Ronaldin
 /* ---------------- Mon 21 Dec: What if Hurst's 1966 goal was disallowed? ---------------- */
 const ENG_FRG = ['#d0161e', '#ffffff', '#111111', '#ffffff', '#1b2a6b'];
 const FRG = ['#ffffff', '#111111', '#ffffff', '#d0161e', '#ffd23f'];
-const hurstBar = goalSequence({scorer: 'hurst', kit: 'england1966', number: 10, keeper: 'keeper', keeperKit: 'gkBlack', oppKit: 'westgermany', time: 'day', crowdColors: ENG_FRG, beaten: 'barDown'})[2];
+const hurstBar = goalSequence({scorer: 'hurst', kit: 'england1966', number: 10, keeper: 'keeper', keeperKit: 'gkBlack', oppKit: 'westgermany', time: 'day', crowdColors: ENG_FRG, beaten: 'barDown', mirror: true})[2];
+// push toward a point right of the ball so the '≈ 6 CM SHORT' pill (drawn right of the line) stays in the 9:16 frame
+const hurstFreeze = replayFreeze(hurstBar, {freezeAt: 0.68, ring: 'ball', measure: {from: 'ball', to: 'goalLine', label: '≈ 6 CM SHORT'}, label: 'OXFORD STUDY', zoomTo: 1.35, dur: 4});
 export const hurstDisallowed1966 = ep('HurstDisallowed1966', "What if Hurst's 1966 goal was disallowed?", VO_HURST, [
 	fly({stadium: 'wembley1966', time: 'day', crowdColors: ENG_FRG, place: 'WEMBLEY · 1966', placeSub: 'WORLD CUP FINAL', title: 'WHAT IF...', seed: 'hurst-wembley-1966'}),
 	{...rivalReaction({who: 'hurst', kit: 'england1966', expr: 'shock'}), grade: 'retro'},
-	{...replayFreeze(hurstBar, {freezeAt: 0.68, ring: 'ball', measure: {from: 'ball', to: 'goalLine', label: '≈ 6 CM SHORT'}, label: 'OXFORD STUDY', zoomTo: 1.35, dur: 4}), grade: 'retro', transition: 'whip'},
+	{...hurstFreeze, freezeCam: {...hurstFreeze.freezeCam!, x: 520, y: 1560}, grade: 'retro', transition: 'whip'},
 	headlineInsert({text: 'ENGLAND 4-2 W. GERMANY', kicker: 'WEMBLEY · 30 JULY 1966', who: 'seeler', kit: 'westgermany', expr: 'sad', pose: 'slump', time: 'day'}),
 	{...locker({who: 'seeler', kit: 'westgermany', number: 9}, {who: 'beckenbauer', kit: 'westgermany', number: 4, tag: 'BECKENBAUER'}, '#1f2228', '#ffffff', '#111111'), transition: 'whip'},
 	...goalSequence({scorer: 'haller', kit: 'westgermany', number: 8, keeper: 'keeper', keeperKit: 'gkYellow', oppKit: 'england1966', stadium: 'wembley1966', time: 'day', crowdColors: FRG, celebrate: 'armsUp', beaten: 'front', mirror: true, lines: ['', '', '', '']}),
