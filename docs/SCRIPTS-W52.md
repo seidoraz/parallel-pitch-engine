@@ -66,7 +66,7 @@ VO 41.6 s, 90 words.
 Sources:
 - Maldini scored within the first minute (Pirlo free kick); Crespo scored twice before half-time, the 3-0 a chip over Dudek from Kaká's pass; 3-0 at half-time; Liverpool scored three in the second half (Gerrard, Šmicer, Alonso); Dudek's double save from Shevchenko 117'; Liverpool won 3-2 on penalties; Milan had six European Cups before — https://en.wikipedia.org/wiki/2005_UEFA_Champions_League_final
 - 'Six minutes of madness' — https://www.scotsman.com/sport/football/six-minutes-of-madness-in-istanbul-cost-milan-trophy-but-thrilled-all-of-europe-2473726
-- Real totals today: Milan 7 European Cups, Liverpool 6 — alt = 8 and 5. The 4-0 Crespo goal is the hypothetical alt goal (labelled by the story, not claimed as fact).
+- Real totals today: Milan 7 European Cups, Liverpool 6 (https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals) — alt = 8 and 5. The 4-0 Crespo goal is the hypothetical alt goal (labelled by the story, not claimed as fact).
 
 ## Sun 20 Dec — `RonaldinhoUnited2003`: What if Ronaldinho joined Man United in 2003?
 
