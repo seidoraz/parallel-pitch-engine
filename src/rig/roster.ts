@@ -674,6 +674,74 @@ G('journalist2', 'REPORTER', {face: {skin: SKIN2.brown}, hair: {style: 'buzz', c
 G('agent', 'AGENT', {face: {skin: SKIN2.tan, flush: 0.2}, hair: {color: HAIR2.black, top: 6, part: -0.5}, acc: {glasses: {style: 'rect', tint: '#1b1b1f'}, outfit: 'suitNavy'}, body: {build: 1.12}});
 G('president', 'PRESIDENT', {face: {skin: SKIN2.light, age: 0.6, bags: 0.6}, hair: {color: HAIR2.white, top: 5, recede: 0.7}, acc: {outfit: 'suitTie'}, body: {build: 1.15}});
 
+/* ===================== Week 52 Shorts (17-22 Dec 2026) ===================== */
+// Higuaín 2014: stocky, round full face, heavy cheeks, short dark hair, dark stubble, broad nose
+P('higuain', 'HIGUAÍN', {
+	face: {skin: SKIN2.fair, craniumW: 1.04, cheekW: 1.12, jawW: 1.1, chinW: 1.08, faceLen: 0.98, eyeW: 14, eyeH: 9, hooded: 0.45, eyeColor: '#3a2a1e', browW: 7, browAngle: -3, noseLen: 35, noseW: 1.25, noseProj: 24, mouthW: 1.0, lipUpper: 0.4, lipLower: 0.5, smileBase: 0.1},
+	hair: {color: HAIR2.dark, hairline: -74, top: 7, front: 5, sides: 2, back: 3, length: 32, texture: 'smooth', fade: true},
+	beard: {style: 'stubble', color: HAIR2.dark, thick: 1.6, top: 16, moustache: 0.5},
+	body: {height: 1.0, build: 1.12, chest: 1.06, neck: 1.1},
+});
+// Messi 2014: short hair, short dark beard
+add(variant(C.messi, 'messi@2014', {hair: {length: 40, top: 8, front: 6, sides: 3, back: 4, texture: 'smooth', fade: true, locks: undefined}, beard: {style: 'short', color: '#4e3420', thick: 2.2, top: 20, moustache: 0.5}}));
+// Kroos: pale, light-brown short hair with a side part, long calm face, tall and slim
+P('kroos', 'KROOS', {
+	face: {skin: SKIN2.pale, cheekW: 0.92, jawW: 1.0, chinW: 1.02, chinLen: 6, faceLen: 1.12, eyeW: 15, eyeH: 9.5, hooded: 0.55, eyeColor: '#6f8aa0', browW: 5, browAngle: -2, noseLen: 38, noseW: 1.0, noseProj: 25, mouthW: 0.96, lipUpper: 0.25, lipLower: 0.35},
+	hair: {color: HAIR2.light, hairline: -74, top: 8, front: 7, sides: 3, back: 4, length: 36, texture: 'smooth', part: -0.45},
+	beard: {style: 'none', color: HAIR2.light, thick: 0, top: 20, moustache: 0},
+	body: {height: 1.06, build: 0.96},
+});
+// Götze 2014: young, boyish round face, dark brown short hair pushed up
+P('gotze', 'GÖTZE', {
+	face: {skin: SKIN2.light, cheekW: 1.04, jawW: 0.96, chinW: 0.98, faceLen: 0.96, eyeW: 16, eyeH: 11, eyeColor: '#4a3a2a', browW: 6, browArch: 2, noseLen: 32, noseW: 1.0, noseProj: 21, mouthW: 1.02, smileBase: 0.15},
+	hair: {color: HAIR2.brown, hairline: -74, top: 12, front: 10, sides: 3, back: 4, length: 36, texture: 'smooth', quiff: 8, quiffDir: 0.2, fade: true},
+	beard: {style: 'none', color: HAIR2.brown, thick: 0, top: 20, moustache: 0},
+	body: {height: 0.96, build: 0.96},
+});
+// Maldini 2005: tall, olive, long dark wavy hair past the ears, strong jaw, light eyes
+P('maldini', 'MALDINI', {
+	face: {skin: SKIN2.olive, cheekW: 0.96, jawW: 1.08, chinW: 1.06, chinLen: 6, faceLen: 1.1, eyeW: 15, eyeH: 9.5, hooded: 0.45, eyeColor: '#6f8a9a', browW: 6.5, browAngle: -3, noseLen: 39, noseW: 1.08, noseProj: 27, mouthW: 1.0, cheekbones: 0.6, nasolabial: 0.4, age: 0.25},
+	hair: {color: HAIR2.dark, hairline: -72, top: 10, front: 9, sides: 9, back: 14, length: 84, texture: 'wavy', part: -0.2, frame: true},
+	beard: {style: 'stubble', color: HAIR2.dark, thick: 0.6, top: 18, moustache: 0.3},
+	body: {height: 1.1, build: 1.02},
+});
+// Crespo 2005: long face, dark hair combed back, stubble
+P('crespo', 'CRESPO', {
+	face: {skin: SKIN2.fair, cheekW: 0.94, jawW: 1.02, chinW: 1.04, chinLen: 8, faceLen: 1.14, eyeW: 14.5, eyeH: 9.5, hooded: 0.4, browW: 6.5, noseLen: 40, noseW: 1.1, noseProj: 28, mouthW: 0.98},
+	hair: {color: HAIR2.dark, hairline: -70, top: 10, front: 4, sides: 4, back: 8, length: 50, texture: 'smooth', part: 0},
+	beard: {style: 'stubble', color: HAIR2.dark, thick: 1.0, top: 18, moustache: 0.4},
+	body: {height: 1.06, build: 1.0},
+});
+// Dudek 2005: tall keeper, short dark hair, long narrow face
+P('dudek', 'DUDEK', {
+	face: {skin: SKIN2.light, cheekW: 0.9, jawW: 1.0, chinW: 1.0, chinLen: 7, faceLen: 1.14, eyeW: 14.5, eyeH: 9.5, hooded: 0.4, eyeColor: '#5a6f80', browW: 6, noseLen: 38, noseW: 1.02, noseProj: 25, mouthW: 0.98},
+	hair: {color: HAIR2.brown, hairline: -74, top: 5, front: 4, sides: 1, back: 2, length: 30, texture: 'smooth', fade: true},
+	beard: {style: 'none', color: HAIR2.brown, thick: 0, top: 20, moustache: 0},
+	body: {height: 1.12, build: 1.02},
+});
+add(variant(M.gerrard, 'gerrard@2005', {hair: {recede: 0.15, top: 8, front: 6}, face: {age: 0, nasolabial: 0.25}}));
+// Haaland at Salzburg 2019: long straight blond hair loose, no headband, clean-shaven
+add(variant(C.haaland, 'haaland@2019', {hair: {bun: undefined, length: 74, sides: 9, back: 13, top: 7, front: 7, frame: true, texture: 'smooth', headband: undefined}, beard: {style: 'none'}, face: {chinLen: 10}}));
+// West Germany 1966
+P('seeler', 'SEELER', {
+	face: {skin: SKIN2.light, cheekW: 1.06, jawW: 1.1, chinW: 1.06, faceLen: 0.98, eyeW: 14.5, eyeH: 9.5, hooded: 0.4, browW: 6.5, browAngle: -2, noseLen: 34, noseW: 1.15, noseProj: 23, mouthW: 1.04, age: 0.25, nasolabial: 0.35},
+	hair: {color: HAIR2.light, hairline: -40, recede: 0.85, top: 2, front: 1, sides: 3, back: 4, length: 24, texture: 'smooth', baldTop: -30},
+	beard: {style: 'none', color: HAIR2.light, thick: 0, top: 20, moustache: 0},
+	body: {height: 0.92, build: 1.1, chest: 1.06, neck: 1.1},
+});
+P('beckenbauer', 'BECKENBAUER', {
+	face: {skin: SKIN2.light, cheekW: 0.94, jawW: 0.98, chinW: 1.0, faceLen: 1.06, eyeW: 15, eyeH: 10, eyeColor: '#4a3a2a', browW: 6, browArch: 2, noseLen: 36, noseW: 1.0, noseProj: 24, mouthW: 1.0, smileBase: 0.1},
+	hair: {color: HAIR2.brown, hairline: -74, top: 12, front: 10, sides: 5, back: 7, length: 44, texture: 'wavy', part: -0.3},
+	beard: {style: 'none', color: HAIR2.brown, thick: 0, top: 20, moustache: 0},
+	body: {height: 1.04, build: 0.96},
+});
+P('haller', 'HALLER', {
+	face: {skin: SKIN2.fair, cheekW: 1.0, jawW: 1.02, faceLen: 1.0, eyeW: 15, eyeH: 10, browW: 6, noseLen: 35, noseW: 1.08, noseProj: 23, mouthW: 1.02},
+	hair: {color: HAIR2.dirty, hairline: -72, top: 14, front: 12, sides: 6, back: 8, length: 46, texture: 'wavy', part: 0.3},
+	beard: {style: 'none', color: HAIR2.dirty, thick: 0, top: 20, moustache: 0},
+	body: {height: 1.0, build: 1.02},
+});
+
 export const ROSTER: Record<string, Character> = {...CAST2, ...M};
 
 /** Groups for model sheets / docs. */
