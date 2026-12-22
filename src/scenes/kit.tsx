@@ -4,6 +4,7 @@ import {random} from 'remotion';
 import {ActorView} from '../engine/Scene';
 import type {ActorSpec} from '../engine/types';
 import type {Light} from '../rig/types';
+import {STYLE} from '../engine/style';
 import {clamp, ease, lerp, noise1, type EaseName} from '../engine/util';
 
 export type SceneProps = {T: number; W: number; H: number; frame: number};
@@ -64,3 +65,28 @@ export const Snow: React.FC<{T: number; W: number; H: number; n?: number; op?: n
 		})}
 	</g>
 );
+
+/** outlined title lettering */
+export const Txt: React.FC<{x: number; y: number; s: number; fill?: string; sw?: number; a?: 'middle' | 'start' | 'end'; children: React.ReactNode; op?: number; stroke?: string; ff?: string}> = ({x, y, s, fill = '#fff', sw, a = 'middle', children, op = 1, stroke = STYLE.outline, ff = STYLE.titleFont}) => (
+	<text x={x} y={y} textAnchor={a} fontFamily={ff} fontSize={s} fill={fill} stroke={stroke} strokeWidth={sw ?? s * 0.16} paintOrder="stroke" strokeLinejoin="round" opacity={op}>
+		{children}
+	</text>
+);
+
+/** falling paper confetti in screen space, burst from t0 */
+export const Confetti: React.FC<{T: number; t0: number; W: number; H: number; colors: string[]; n?: number}> = ({T, t0, W, H, colors, n = 70}) =>
+	T < t0 ? null : (
+		<g>
+			{new Array(n).fill(0).map((_, i) => {
+				const d = T - t0;
+				const x = random(`cfx${i}`) * W + Math.sin(d * 2.4 + i) * 40;
+				const y = ((random(`cfy${i}`) * H + d * (380 + 260 * random(`cfs${i}`))) % (H + 120)) - 60;
+				return <rect key={i} x={-11} y={-7} width={22} height={14} fill={colors[i % colors.length]} opacity={clamp(d * 4)} transform={`translate(${x},${y}) rotate(${d * 300 * (random(`cfr${i}`) - 0.5) + i * 40}) scale(1,${Math.cos(d * 6 + i).toFixed(2)})`} />;
+			})}
+		</g>
+	);
+
+/** pop scale 0 -> 1 with overshoot */
+export const pop = (T: number, t0: number, d = 0.25) => (T < t0 ? 0 : ease('back', clamp((T - t0) / d)));
+export const inside = (T: number, a: number, b: number) => T >= a && T < b;
+export const seg = (T: number, a: number, b: number, e: EaseName = 'inOut') => ease(e, clamp((T - a) / (b - a)));

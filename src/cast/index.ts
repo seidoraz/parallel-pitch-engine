@@ -155,6 +155,12 @@ export const KITS: Record<string, Kit> = {
 	gkPurple: {shirt: '#6d2fbf', shorts: '#111111', socks: '#6d2fbf', trim: '#ffd23f', gloves: '#ffffff', numberColor: '#ffd23f', longSleeves: true},
 	// ---- coach / staff outfits ----
 	coatBlack: {shirt: '#1f2229', shirt2: '#3a3f4a', shorts: '#1f2229', socks: '#1f2229', style: 'coat'},
+	barca2019away: {shirt: '#f4e02a', shorts: '#f4e02a', socks: '#f4e02a', trim: '#1b2a6b', numberColor: '#1b2a6b'},
+	sheffield1978: {shirt: '#d8202c', shirt2: '#ffffff', pattern: 'stripes', shorts: '#15151a', socks: '#15151a', trim: '#15151a', numberColor: '#15151a'},
+	argentinos1978: {shirt: '#d8202c', shorts: '#ffffff', socks: '#d8202c', trim: '#ffffff', numberColor: '#ffffff'},
+	mud1978: {shirt: '#2e6fc4', shorts: '#ffffff', socks: '#2e6fc4', trim: '#ffffff', numberColor: '#ffffff'},
+	ukCoat1914: {shirt: '#8a7a4e', shirt2: '#6f623d', shorts: '#6f623d', socks: '#574c30', style: 'coat'},
+	deCoat1914: {shirt: '#6f7d78', shirt2: '#54605c', shorts: '#54605c', socks: '#33393a', style: 'coat'},
 	coatGrey: {shirt: '#5a5f68', shirt2: '#22252c', shorts: '#2a2d35', socks: '#2a2d35', style: 'coat'},
 	suitNavy: {shirt: '#1f2a44', shirt2: '#f4f4f4', shorts: '#1f2a44', socks: '#1f2a44', trim: '#2a3f6b', style: 'suit'},
 	suitTie: {shirt: '#2a2d35', shirt2: '#f4f4f4', shorts: '#2a2d35', socks: '#2a2d35', trim: '#9b1c1c', style: 'suit'},

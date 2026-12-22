@@ -772,9 +772,47 @@ P('haller', 'HALLER', {
 	body: {height: 1.0, build: 1.02},
 });
 
+/* ---- Week 53: Anfield 2019, Euro 2016, Sheffield 1978 ---- */
+P('trent', 'TRENT', {
+	face: {skin: SKIN2.brown, cheekW: 0.96, jawW: 0.96, faceLen: 1.03, eyeW: 16, eyeH: 11, browW: 6, noseLen: 32, noseW: 1.2, noseProj: 20, mouthW: 1.0, lipUpper: 0.5, lipLower: 0.6},
+	hair: {color: HAIR2.black, hairline: -74, top: 9, front: 7, sides: 1, back: 2, length: 28, texture: 'tight', fade: true},
+	beard: {style: 'stubble', color: HAIR2.black, thick: 0, top: 22, moustache: 0.3},
+	body: {height: 1.0, build: 0.95},
+});
+P('origi', 'ORIGI', {
+	face: {skin: SKIN2.dark, cheekW: 1.0, jawW: 1.0, faceLen: 1.04, eyeW: 15.5, eyeH: 10.5, browW: 6, noseLen: 33, noseW: 1.3, noseProj: 20, mouthW: 1.05, lipUpper: 0.6, lipLower: 0.7},
+	hair: {color: HAIR2.black, hairline: -73, top: 5, front: 4, sides: 1, back: 2, length: 28, texture: 'tight', fade: true},
+	beard: {style: 'short', color: HAIR2.black, thick: 2, top: 22, moustache: 0.4},
+	body: {height: 1.05, build: 1.04},
+});
+P('terstegen', 'TER STEGEN', {
+	face: {skin: SKIN2.light, cheekW: 0.98, jawW: 1.05, faceLen: 1.07, eyeW: 15, eyeH: 10, eyeColor: '#6a8aa8', browW: 6, noseLen: 35, noseW: 1.05, noseProj: 23, mouthW: 1.0},
+	hair: {color: HAIR2.light, hairline: -73, top: 10, front: 9, sides: 2, back: 3, length: 30, texture: 'smooth', fade: true},
+	beard: {style: 'stubble', color: HAIR2.light, thick: 0, top: 20, moustache: 0.3},
+	body: {height: 1.07, build: 1.02},
+});
+P('payet', 'PAYET', {
+	face: {skin: SKIN2.tan, cheekW: 1.06, jawW: 1.06, faceLen: 0.98, eyeW: 15, eyeH: 10, browW: 7, noseLen: 33, noseW: 1.2, noseProj: 22, mouthW: 1.04, lipUpper: 0.45, lipLower: 0.55},
+	hair: {color: HAIR2.black, hairline: -72, top: 7, front: 7, sides: 1, back: 2, length: 28, texture: 'spiky', fade: true},
+	beard: {style: 'short', color: HAIR2.black, thick: 3, top: 20, moustache: 0.6},
+	body: {height: 0.98, build: 1.05},
+});
+P('eder', 'ÉDER', {
+	face: {skin: SKIN2.dark, cheekW: 0.98, jawW: 1.02, faceLen: 1.06, eyeW: 15, eyeH: 10, browW: 5.5, noseLen: 34, noseW: 1.3, noseProj: 20, mouthW: 1.06, lipUpper: 0.6, lipLower: 0.7},
+	hair: {style: 'buzz', color: HAIR2.black, hairline: -73, top: 2, front: 2, sides: 1, back: 1, length: 24, texture: 'tight'},
+	beard: {style: 'stubble', color: HAIR2.black, thick: 0, top: 22, moustache: 0.3},
+	body: {height: 1.06, build: 1.06},
+});
+add(makeChar('haslam', 'HASLAM', {
+	face: {skin: '#f0c2a6', craniumW: 1.04, cheekW: 1.12, jawW: 1.12, chinW: 1.1, faceLen: 0.98, eyeW: 15, eyeH: 10, hooded: 0.4, eyeColor: '#5f7f98', browW: 6, noseLen: 34, noseW: 1.25, noseProj: 24, mouthW: 1.08, smileBase: 0.3, nasolabial: 0.8, age: 0.8, bags: 0.6, flush: 0.5},
+	hair: {color: '#b9b2a8', hairline: -78, recede: 0.5, top: 6, front: 5, sides: 4, back: 5, length: 40, texture: 'smooth', part: 0.5},
+	beard: {style: 'none'}, body: {height: 0.96, build: 1.14, chest: 1.1}, acc: {outfit: 'coatGrey'},
+}));
+
 export const ROSTER: Record<string, Character> = {...CAST2, ...M};
 
 /** Groups for model sheets / docs. */
+
 export const GROUPS: Record<string, string[]> = {
 	main: ['messi@2009', 'messi@2021', 'messi@2022', 'ronaldo@2003', 'ronaldo@2009', 'ronaldinho', 'r9', 'lewandowski@2010', 'mbappe@2017', 'robben', 'haaland@2020', 'haaland@2022', 'ibra@2000', 'gerrard', 'kolomuani', 'emimartinez', 'beckham'],
 	coaches: ['ferguson', 'pep@2009', 'rijkaard', 'koeman', 'laporta', 'pellegrini', 'allardyce', 'klopp', 'solskjaer', 'wenger', 'mourinho', 'ancelotti'],
