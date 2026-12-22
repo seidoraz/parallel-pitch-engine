@@ -156,7 +156,7 @@ export const C5: React.FC<SceneProps> = ({T, W, H}) => {
 				<g clipPath={`url(#${id})`}><rect x={x0} width={960} height={H} fill="#6d7484" /><rect x={x0} width={960} height={H} fill={bg} opacity={col} />{col > 0 && new Array(12).fill(0).map((_, i) => <path key={i} d="M0,0 L-160,-1500 L160,-1500Z" fill="#fff" opacity={0.10 * col} transform={`translate(${x0 + 480},640) rotate(${i * 30 + T * 14})`} />)}<rect x={x0} y={900} width={960} height={200} fill={col > 0.5 ? '#3b943d' : '#4d5462'} />
 					{T > t0 && <g transform={`translate(0,${(1 - pop(T, t0, 0.3)) * 400})`}><Actor a={{who: 'griezmann', kit, x: x0 + 480, y: 1090, scale: 1.12, silhouette: {color: SIL.color, rim: col > 0.5 ? '#ffd23f' : '#cfd6e4'}, acts: [{t: 0, pose: 'slump', expr: 'sad'}, {t: tO + 0.1, pose: 'armsUp', expr: 'joy'}]}} t={T} light={NIGHT} /></g>}
 					{T > tO + 0.2 && <g transform={`translate(${x0 + 480},440) scale(${pop(T, tO + 0.25)})`}>{tr}</g>}
-					{T > t0 && <Txt x={x0 + 480} y={130} s={70} fill={col > 0.5 ? '#ffd23f' : '#e6eaf2'}>{lab}</Txt>}
+					{T > t0 && <Txt x={x0 + 480} y={130} s={58} fill={col > 0.5 ? '#ffd23f' : '#e6eaf2'}>{lab}</Txt>}
 					{T > t0 + 0.35 && col < 0.5 && <g transform={`translate(${x0 + 480},290) scale(${pop(T, t0 + 0.35)})`}><rect x={-400} y={-74} width={800} height={118} rx={20} fill="#0b1022" stroke="#cfd6e4" strokeWidth={8} /><Txt x={0} y={14} s={66} sw={0}>{x0 ? 'PORTUGAL 1 – 0 ???' : 'REAL 1 – 1 ??? · PENS'}</Txt></g>}
 					{T > tL && col < 0.5 && <Stamp T={T} t0={tL + (x0 ? 0.12 : 0)} x={x0 + 480} y={800} c="#d3202f" s={1.35}>LOST</Stamp>}
 				</g>

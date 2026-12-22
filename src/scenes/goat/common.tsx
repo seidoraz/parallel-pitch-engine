@@ -78,7 +78,7 @@ export const OurCall: React.FC<{T: number; t0: number; x: number; y: number; s?:
 /** trophy icons for the running shelf */
 export const Icon: React.FC<{k: 'WC' | 'EURO' | 'CL' | 'BALL'; s?: number}> = ({k, s = 1}) => (
 	<g transform={`scale(${s})`}>
-		{k === 'BALL' ? <g transform="translate(0,-34) scale(0.6)"><GoldenBall /></g> : k === 'CL' ? <g transform="scale(0.52)"><Trophy color="#dfe6f0" /></g> : k === 'EURO' ? <g><path d="M-30,-96 H30 Q34,-44 0,-34 Q-34,-44 -30,-96Z" fill="#c9d3e2" stroke={INK} strokeWidth={8} /><rect x={-8} y={-38} width={16} height={24} fill="#c9d3e2" stroke={INK} strokeWidth={6} /><rect x={-26} y={-16} width={52} height={16} rx={4} fill="#5b6478" stroke={INK} strokeWidth={6} /></g> : <g><path d="M-16,0 L-22,-14 Q-10,-40 -20,-60 L20,-60 Q10,-40 22,-14 L16,0Z" fill="#e8a91f" stroke={INK} strokeWidth={7} /><circle cy={-74} r={25} fill="#ffd23f" stroke={INK} strokeWidth={8} /><rect x={-20} y={-14} width={40} height={14} fill="#1f8a4c" stroke={INK} strokeWidth={5} /></g>}
+		{k === 'BALL' ? <g transform="translate(0,-34) scale(0.6)"><GoldenBall /></g> : k === 'CL' ? <g transform="scale(0.4)"><Trophy color="#dfe6f0" /></g> : k === 'EURO' ? <g><path d="M-30,-96 H30 Q34,-44 0,-34 Q-34,-44 -30,-96Z" fill="#c9d3e2" stroke={INK} strokeWidth={8} /><rect x={-8} y={-38} width={16} height={24} fill="#c9d3e2" stroke={INK} strokeWidth={6} /><rect x={-26} y={-16} width={52} height={16} rx={4} fill="#5b6478" stroke={INK} strokeWidth={6} /></g> : <g><path d="M-16,0 L-22,-14 Q-10,-40 -20,-60 L20,-60 Q10,-40 22,-14 L16,0Z" fill="#e8a91f" stroke={INK} strokeWidth={7} /><circle cy={-74} r={25} fill="#ffd23f" stroke={INK} strokeWidth={8} /><rect x={-20} y={-14} width={40} height={14} fill="#1f8a4c" stroke={INK} strokeWidth={5} /></g>}
 	</g>
 );
 
@@ -95,7 +95,7 @@ export const Throne: React.FC<{T: number; rows: {name: string; color: string; ha
 					<rect width={620} height={92} rx={22} fill="#0b1022" stroke={r.color} strokeWidth={6} /><text x={22} y={60} fontFamily={F} fontSize={r.name.length > 8 ? 40 : 46} fill={r.color}>{r.name}</text>
 					{r.haul.filter((h) => T >= h.t).map((h, j) => {
 						const off = h.off !== undefined && T > h.off;
-						return <g key={j} transform={`translate(${268 + j * 58},${off ? 84 + (T - h.off!) ** 2 * 1500 : 82}) rotate(${off ? (T - h.off!) * 300 : 0}) scale(${(h.t < T - 0.4 ? 1 : pop(T, h.t, 0.3)) * 0.72})`}><Icon k={h.k} /></g>;
+						return <g key={j} transform={`translate(${290 + j * 58},${off ? 84 + (T - h.off!) ** 2 * 1500 : 82}) rotate(${off ? (T - h.off!) * 300 : 0}) scale(${(h.t < T - 0.4 ? 1 : pop(T, h.t, 0.3)) * 0.72})`}><Icon k={h.k} /></g>;
 					})}
 					{gone && <path d="M16,48 H604" stroke="#ff3b2f" strokeWidth={9} strokeLinecap="round" />}
 				</g>
