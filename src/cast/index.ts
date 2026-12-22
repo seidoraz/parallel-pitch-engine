@@ -155,6 +155,10 @@ export const KITS: Record<string, Kit> = {
 	gkPurple: {shirt: '#6d2fbf', shorts: '#111111', socks: '#6d2fbf', trim: '#ffd23f', gloves: '#ffffff', numberColor: '#ffd23f', longSleeves: true},
 	// ---- coach / staff outfits ----
 	coatBlack: {shirt: '#1f2229', shirt2: '#3a3f4a', shorts: '#1f2229', socks: '#1f2229', style: 'coat'},
+	wolfsburg2016: {shirt: '#65b32e', shorts: '#ffffff', socks: '#65b32e', trim: '#ffffff', numberColor: '#ffffff'},
+	atletico2016: {shirt: '#cb3524', shirt2: '#ffffff', pattern: 'stripes', shorts: '#1b2a6b', socks: '#cb3524', trim: '#1b2a6b', numberColor: '#1b2a6b'},
+	france2018: {shirt: '#22347a', shorts: '#ffffff', socks: '#d0202c', trim: '#c8a24a', numberColor: '#ffffff'},
+	hungary2016: {shirt: '#cd2a3e', shorts: '#ffffff', socks: '#1c7a45', trim: '#ffffff', numberColor: '#ffffff'},
 	barca2019away: {shirt: '#f4e02a', shorts: '#f4e02a', socks: '#f4e02a', trim: '#1b2a6b', numberColor: '#1b2a6b'},
 	sheffield1978: {shirt: '#d8202c', shirt2: '#ffffff', pattern: 'stripes', shorts: '#15151a', socks: '#15151a', trim: '#15151a', numberColor: '#15151a'},
 	argentinos1978: {shirt: '#d8202c', shorts: '#ffffff', socks: '#d8202c', trim: '#ffffff', numberColor: '#ffffff'},

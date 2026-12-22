@@ -7,6 +7,7 @@ import {NoOffsideScene} from './nooffside';
 import {AnfieldScene} from './anfield';
 import {SheffieldScene} from './sheffield';
 import {DominoScene} from './domino';
+import {GOAT_SCENES} from './goat';
 
 /** bespoke director scenes, by Shot.scene name */
 export const SCENES: Record<string, React.FC<SceneProps>> = {
@@ -17,4 +18,5 @@ export const SCENES: Record<string, React.FC<SceneProps>> = {
 	anfield: AnfieldScene,
 	sheffield: SheffieldScene,
 	domino: DominoScene,
+	...GOAT_SCENES,
 };

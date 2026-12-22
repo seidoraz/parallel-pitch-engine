@@ -809,6 +809,37 @@ add(makeChar('haslam', 'HASLAM', {
 	beard: {style: 'none'}, body: {height: 0.96, build: 1.14, chest: 1.1}, acc: {outfit: 'coatGrey'},
 }));
 
+/* ---- Long 2 "Messi and Ronaldo never existed" ---- */
+P('griezmann', 'GRIEZMANN', {
+	face: {skin: SKIN2.light, cheekW: 0.96, jawW: 0.94, chinW: 0.94, faceLen: 1.05, eyeW: 16, eyeH: 11, eyeColor: '#6f9fc8', browW: 5.5, browArch: 3, noseLen: 35, noseW: 1.0, noseProj: 24, mouthW: 1.02, smileBase: 0.25},
+	hair: {color: '#c79a5a', hairline: -73, top: 13, front: 12, sides: 2, back: 5, length: 44, texture: 'smooth', quiff: 12, quiffDir: 0.5, fade: true},
+	beard: {style: 'stubble', color: '#b58a50', thick: 0, top: 22, moustache: 0.3},
+	body: {height: 0.98, build: 0.95},
+});
+P('torres', 'TORRES', {
+	face: {skin: SKIN2.light, cheekW: 0.98, jawW: 0.95, faceLen: 1.03, eyeW: 16, eyeH: 11, eyeColor: '#7a6a4a', browW: 5, noseLen: 33, noseW: 1.0, noseProj: 21, mouthW: 1.0, marks: [{kind: 'dot', th: 0.35, y: 26, r: 2, mirror: true}, {kind: 'dot', th: 0.22, y: 32, r: 1.8, mirror: true}]},
+	hair: {color: '#e8c776', hairline: -72, top: 11, front: 9, sides: 7, back: 9, length: 56, texture: 'smooth', part: 0.2},
+	beard: {style: 'none'}, body: {height: 1.06, build: 0.96},
+});
+P('ribery', 'RIBÉRY', {
+	face: {skin: SKIN2.fair, cheekW: 1.02, jawW: 1.04, faceLen: 1.02, eyeW: 14.5, eyeH: 9.5, browW: 7, noseLen: 36, noseW: 1.15, noseProj: 25, mouthW: 1.05},
+	hair: {color: HAIR2.dark, hairline: -74, top: 4, front: 4, sides: 1, back: 2, length: 26, texture: 'smooth', fade: true},
+	beard: {style: 'short', color: HAIR2.dark, thick: 3, top: 20, moustache: 0.5}, body: {height: 0.95, build: 1.02},
+});
+P('vandijk', 'VAN DIJK', {
+	face: {skin: SKIN2.brown, cheekW: 1.0, jawW: 1.04, faceLen: 1.08, eyeW: 15, eyeH: 10, browW: 6, noseLen: 35, noseW: 1.2, noseProj: 22, mouthW: 1.04, lipUpper: 0.5, lipLower: 0.6},
+	hair: {color: HAIR2.black, hairline: -72, top: 8, front: 7, sides: 1, back: 4, length: 34, texture: 'tight', fade: true, bun: {y: -70, z: -44, r: 30}},
+	beard: {style: 'full', color: HAIR2.black, thick: 7, top: 16, moustache: 0.7}, body: {height: 1.14, build: 1.08},
+});
+P('falcao', 'FALCAO', {
+	face: {skin: SKIN2.tan, cheekW: 0.98, jawW: 1.02, faceLen: 1.05, eyeW: 15, eyeH: 10, browW: 7, noseLen: 35, noseW: 1.1, noseProj: 24, mouthW: 1.02},
+	hair: {color: HAIR2.black, hairline: -72, top: 11, front: 10, sides: 14, back: 24, length: 104, texture: 'wavy', part: 0, frame: true},
+	beard: {style: 'stubble', color: HAIR2.black, thick: 0, top: 20, moustache: 0.4}, body: {height: 0.98, build: 1.02},
+});
+P('wolfkeeper', 'KEEPER', {
+	face: {skin: SKIN2.light, faceLen: 1.05}, hair: {color: HAIR2.light, hairline: -72, top: 7, front: 6, sides: 2, back: 3, length: 30, texture: 'smooth'}, beard: {style: 'none'}, body: {height: 1.08, build: 1.02},
+});
+
 export const ROSTER: Record<string, Character> = {...CAST2, ...M};
 
 /** Groups for model sheets / docs. */
