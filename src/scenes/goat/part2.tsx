@@ -346,7 +346,7 @@ export const C7: React.FC<SceneProps> = ({T, W, H}) => {
 			{[380, 670, 1250, 1540].map((x, i) => <Actor key={x} a={{who: ['extra5', 'extra1', 'extra2', 'extra8'][i], kit: 'france2018', x, y: 1080, scale: 0.92, silhouette: {color: '#141a36', rim: '#7f95d8'}, acts: [{t: 0, pose: 'crossed', expr: 'calm'}, {t: tW, pose: 'armsUp', expr: 'joy'}]}} t={T + i * 0.17} light={NIGHT} />)}
 			<Man T={T} x={960} y={1110} s={1.12} pose={T > tW ? 'armsUp' : 'hips'} kit="france2018" />
 			{T > tW && <g transform={`translate(960,${lerp(1100, 410, seg(T, tW, tW + 0.25, 'back'))}) scale(3)`}><Icon k="WC" /></g>}
-			{T < tC && <g transform={`translate(1390,190) scale(${pop(T, tF + 0.1)})`}><rect x={-350} y={-80} width={700} height={130} rx={24} fill="#0b1022" stroke="#ffd23f" strokeWidth={9} /><Txt x={0} y={14} s={70} sw={0} fill="#ffd23f">FINAL: NO ARGENTINA</Txt></g>}
+			{T < tC && <g transform={`translate(1390,190) scale(${pop(T, tF + 0.1)})`}><rect x={-400} y={-80} width={800} height={130} rx={24} fill="#0b1022" stroke="#ffd23f" strokeWidth={9} /><Txt x={0} y={14} s={70} sw={0} fill="#ffd23f">FINAL: NO ARGENTINA</Txt></g>}
 			<OurCall T={T} t0={tC} x={1440} y={210} s={1.2} />
 			<Throne T={T} rows={ROWS} />
 		</g>
