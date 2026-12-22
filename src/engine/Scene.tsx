@@ -12,6 +12,7 @@ import './fonts';
 import {Look, ScreenFx, autoGrade} from './fx/Fx';
 import {PropShape, WorldProp, monitorScreen} from './props';
 import {SETS} from './sets';
+import {SCENES} from '../scenes';
 import {ArenaView} from '../world/ArenaView';
 import {actorId, actorPos, ballAt, headInfo, markPoint, shotCamera, shotClocks} from './sceneMath';
 import {LightCtx, STYLE} from './style';
@@ -31,7 +32,7 @@ export const resolveKit = (kit: string | Kit, number?: number | string): Kit => 
 	return number !== undefined ? {...k, number} : k;
 };
 
-const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number; floor: number; words: Word[]; light: Light; twos?: boolean}> = ({a, t: tReal, W, H, floor, words, light, twos = true}) => {
+export const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number; floor: number; words: Word[]; light: Light; twos?: boolean}> = ({a, t: tReal, W, H, floor, words, light, twos = true}) => {
 	// "on twos": characters update at 15 fps like hand-drawn animation; camera stays smooth
 	const t = twos ? Math.floor(tReal * 15) / 15 : tReal;
 	const ch = resolveChar(a.who);
@@ -469,7 +470,12 @@ const ShotBody: React.FC<{shot: Shot; words: Word[]; first?: boolean; epGrade?: 
 			<AbsoluteFill style={wrapStyle}>
 				{shot.arena && <AbsoluteFill style={pun.mul !== 1 || pun.rot !== 0 ? {transform: `scale(${pun.mul}) rotate(${pun.rot}deg)`} : undefined}><ArenaView a={shot.arena} t={t} dur={shot.dur + off} W={VW} H={VH} /></AbsoluteFill>}
 				<svg viewBox={`0 0 ${VW} ${VH}`} width={VW} height={VH} style={{display: 'block', position: 'absolute'}}>
-					{!shot.arena && <svg x={0} y={0} width={VW} height={VH} viewBox={wide ? `${ccx - cw / 2} ${ccy - ch / 2} ${cw} ${ch}` : `0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" overflow="hidden"><CamCtx.Provider value={{cam, W, H}}>
+					{shot.scene && (() => {
+						const Sc = SCENES[shot.scene];
+						if (!Sc) throw new Error(`Unknown scene "${shot.scene}"`);
+						return <Sc T={(shot.sceneAt ?? 0) + r} W={VW} H={VH} frame={frame} />;
+					})()}
+					{!shot.arena && !shot.scene && <svg x={0} y={0} width={VW} height={VH} viewBox={wide ? `${ccx - cw / 2} ${ccy - ch / 2} ${cw} ${ch}` : `0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" overflow="hidden"><CamCtx.Provider value={{cam, W, H}}>
 						<LightCtx.Provider value={light}>
 							<defs>
 								<filter id="dof" x="-10%" y="-10%" width="120%" height="120%">

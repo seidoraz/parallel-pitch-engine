@@ -186,6 +186,36 @@ add(
 		acc: {chew: true, outfit: 'coatBlack'},
 	}),
 );
+/* ---- Manchester United managers after Ferguson (FergieStays) ---- */
+add(makeChar('moyes', 'MOYES', {
+	face: {skin: '#f0c6ac', craniumW: 1.0, cheekW: 0.98, jawW: 0.94, chinW: 0.92, faceLen: 1.06, eyeW: 18, eyeH: 13, hooded: 0.05, eyeColor: '#5f8fb8', browW: 4, browArch: 5, noseLen: 35, noseW: 1.05, noseProj: 23, mouthW: 0.95, lipUpper: 0.2, nasolabial: 0.6, age: 0.5, bags: 0.5, flush: 0.4},
+	hair: {color: '#a8745a', hairline: -80, recede: 0.6, top: 5, front: 4, sides: 2, back: 3, length: 32, texture: 'smooth'},
+	beard: {style: 'none'}, body: {height: 1.02, build: 0.98}, acc: {outfit: 'suitTie'},
+}));
+add(makeChar('vangaal', 'VAN GAAL', {
+	face: {skin: '#efbd9e', craniumW: 1.08, cheekW: 1.14, jawW: 1.2, chinW: 1.18, faceLen: 1.0, eyeW: 14, eyeH: 9, hooded: 0.5, eyeColor: '#6b7a86', browW: 6, browArch: 1, noseLen: 36, noseW: 1.25, noseProj: 24, noseTip: 1.2, mouthW: 1.1, nasolabial: 0.8, age: 0.75, bags: 0.7, flush: 0.6},
+	hair: {color: '#c9b894', hairline: -72, recede: 0.2, top: 9, front: 8, sides: 4, back: 5, length: 40, texture: 'smooth', part: 0.45},
+	beard: {style: 'none'}, body: {height: 1.04, build: 1.12, chest: 1.12}, acc: {outfit: 'suit'},
+}));
+add(makeChar('tenhag', 'TEN HAG', {
+	face: {skin: '#efc3a6', craniumW: 1.02, cheekW: 0.98, jawW: 0.96, chinW: 0.95, faceLen: 1.05, eyeW: 15.5, eyeH: 10.5, hooded: 0.3, eyeColor: '#6a7f92', browW: 5, browArch: 2, browAngle: -4, noseLen: 36, noseW: 1.0, noseProj: 24, mouthW: 0.95, nasolabial: 0.5, age: 0.4, bags: 0.3},
+	hair: {style: 'bald', color: '#9a8a78'}, beard: {style: 'stubble', color: '#9a8a78'}, body: {height: 1.0, build: 0.98}, acc: {outfit: 'suitGrey'},
+}));
+add(makeChar('amorim', 'AMORIM', {
+	face: {skin: '#e3b08c', craniumW: 0.99, cheekW: 0.98, jawW: 1.02, chinW: 1.0, faceLen: 1.02, eyeW: 17, eyeH: 11.5, hooded: 0.2, eyeColor: '#5a3b22', browW: 8, browArch: 3, noseLen: 34, noseW: 1.05, noseProj: 23, mouthW: 1.05, smileBase: 0.15, age: 0.2},
+	hair: {color: HAIR2.dark, hairline: -72, recede: 0.25, top: 11, front: 11, sides: 3, back: 5, length: 38, texture: 'wavy', part: -0.35},
+	beard: {style: 'short', color: '#4a3a30'}, body: {height: 1.03, build: 1.0}, acc: {outfit: 'jacketBlack'},
+}));
+add(makeChar('carrick', 'CARRICK', {
+	face: {skin: '#efc3a8', craniumW: 0.98, cheekW: 0.95, jawW: 0.95, chinW: 0.96, faceLen: 1.08, eyeW: 16, eyeH: 10.5, hooded: 0.3, eyeColor: '#6a8aa8', browW: 5.5, browArch: 2, noseLen: 36, noseW: 0.98, noseProj: 23, mouthW: 0.98, age: 0.3},
+	hair: {color: '#6a5240', hairline: -74, recede: 0.35, top: 8, front: 8, sides: 2, back: 4, length: 32, texture: 'smooth', fade: true},
+	beard: {style: 'stubble', color: '#7a6250'}, body: {height: 1.05, build: 0.97}, acc: {outfit: 'suitNavy'},
+}));
+add(makeChar('pochettino', 'POCHETTINO', {
+	face: {skin: '#dfa883', craniumW: 1.03, cheekW: 1.07, jawW: 1.06, chinW: 1.05, faceLen: 1.0, eyeW: 15, eyeH: 10, hooded: 0.4, eyeColor: '#5a3b22', browW: 8, browArch: 2, noseLen: 35, noseW: 1.2, noseProj: 24, mouthW: 1.08, nasolabial: 0.6, age: 0.45, bags: 0.5},
+	hair: {color: '#33261f', hairline: -72, recede: 0.15, top: 11, front: 9, sides: 8, back: 12, length: 62, texture: 'wavy', part: 0.2},
+	beard: {style: 'stubble', color: '#4a3a30'}, body: {height: 1.0, build: 1.08, chest: 1.06}, acc: {outfit: 'coatBlack'},
+}));
 add(variant(M.ferguson, 'ferguson@2003', {}));
 
 add(

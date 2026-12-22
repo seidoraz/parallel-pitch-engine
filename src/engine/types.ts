@@ -93,6 +93,13 @@ export type Shot = {
 	dur: number;
 	/** 2D set (ignored when `arena` is given) */
 	set: {type: SetName; [k: string]: unknown};
+	/**
+	 * bespoke director scene (src/scenes registry): a hand-written React/SVG component replaces set + actors + camera.
+	 * Consecutive shots with the same `scene` share one clock (`sceneAt` = episode second this shot starts at), so a
+	 * scene can run as ONE continuous take across many voice lines while captions, music beats and cues stay per line.
+	 */
+	scene?: string;
+	sceneAt?: number;
 	/** 3D stadium shot with a flying camera (drone orbit, dive, flyover, top-down, follow) */
 	arena?: ArenaSpec;
 	actors?: ActorSpec[];
