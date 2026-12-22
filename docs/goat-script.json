@@ -10,16 +10,16 @@
     "Write your guess now."
    ],
    "speed": 1.1,
-   "gap": 0.5
+   "gap": 0.12
   },
   {
    "id": "c1_rules",
    "lines": [
     "We're keeping the real matches. We're just erasing every goal those two scored.",
-    "If that doesn't settle it, we make the call. And we'll tell you."
+    "And if that's not enough, we make the call."
    ],
    "speed": 1.1,
-   "gap": 0.5
+   "gap": 0.12
   },
   {
    "id": "c2_paper",
@@ -30,7 +30,7 @@
     "So the trophies can't tell us. The matches can. And the first one hurts Barcelona."
    ],
    "speed": 1.13,
-   "gap": 0.5
+   "gap": 0.12
   },
   {
    "id": "c3_2011",
@@ -42,7 +42,7 @@
     "Xavi can hand back that second golden ball."
    ],
    "speed": 1.1,
-   "gap": 0.5
+   "gap": 0.12
   },
   {
    "id": "c4_2012",
@@ -53,12 +53,12 @@
     "He's the king. For now."
    ],
    "speed": 1.1,
-   "gap": 0.5
+   "gap": 0.12
   },
   {
    "id": "c4b_2015",
    "speed": 1.1,
-   "gap": 0.5,
+   "gap": 0.12,
    "lines": [
     "Then 2015. Neymar's turn.",
     "Barcelona face Bayern in the semi-final. Take away Messi's two goals, and it's three-three. This time, away goals save Barcelona.",
@@ -81,7 +81,7 @@
     "Got him yet?"
    ],
    "speed": 1.1,
-   "gap": 0.5
+   "gap": 0.45
   },
   {
    "id": "c6_empire",
@@ -93,7 +93,7 @@
     "And our man had just won the World Cup, and scored in the final. We're giving him golden ball number two."
    ],
    "speed": 1.13,
-   "gap": 0.5
+   "gap": 0.12
   },
   {
    "id": "c7_2022",
@@ -104,7 +104,7 @@
     "The team they beat in the real final gets an easier one. Our call: they win it."
    ],
    "speed": 1.1,
-   "gap": 0.8
+   "gap": 0.7
   },
   {
    "id": "c8_reveal",
@@ -118,7 +118,16 @@
     "Here, nobody's laughing. The other two chairs are empty."
    ],
    "speed": 1.04,
-   "gap": 0.5
+   "gap": 0.12,
+   "minDur": [
+    1.2,
+    2.6,
+    5.0,
+    1.2,
+    1.2,
+    1.2,
+    1.2
+   ]
   },
   {
    "id": "c9_ending",
@@ -126,10 +135,11 @@
     "But there's a problem.",
     "One of his teammates grew up with Cristiano Ronaldo all over his bedroom wall.",
     "Delete Ronaldo, and what does Kylian Mbappé put up there?",
-    "Maybe nothing. Maybe he never picks up a ball."
+    "Maybe nothing. Maybe he never picks up a ball.",
+    "So who's your greatest, without them? Tell me below."
    ],
    "speed": 1.03,
-   "gap": 5.2
+   "gap": 3.6
   }
  ]
 }

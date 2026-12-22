@@ -12,7 +12,7 @@ parts, durs, words, lines, chapters, t = [], [], [], [], [], 0.0
 os.makedirs(os.path.join(ROOT, 'out', 'vo'), exist_ok=True)
 for c in spec['chapters']:
     cid = f"{eid}_{c['id']}"
-    cfg = {'id': cid, 'lines': c['lines'], 'minDur': [1.2] * len(c['lines']), 'speed': c.get('speed', 1.05), 'keepGap': 0.18}
+    cfg = {'id': cid, 'lines': c['lines'], 'minDur': c.get('minDur') or [1.2] * len(c['lines']), 'speed': c.get('speed', 1.05), 'keepGap': 0.18}
     inp = os.path.join(ROOT, 'out', 'vo', f'{cid}.in.json')
     json.dump(cfg, open(inp, 'w', encoding='utf8'))
     vo_json = os.path.join(ROOT, 'src', 'episodes', 'vo', f'{cid}.json')
