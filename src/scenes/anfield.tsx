@@ -78,7 +78,7 @@ const path = (keys: [number, number, number][], t: number, e: EaseName = 'linear
 const BARCA: {who: string; n: number; at: [number, number]; h: number; pose: string; expr: string}[] = [
 	{who: 'pique', n: 3, at: [47.4, -0.6], h: 215, pose: 'angryTalk', expr: 'angry'},
 	{who: 'extra3', n: 15, at: [45.6, -3.4], h: 60, pose: 'talk', expr: 'neutral'},
-	{who: 'extra6', n: 18, at: [44.0, 6.6], h: 200, pose: 'walk', expr: 'bored'},
+	{who: 'extra6', n: 18, at: [44.8, -6.4], h: 80, pose: 'walk', expr: 'bored'},
 	{who: 'extra1', n: 5, at: [42.2, 3.0], h: 170, pose: 'hips', expr: 'bored'},
 	{who: 'extra7', n: 22, at: [41.0, -2.0], h: 25, pose: 'shrug', expr: 'confused'},
 	{who: 'suarez', n: 9, at: [38.2, 1.0], h: 190, pose: 'angryTalk', expr: 'angry'},
@@ -203,7 +203,7 @@ export const AnfieldScene: React.FC<SceneProps> = ({T, W, H}) => {
 	return (
 		<g>
 			<g transform={`translate(${sh},${sh * 0.7})`}>
-				<World3D stadium="anfield" time="night" crowd={0.97} crowdColors={['#c8102e', '#e02238', '#ffffff', '#c8102e', '#7a0a1c']} cam={cam} W={W} H={H} t={frozen ? s : T} players={pl} ball={ball} />
+				<World3D stadium="anfield" time="night" crowd={0.97} crowdColors={['#c8102e', '#e02238', '#ffffff', '#c8102e', '#7a0a1c']} cam={cam} W={W} H={H} t={frozen ? s : T} players={pl} ball={ball} minZ={2.2} />
 				{/* freeze: nobody in yellow is looking */}
 				{inside(T, tStop + 0.6, tGo) && [...BARCA.map((b) => b.at), [51.3, 0.2] as [number, number]].map((p, i) => {
 					const h = P.p([p[0], 2.35, p[1]]);

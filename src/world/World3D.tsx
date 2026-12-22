@@ -64,9 +64,11 @@ export type World3DProps = {
 	t: number;
 	players?: ArenaPlayer[];
 	ball?: V;
+	/** extras closer to the lens than this (m) are dropped; director scenes that fly between players lower it */
+	minZ?: number;
 };
 
-export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 0.85, crowdColors = ['#c8141e', '#ffffff', '#1d2433', '#c8141e'], cam, W, H, t, players = [], ball}) => {
+export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 0.85, crowdColors = ['#c8141e', '#ffffff', '#1d2433', '#c8141e'], cam, W, H, t, players = [], ball, minZ = 5}) => {
 	const S = SKY[time];
 	const polys = useMemo(() => getPolys(stadium, time, crowd, crowdColors), [stadium, time, crowd, crowdColors]);
 	const P = new Projector(cam, W, H);
@@ -193,7 +195,7 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 	players.forEach((pl, i) => {
 		const feet = P.p([pl.at[0], 0, pl.at[1]]);
 		if (!feet) return;
-		if (i > 0 && feet[2] < 5) return; // never let an extra block the lens
+		if (i > 0 && feet[2] < minZ) return; // never let an extra block the lens
 		const ch = resolveChar(pl.who);
 		const ppm = P.ppm(feet[2]);
 		if (topView) {
