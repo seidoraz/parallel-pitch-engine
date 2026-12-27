@@ -4,7 +4,7 @@ import {random} from 'remotion';
 import {GoalShot, mood} from '../../engine/action';
 import {STYLE} from '../../engine/style';
 import {clamp, lerp} from '../../engine/util';
-import {Cup as Trophy, EuroCup, Football as Ball, GoalNet, GoldBall as GoldenBall, Erase, Grass, Rubber, Sky, Stand, WorldCup} from '../../engine/stage';
+import {Cup as Trophy, EuroCup, Football as Ball, GoalNet, GoldBall as GoldenBall, Erase, Gallery, Grass, Paint, Rays, Rubber, Sky, ThroneRoom, Stand, WorldCup} from '../../engine/stage';
 import {Actor, Txt, inside, pop, seg} from '../kit';
 
 export * from './words';
@@ -122,7 +122,7 @@ export const Dining: React.FC<React.PropsWithChildren<{T: number; front?: React.
 		{children}
 		{/* table: a closed cloth with folds */}
 		<path d="M-300,836 V1300 H2220 V836Z" fill="url(#dnD)" />
-		{new Array(24).fill(0).map((_, i) => <path key={i} d={`M${-290 + i * 108},838 Q${-262 + i * 108},1000 ${-300 + i * 108},1300 H${-236 + i * 108} Q${-216 + i * 108},1000 ${-240 + i * 108},838Z`} fill="#7d6650" opacity={0.2} />)}
+		{new Array(24).fill(0).map((_, i) => <path key={i} d={`M${-290 + i * 108},838 Q${-262 + i * 108},1000 ${-300 + i * 108},1300 H${-236 + i * 108} Q${-216 + i * 108},1000 ${-240 + i * 108},838Z`} fill="#7d6650" opacity={0.12} />)}
 		<path d="M-300,770 H2220 V838 H-300Z" fill="url(#dnT)" /><path d="M-300,770 H2220" stroke={INK} strokeWidth={7} /><path d="M-300,838 H2220" stroke="#7a6248" strokeWidth={6} /><rect x={-300} y={840} width={2520} height={26} fill="#5b452f" opacity={0.28} />
 		<path d={`M-300,852 ${new Array(42).fill(0).map(() => 'q30,26 60,0').join(' ')}`} fill="none" stroke="#c9973a" strokeWidth={6} opacity={0.75} />
 		{chairs.map((x) => <ellipse key={x} cx={x} cy={800} rx={210} ry={26} fill="#6b4a30" opacity={0.16} />)}
@@ -135,4 +135,4 @@ export const Dining: React.FC<React.PropsWithChildren<{T: number; front?: React.
 );
 export const Plate: React.FC<{x: number; y?: number}> = ({x, y = 802}) => <g transform={`translate(${x},${y})`}><ellipse cy={7} rx={104} ry={21} fill="#6b4a30" opacity={0.3} /><ellipse rx={96} ry={20} fill="#ffffff" stroke="#8d7c70" strokeWidth={4.5} /><ellipse rx={80} ry={15} fill="none" stroke="#d9a83c" strokeWidth={3} /><ellipse cy={1} rx={58} ry={10} fill="#dfe4ee" /><path d="M-128,18 V-14 M-134,-30 V-16 Q-128,-8 -122,-16 V-30 M-128,-30 V-14" stroke="#8b96aa" strokeWidth={5} fill="none" strokeLinecap="round" /><path d="M124,18 V-30 Q136,-16 128,0" stroke="#8b96aa" strokeWidth={6} fill="#b9c2d2" strokeLinecap="round" /></g>;
 export const GBall: React.FC<{x: number; y: number; s?: number; r?: number}> = ({x, y, s = 0.6, r = 0}) => <g transform={`translate(${x},${y}) rotate(${r}) scale(${s})`}><GoldenBall /></g>;
-export {GoalShot, mood, Erase, Rubber, Sky, Actor, Ball, Trophy, GoldenBall, Txt, clamp, lerp, inside, pop, seg};
+export {GoalShot, Gallery, Paint, ThroneRoom, mood, Erase, Rays, Rubber, Sky, Actor, Ball, Trophy, GoldenBall, Txt, clamp, lerp, inside, pop, seg};

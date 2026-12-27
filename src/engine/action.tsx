@@ -69,13 +69,13 @@ export type GoalShotProps = {
 	pace?: number;
 };
 export const GoalShot: React.FC<GoalShotProps> = (p) => {
-	const {T, t0, from, who, kit, number, x = 560, y = 1020, s = 1.1, dir = 1, header, at = [0.6, 0.45], keeper, gx = 1300, gy = 720, gw = 740, gh = 370, after = [], runOff = 90, colors, bg, dim = 0.3, grass, board, standY = 220, pitchY = 600, light, flight = 0.26, silhouette, children, home = true, zoom = 1, noScorer, erase = 1e9, wait, pace = 760} = p;
+	const {T, t0, from, who, kit, number, x = 560, y = 922, s = 1.04, dir = 1, header, at = [0.6, 0.45], keeper, gx = 1300, gy = 720, gw = 740, gh = 370, after = [], runOff = 90, colors, bg, dim = 0.3, grass, board, standY = 220, pitchY = 600, light, flight = 0.26, silhouette, children, home = true, zoom = 1, noScorer, erase = 1e9, wait, pace = 760} = p;
 	const mx = (v: number) => (dir > 0 ? v : 1920 - v);
 	const f = clamp((T - t0) / flight);
 	const hit = t0 + flight;
 	const X = mx(x);
-	const cx = X + dir * (header ? 62 : 112) * s; // ball at contact
-	const cy = header ? y - 640 * s : y - 30 * s;
+	const cx = X + dir * (header ? 84 : 112) * s; // ball at contact
+	const cy = header ? y - 598 * s : y - 30 * s;
 	const tx = mx(gx) + dir * at[0] * (gw / 2 - 40);
 	const ty = gy - 34 - at[1] * (gh - 66);
 	// before contact the ball rolls ahead of him / drops in from the wing; after it, flight, net, bounce

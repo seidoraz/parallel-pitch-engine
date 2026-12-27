@@ -1,3 +1,4 @@
+import {Football} from '../engine/stage';
 import React, {useMemo} from 'react';
 import {random} from 'remotion';
 import type {Kit} from '../engine/character/types';
@@ -88,11 +89,14 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 		return x1 > -50 && x0 < W + 50 && y1 > -50 && y0 < H + 50;
 	};
 	/* crowd marks anchored to the seat geometry (world space) — they move with the stand, never swim */
+	const FANSKIN = ['#e9bf9f', '#d3a07a', '#a8714e', '#6d4531', '#f0cbb0'];
 	const crowdMarks = (pts: V[], i: number, z: number) => {
 		const ppm = P.ppm(z);
 		const op = fogK(z);
 		const near = ppm > 6;
-		const n = near ? 5 : 6;
+		// as many people as fit on this piece of the stand
+		const wpx = Math.hypot(...vsub(pts[1], pts[0])) * ppm;
+		const n = Math.max(3, Math.min(near ? 16 : 9, Math.round(wpx / (0.62 * ppm))));
 		const dots: React.ReactNode[] = [];
 		for (let k = 0; k < n; k++) {
 			const u = (k + 0.2 + random(`mu${i}-${k}`) * 0.6) / n;
@@ -100,21 +104,26 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 			const a = [pts[0][0] + (pts[1][0] - pts[0][0]) * u, pts[0][1] + (pts[1][1] - pts[0][1]) * u, pts[0][2] + (pts[1][2] - pts[0][2]) * u];
 			const b = [pts[3][0] + (pts[2][0] - pts[3][0]) * u, pts[3][1] + (pts[2][1] - pts[3][1]) * u, pts[3][2] + (pts[2][2] - pts[3][2]) * u];
 			const cluster = Math.floor(i / 6);
-			const bounce = near ? Math.max(0, Math.sin(t * Math.PI * 2 * 1.8 + cluster * 1.7)) * 0.12 : 0;
-			const w: V = [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v + 0.45 + bounce, a[2] + (b[2] - a[2]) * v];
+			const bounce = near ? Math.max(0, Math.sin(t * Math.PI * 2 * 1.5 + cluster * 1.7 + k)) * 0.14 : 0;
+			const w: V = [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v + 0.62 + bounce, a[2] + (b[2] - a[2]) * v];
 			const q = P.p(w);
 			if (!q) continue;
-			const r = 0.2 * P.ppm(q[2]);
+			const r = 0.19 * P.ppm(q[2]);
 			if (r < 0.8) continue;
-			const tone = random(`mt${i}-${k}`);
-			if (near) {
-				dots.push(
-					<g key={k} opacity={op}>
-						<ellipse cx={q[0]} cy={q[1] + r * 1.9} rx={r * 1.7} ry={r * 1.1} fill="#000" opacity={0.14} />
-						<circle cx={q[0]} cy={q[1]} r={r} fill={tone < 0.3 ? '#f3e6d8' : '#fff'} opacity={tone < 0.3 ? 0.32 : 0.17} />
-					</g>,
-				);
-			} else dots.push(<circle key={k} cx={q[0]} cy={q[1]} r={r} fill={tone < 0.45 ? '#000' : '#fff'} opacity={(tone < 0.45 ? 0.16 : tone < 0.9 ? 0.14 : 0.3) * op} />);
+			if (random(`mg${i}-${k}`) > crowd) continue;
+			const c0 = crowdColors[Math.floor(random(`mc${i}-${k}`) * crowdColors.length)];
+			const c = shade(c0, -0.12 - 0.3 * random(`ms${i}-${k}`) - (S.night ? 0.12 : 0));
+			const skin = shade(FANSKIN[Math.floor(random(`mt${i}-${k}`) * FANSKIN.length)], S.night ? -0.2 : -0.05);
+			const [x, y] = q;
+			const arms = near && random(`ma${i}-${k}`) < 0.3;
+			dots.push(
+				<g key={k} opacity={op}>
+					{arms && <path d={`M${x - r * 1.3},${y + r * 1.4}L${x - r * 1.75},${y - r * 1.5}M${x + r * 1.3},${y + r * 1.4}L${x + r * 1.75},${y - r * 1.5}`} stroke={skin} strokeWidth={r * 0.62} strokeLinecap="round" />}
+					<path d={`M${x - r * 1.75},${y + r * 4.6}V${y + r * 2.2}Q${x - r * 1.6},${y + r * 1.0} ${x},${y + r * 0.9}Q${x + r * 1.6},${y + r * 1.0} ${x + r * 1.75},${y + r * 2.2}V${y + r * 4.6}Z`} fill={c} stroke="#14101c" strokeWidth={near ? r * 0.22 : 0} />
+					<circle cx={x} cy={y} r={r} fill={skin} stroke="#14101c" strokeWidth={near ? r * 0.22 : 0} />
+					{r > 3 && <path d={`M${x - r},${y - r * 0.1}A${r},${r} 0 0 1 ${x + r},${y - r * 0.1}Q${x},${y - r * 0.75} ${x - r},${y - r * 0.1}Z`} fill={['#2a1b14', '#5b3a22', '#14101c', '#8a5a2c', c][Math.floor(random(`mh${i}-${k}`) * 5)]} />}
+				</g>,
+			);
 		}
 		return dots;
 	};
@@ -142,7 +151,7 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 					<path key={i} d={d} fill="url(#w3beam)" style={{mixBlendMode: 'screen'}} />
 				) : p.seat && crowd > 0.05 && P.ppm(pr.z) > 2.2 ? (
 					<g key={i}>
-						<path d={d} fill={c} stroke={c} strokeWidth={0.5} />
+						<path d={d} fill={shade(c, -0.55)} stroke={shade(c, -0.55)} strokeWidth={0.5} />
 						{crowdMarks(p.pts, i, pr.z)}
 					</g>
 				) : p.alpha !== undefined ? (
@@ -233,7 +242,7 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 			layer: 50,
 			el: (
 				<g key={`pl${i}`} transform={`translate(${feet[0]},${feet[1]}) scale(${sc})`}>
-					<Body ch={ch} kit={pl.kit} pose={{...pose, yaw: base === 90 ? yaw : yaw + base}} e={getExpr(pl.expr ?? 'focused')} look={[0, 0]} talk={0} blink={0} t={pl.poseT} light={S.light} />
+					<Body ch={ch} kit={pl.kit} pose={{...pose, yaw: base === 90 ? yaw : pl.pose === 'shoot' ? yaw + (base - 90) * 0.6 : yaw + base}} e={getExpr(pl.expr ?? 'focused')} look={[0, 0]} talk={0} blink={0} t={pl.poseT} light={S.light} />
 				</g>
 			),
 		});
@@ -249,8 +258,7 @@ export const World3D: React.FC<World3DProps> = ({stadium, time = 'day', crowd = 
 				el: (
 					<g key="ball">
 						<ellipse cx={g[0]} cy={g[1]} rx={r * 1.2} ry={r * 0.5} fill="#000" opacity={0.3} />
-						<circle cx={q[0]} cy={q[1]} r={r} fill="#fff" stroke="#1a110e" strokeWidth={Math.max(1, r * 0.18)} />
-						<circle cx={q[0]} cy={q[1]} r={r * 0.35} fill="#1a110e" />
+						<g transform={`translate(${q[0]},${q[1]})`}>{r > 5 ? <Football r={r} rot={t * 520} /> : <circle r={r} fill="#fff" stroke="#1a110e" strokeWidth={Math.max(1, r * 0.18)} />}</g>
 					</g>
 				),
 			});

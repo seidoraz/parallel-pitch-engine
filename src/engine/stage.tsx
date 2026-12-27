@@ -33,8 +33,9 @@ const mixHex = (a: string, b: string, k: number) => {
 const Bank: React.FC<{x: number; y: number; k: number; id: string; tilt?: number}> = ({x, y, k, id, tilt = 0}) => (
 	<g transform={`translate(${x},${y}) rotate(${tilt})`}>
 		<path d="M-70,20 L-420,980 H420 L70,20Z" fill={`url(#${id}cone)`} opacity={0.5 * k} />
-		<ellipse rx={330} ry={210} fill={`url(#${id}glow)`} opacity={0.95 * k} />
+		
 		<rect x={-104} y={-40} width={208} height={80} rx={9} fill="#0b1124" stroke="#05070f" strokeWidth={6} />
+		<ellipse rx={430} ry={270} fill={`url(#${id}glow)`} opacity={k} />
 		{[0, 1].map((r) => [0, 1, 2, 3, 4].map((i) => <g key={`${r}${i}`}><circle cx={-78 + i * 39} cy={-18 + r * 36} r={14.5} fill="#ffffff" /><circle cx={-78 + i * 39} cy={-18 + r * 36} r={14.5} fill="none" stroke="#a9c8ff" strokeWidth={3} /></g>))}
 	</g>
 );
@@ -53,7 +54,7 @@ export const Stand: React.FC<{T: number; colors: string[]; y: number; rows?: num
 				<radialGradient id={`${id}glow`}><stop offset="0" stopColor="#ffffff" stopOpacity="0.95" /><stop offset="0.22" stopColor="#dbe9ff" stopOpacity="0.5" /><stop offset="0.55" stopColor="#9fc2ff" stopOpacity="0.15" /><stop offset="1" stopColor="#9fc2ff" stopOpacity="0" /></radialGradient>
 				<linearGradient id={`${id}cone`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e6f0ff" stopOpacity="0.34" /><stop offset="1" stopColor="#e6f0ff" stopOpacity="0" /></linearGradient>
 				<linearGradient id={`${id}far`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={top} stopOpacity="0.9" /><stop offset="1" stopColor={bg} stopOpacity="0.45" /></linearGradient>
-				<linearGradient id={`${id}near`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={mixHex(bg, '#04060f', 0.3)} stopOpacity={Math.min(0.92, dim + 0.42)} /><stop offset="1" stopColor={mixHex(bg, '#04060f', 0.3)} stopOpacity={Math.max(0.05, dim - 0.08)} /></linearGradient>
+				<linearGradient id={`${id}near`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={mixHex(bg, '#04060f', 0.3)} stopOpacity={Math.min(0.9, dim + 0.3)} /><stop offset="1" stopColor={mixHex(bg, '#04060f', 0.3)} stopOpacity={Math.max(0.02, dim - 0.16)} /></linearGradient>
 			</defs>
 			<rect x={-400} y={-400} width={2720} height={1900} fill={`url(#${id}sky)`} />
 			{/* upper tier */}
@@ -215,6 +216,80 @@ export const Sky: React.FC<{T: number; horizon: number; mood?: 'day' | 'dusk'; s
 		</g>
 	);
 };
+
+/** show backdrop: glowing centre, soft turning beams, dot screen, floating dust and a lit floor */
+export const Rays: React.FC<{T: number; c: string; x?: number; y?: number; spin?: number; floor?: number; n?: number}> = ({T, c, x = 960, y = 600, spin = 8, floor = 960, n = 12}) => {
+	const id = `ry${c.slice(1)}`;
+	return (
+		<g>
+			<defs>
+				<radialGradient id={`${id}b`} gradientUnits="userSpaceOnUse" cx={x} cy={y} r={1250}><stop offset="0" stopColor={mixHex(c, '#ffffff', 0.38)} /><stop offset="0.35" stopColor={mixHex(c, '#ffffff', 0.08)} /><stop offset="1" stopColor={mixHex(c, '#04040f', 0.62)} /></radialGradient>
+				<linearGradient id={`${id}r`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#fff" stopOpacity="0.2" /></linearGradient>
+				<radialGradient id={`${id}f`}><stop offset="0" stopColor={mixHex(c, '#ffffff', 0.55)} stopOpacity="0.85" /><stop offset="1" stopColor={mixHex(c, '#ffffff', 0.4)} stopOpacity="0" /></radialGradient>
+				<pattern id={`${id}d`} width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><circle cx="17" cy="17" r="4.6" fill="#fff" /></pattern>
+				<linearGradient id={`${id}m`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0.8" /><stop offset="0.45" stopColor="#fff" stopOpacity="0" /><stop offset="0.65" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#fff" stopOpacity="0.8" /></linearGradient>
+				<mask id={`${id}k`}><rect x={-200} y={-200} width={2320} height={1480} fill={`url(#${id}m)`} /></mask>
+			</defs>
+			<rect x={-300} y={-300} width={2520} height={1700} fill={`url(#${id}b)`} />
+			{new Array(n).fill(0).map((_, i) => <path key={i} d="M0,0 L-210,-1700 L210,-1700Z" fill={`url(#${id}r)`} transform={`translate(${x},${y}) rotate(${(i * 360) / n + T * spin})`} />)}
+			<rect x={-200} y={-200} width={2320} height={1480} fill={`url(#${id}d)`} mask={`url(#${id}k)`} opacity={0.1} />
+			<rect x={-300} y={floor} width={2520} height={500} fill={mixHex(c, '#04040f', 0.55)} opacity={0.85} /><rect x={-300} y={floor} width={2520} height={5} fill={mixHex(c, '#ffffff', 0.5)} opacity={0.6} />
+			<ellipse cx={x} cy={floor + 70} rx={760} ry={90} fill={`url(#${id}f)`} opacity={0.7} />
+			{new Array(26).fill(0).map((_, i) => { const q = (random(`ryq${i}`) + T * (0.04 + 0.05 * random(`ryv${i}`))) % 1; return <circle key={i} cx={random(`ryx${i}`) * 1960 - 20 + Math.sin(T * 0.7 + i) * 24} cy={1100 - q * 1150} r={2.5 + 6 * random(`ryr${i}`)} fill="#fff" opacity={0.36 * Math.sin(q * Math.PI)} />; })}
+		</g>
+	);
+};
+
+/** wood, gold, stone and light used by the indoor sets */
+export const Paint: React.FC = () => (
+	<defs>
+		<linearGradient id="pGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffe9a6" /><stop offset="0.3" stopColor="#d79a34" /><stop offset="0.65" stopColor="#8f5d17" /><stop offset="1" stopColor="#edc062" /></linearGradient>
+		<linearGradient id="pWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8a5530" /><stop offset="0.5" stopColor="#6a3d20" /><stop offset="1" stopColor="#42230f" /></linearGradient>
+		<linearGradient id="pDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a2115" /><stop offset="1" stopColor="#170b07" /></linearGradient>
+		<radialGradient id="pLamp"><stop offset="0" stopColor="#fff2c9" stopOpacity="0.95" /><stop offset="0.3" stopColor="#ffd98c" stopOpacity="0.42" /><stop offset="1" stopColor="#ffc566" stopOpacity="0" /></radialGradient>
+		<linearGradient id="pCone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff1c4" stopOpacity="0.62" /><stop offset="1" stopColor="#fff1c4" stopOpacity="0" /></linearGradient>
+		<linearGradient id="pRed" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#d8424d" /><stop offset="0.4" stopColor="#b3222f" /><stop offset="1" stopColor="#6d0f1d" /></linearGradient>
+		<linearGradient id="pStone" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#f3e3cc" /><stop offset="0.35" stopColor="#d9bf9e" /><stop offset="1" stopColor="#7e5f4b" /></linearGradient>
+		<radialGradient id="pVig" cx="0.5" cy="0.48" r="0.72"><stop offset="0.45" stopColor="#05040c" stopOpacity="0" /><stop offset="1" stopColor="#05040c" stopOpacity="0.7" /></radialGradient>
+		<pattern id="pGrain" width="260" height="38" patternUnits="userSpaceOnUse"><path d="M0,8 Q70,2 130,9 T260,8 M0,20 Q50,27 120,19 T260,21 M0,31 Q90,26 150,33 T260,31" fill="none" stroke="#1d0d06" strokeWidth="2" opacity="0.4" /></pattern>
+	</defs>
+);
+/** throne hall: columns, banners, marble steps, a carpet and the empty throne */
+export const ThroneRoom: React.FC<{T: number}> = ({T}) => (
+	<g>
+		<Paint />
+		<defs><linearGradient id="trW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a0a16" /><stop offset="0.6" stopColor="#6b1725" /><stop offset="1" stopColor="#8c2a2c" /></linearGradient></defs>
+		<rect x={-400} y={-400} width={2720} height={1900} fill="url(#trW)" />
+		{new Array(9).fill(0).map((_, i) => <path key={i} d={`M${-250 + i * 300},1000 V240 Q${-160 + i * 300},90 ${-70 + i * 300},240 V1000Z`} fill="#1b0610" opacity={0.42} />)}
+		<circle cx={960} cy={470} r={860} fill="url(#pLamp)" opacity={0.62} />
+		{[-1, 1].map((q) => [430, 790].map((d, i) => <g key={`${q}${d}`} transform={`translate(${960 + q * d},0)`}><rect x={-52} y={-60} width={104} height={960} fill="url(#pStone)" stroke={INK} strokeWidth={6} />{[-28, -4, 20].map((x) => <path key={x} d={`M${x},-60 V900`} stroke="#6b4c3a" strokeWidth={5} opacity={0.45} />)}<rect x={-74} y={862} width={148} height={56} rx={6} fill="url(#pStone)" stroke={INK} strokeWidth={6} /><rect x={-72} y={70} width={144} height={34} rx={6} fill="url(#pGold)" stroke={INK} strokeWidth={6} />{i === 0 && <g transform={`translate(${q * -2},150)`}><path d="M-46,0 H46 V300 L0,262 L-46,300Z" fill="url(#pRed)" stroke={INK} strokeWidth={6} /><path d="M-46,0 H46" stroke="url(#pGold)" strokeWidth={16} /><path d="M-26,140 L-32,104 L-14,120 L0,96 L14,120 L32,104 L26,140Z" fill="#ffd23f" /></g>}</g>))}
+		<rect x={-400} y={900} width={2720} height={500} fill="#4a1a1e" />{new Array(13).fill(0).map((_, i) => <path key={i} d={`M960,700 L${-1500 + i * 410},1400`} stroke="#e8c9a0" strokeWidth={4} opacity={0.12} />)}
+		<path d="M430,1140 L500,1010 H1420 L1490,1140Z" fill="url(#pStone)" stroke={INK} strokeWidth={7} /><path d="M520,1012 L580,920 H1340 L1400,1012Z" fill="#ead6ba" stroke={INK} strokeWidth={7} />
+		<path d="M770,1200 L800,920 H1120 L1150,1200Z" fill="url(#pRed)" /><path d="M770,1200 L800,920 M1150,1200 L1120,920" stroke="url(#pGold)" strokeWidth={12} />
+		{/* throne */}
+		<path d="M706,944 V330 Q706,214 830,206 Q960,120 1090,206 Q1214,214 1214,330 V944Z" fill="#000" opacity={0.3} transform="translate(22,14)" />
+		<path d="M700,944 V330 Q700,214 826,204 Q960,112 1094,204 Q1220,214 1220,330 V944Z" fill="url(#pGold)" stroke={INK} strokeWidth={8} />
+		<path d="M744,944 V350 Q746,262 850,250 Q960,180 1070,250 Q1174,262 1176,350 V944Z" fill="url(#pRed)" stroke="#4a0812" strokeWidth={6} />
+		{[[960, 330], [860, 400], [1060, 400], [960, 470], [860, 540], [1060, 540], [960, 610], [860, 680], [1060, 680]].map(([a, b], i) => <g key={i}><path d={`M${a},${b} l-94,66 M${a},${b} l94,66`} stroke="#5d0a17" strokeWidth={4} opacity={0.55} /><circle cx={a} cy={b} r={9} fill="#f0747c" stroke="#5d0a17" strokeWidth={4} /></g>)}
+		{[-1, 1].map((q) => <g key={q} transform={`translate(${960 + q * 258},0)`}><circle cy={300} r={30} fill="url(#mBal)" stroke={INK} strokeWidth={6} /><rect x={-34} y={690} width={68} height={250} rx={12} fill="url(#pGold)" stroke={INK} strokeWidth={7} /><circle cy={690} r={40} fill="url(#mBal)" stroke={INK} strokeWidth={7} /></g>)}
+		<Metal /><circle cx={960} cy={150} r={38} fill="url(#mBal)" stroke={INK} strokeWidth={7} />
+		{[-1, 1].map((q) => { const fl = 1 + 0.13 * Math.sin(T * 12 + q) + 0.07 * Math.sin(T * 31); return <g key={q} transform={`translate(${960 + q * 610},560)`}><circle cy={-60} r={250} fill="url(#pLamp)" opacity={0.8 * fl} /><path d="M-36,-20 H36 L18,40 H-18Z M-7,40 H7 V360 H-7Z" fill="url(#pGold)" stroke={INK} strokeWidth={6} /><path d={`M0,${-96 * fl} Q46,-46 0,-18 Q-46,-46 0,${-96 * fl}Z`} fill="#ff9d2e" /><path d={`M0,${-66 * fl} Q22,-38 0,-20 Q-22,-38 0,${-66 * fl}Z`} fill="#fff3b0" /></g>; })}
+		{new Array(18).fill(0).map((_, i) => { const q = (random(`tq${i}`) + T * 0.07) % 1; return <circle key={i} cx={360 + random(`tx${i}`) * 1200} cy={1000 - q * 900} r={2 + 4 * random(`tz${i}`)} fill="#ffe9ae" opacity={0.55 * Math.sin(q * Math.PI)} />; })}
+		<rect x={-400} y={-400} width={2720} height={1900} fill="url(#pVig)" />
+	</g>
+);
+/** gallery wall with a picture light; children = the picture (drawn in its own 1300x700 frame outside) */
+export const Gallery: React.FC<{T: number; x: number; c?: string}> = ({x, c = '#25365f'}) => (
+	<g>
+		<Paint />
+		<defs><linearGradient id="gaW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={mixHex(c, '#05070f', 0.5)} /><stop offset="1" stopColor={mixHex(c, '#ffffff', 0.06)} /></linearGradient><pattern id="gaP" width="120" height="150" patternUnits="userSpaceOnUse"><path d="M60,10 Q92,46 60,82 Q28,46 60,10Z M60,30 Q76,46 60,62 Q44,46 60,30Z M0,85 Q32,121 0,157 M120,85 Q88,121 120,157" fill="none" stroke="#a9c0ff" strokeWidth="3" opacity="0.14" /></pattern></defs>
+		<rect x={-400} y={-400} width={2720} height={1900} fill="url(#gaW)" /><rect x={-400} y={-400} width={2720} height={1900} fill="url(#gaP)" />
+		<path d={`M${x - 120},-60 L${x - 900},1100 H${x + 900} L${x + 120},-60Z`} fill="url(#pCone)" opacity={0.55} />
+		<rect x={-400} y={910} width={2720} height={400} fill="url(#pWood)" /><rect x={-400} y={910} width={2720} height={400} fill="url(#pGrain)" /><rect x={-400} y={896} width={2720} height={22} fill="#a56b3d" stroke={INK} strokeWidth={5} />
+		{new Array(9).fill(0).map((_, i) => <rect key={i} x={-330 + i * 300} y={950} width={250} height={240} rx={5} fill="none" stroke="#2b1409" strokeWidth={8} opacity={0.7} />)}
+		<ellipse cx={x} cy={1000} rx={620} ry={110} fill="url(#pLamp)" opacity={0.4} />
+	</g>
+);
 
 /* ---------------------------------------------- metal ---------------------------------------------- */
 export const Metal: React.FC = () => (
