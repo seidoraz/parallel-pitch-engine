@@ -134,23 +134,37 @@ export const actorMotion = (a: ActorSpec, t: number, W = ENV.W, H = ENV.H, floor
 		return 1;
 	};
 
-	/* cycles walked since t0: ground distance / stride length; feet never spin faster than a sprint */
+	/* cycles walked since t0: ground distance / stride length; feet never spin faster than a sprint.
+	   Counted from fixed points in time (never a sliding window), so the legs can only go forwards. */
 	const cycles = (t0: number, s: number, len: number, idleRate: number, maxRate: number) => {
-		const span = Math.min(8, s - t0);
-		if (span <= 0) return {n: 0, moved: false};
-		const n = Math.min(240, Math.ceil(span * 40));
+		if (s <= t0) return {n: 0, moved: false};
+		const cuts = [...(a.moves ?? []).map((m) => m.t)];
+		if (a.enter) cuts.push(a.enter.at ?? 0, (a.enter.at ?? 0) + (a.enter.dur ?? 0.6));
+		if (a.exit) cuts.push(a.exit.at, a.exit.at + (a.exit.dur ?? 0.6));
+		const ts = [t0, ...cuts.filter((x) => x > t0 && x < s).sort((p, q) => p - q), s];
 		let c = 0;
 		let moved = false;
-		let prev = actorPos(a, s - span, W, H, floor);
-		for (let k = 1; k <= n; k++) {
-			const p = actorPos(a, s - span + (span * k) / n, W, H, floor);
-			const d = Math.abs(p.x - prev.x) / (Math.max(0.05, p.scale) * RIG_SCALE);
-			const dt = span / n;
-			if (d / dt > 30) {
-				moved = true;
-				c += Math.min(maxRate * dt, d / len);
-			} else if (!moved) c += idleRate * dt;
-			prev = p;
+		for (let i = 1; i < ts.length; i++) {
+			const [p0, p1] = [ts[i - 1], ts[i]];
+			if (p1 - p0 < 1e-5) continue;
+			const x0 = actorPos(a, p0 + 1e-4, W, H, floor);
+			const x1 = actorPos(a, p1, W, H, floor);
+			if (Math.abs(x1.x - x0.x) / (Math.max(0.05, x0.scale) * RIG_SCALE) / (p1 - p0) < 12) {
+				if (!moved) c += idleRate * (p1 - p0);
+				continue;
+			}
+			const h = Math.max(1 / 40, (p1 - p0) / 1200);
+			let prev = x0;
+			for (let q = p0; q < p1 - 1e-6; q += h) {
+				const dt = Math.min(h, p1 - q);
+				const p = actorPos(a, q + dt, W, H, floor);
+				const d = Math.abs(p.x - prev.x) / (Math.max(0.05, p.scale) * RIG_SCALE);
+				if (d / dt > 30) {
+					moved = true;
+					c += Math.min(maxRate * dt, d / len);
+				} else if (!moved) c += idleRate * dt;
+				prev = p;
+			}
 		}
 		return {n: c, moved};
 	};
@@ -235,7 +249,7 @@ export const actorMotion = (a: ActorSpec, t: number, W = ENV.W, H = ENV.H, floor
 			const dir = v > 0 ? 1 : -1;
 			const r = smooth(700, 1250, Math.abs(v));
 			const t0 = Math.min(...[a.enter?.at ?? (a.enter ? 0 : Infinity), a.exit?.at ?? Infinity, ...(a.moves ?? []).map((m) => m.t - 1)]);
-			const n = cycles(Math.max(t0, t - 6), t, (r > 0.5 ? STRIDE_LEN.run : STRIDE_LEN.walk) * bodyH, 0, r > 0.5 ? 3 : 2).n;
+			const n = cycles(t0, t, (r > 0.5 ? STRIDE_LEN.run : STRIDE_LEN.walk) * bodyH, 0, r > 0.5 ? 3 : 2).n;
 			const w = getPose3('walk', n / STRIDE_POSES.walk);
 			const q = r > 0 ? lerpPose(w, getPose3('run', n / STRIDE_POSES.run), r) : w;
 			pose = lerpPose(pose, {...q, yaw: 90 * dir, lh: g > 0.5 ? q.lh : pose.lh, rh: g > 0.5 ? q.rh : pose.rh}, g);
@@ -288,6 +302,11 @@ export const actorMotion = (a: ActorSpec, t: number, W = ENV.W, H = ENV.H, floor
 	const air = (s: number) => poseOf(pi, s).air ?? 0;
 	const stretch = (pose.air ?? 0) > 2 && !GROUNDED.has(last.pose) ? clamp(Math.abs(air(t + 0.02) - air(t - 0.02)) / 0.04 / 26000, 0, 0.045) : 0;
 
+	if (a.carry) {
+		// this arm holds something: it hangs back and does not swing with the steps
+		const arm = {...pose[a.carry], swing: -26 + 0.12 * pose[a.carry].swing, raise: 9, bend: 5, inward: 0.1, ik: undefined};
+		pose = a.carry === 'l' ? {...pose, l: arm, lh: 'grip'} : {...pose, r: arm, rh: 'grip'};
+	}
 	const turnTrack = [{t: -1, v: a.turn ?? 0}, ...acts.filter((x) => x.turn !== undefined).map((x) => ({t: x.t + 0.2, v: x.turn!}))];
 	const turn = sampleTrack(turnTrack as never, t, ['v'], {v: 0}).v;
 	return {pose: {...pose, yaw: pose.yaw + turn * 55}, facing: pose.yaw < -1 ? -1 : 1, dx, cur: last.pose, gait, stretch};

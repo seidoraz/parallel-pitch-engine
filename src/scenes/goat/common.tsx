@@ -66,11 +66,11 @@ export const Lift: React.FC<{T: number; t0: number; a: ActorSpec; k: 'WC' | 'EUR
 	const tilt = one ? (R[0] - a.x) / (sc * RIG_SCALE) * 0.05 - 5 : (Math.atan2(R[1] - L[1], Math.max(20, R[0] - L[0])) * 180) / Math.PI * 0.6;
 	const cy = (L[1] + R[1]) / 2 + (one ? -14 : 34) * RIG_SCALE * sc + (k === 'BALL' ? 17 * size : 0);
 	// one prize goes, the next one pops into the same hands
-	const up = k2 ? (T < t2 ? seg(T, t0, t0 + 0.2, 'out') - 1.5 * seg(T, t2 - 0.13, t2, 'in') : 0.1 + 0.9 * seg(T, t2, t2 + 0.26, 'back')) : seg(T, t0, t0 + 0.2, 'out');
+	const up = k2 ? (T < t2 ? seg(T, t0 + 0.16, t0 + 0.34, 'back') - 1.5 * seg(T, t2 - 0.13, t2, 'in') : 0.1 + 0.9 * seg(T, t2, t2 + 0.26, 'back')) : seg(T, t0 + (one ? 0.13 : 0.16), t0 + (one ? 0.3 : 0.34), 'back');
 	const q2 = T - t2;
 	return (
 		<g>
-			{T > t0 && <g transform={`translate(${(L[0] + R[0]) / 2},${cy}) rotate(${tilt}) scale(${Math.max(0, size * (0.35 + 0.65 * up))})`}><Icon k={k} /></g>}
+			{up > 0.004 && <g transform={`translate(${(L[0] + R[0]) / 2},${cy}) rotate(${tilt}) scale(${Math.max(0, size * (0.35 + 0.65 * up))})`}><Icon k={k} /></g>}
 			{q2 > -0.03 && q2 < 0.32 && <g transform={`translate(${(L[0] + R[0]) / 2},${cy - 90 * sc})`} opacity={1 - clamp(q2 / 0.32)}><circle r={70 * sc + q2 * 620} fill="none" stroke="#fff3c9" strokeWidth={16} /><circle r={Math.max(0, 120 * sc * (1 - q2 * 5))} fill="#fff8e0" />{new Array(12).fill(0).map((_, i) => <path key={i} d="M0,-70 V-128" stroke="#ffd23f" strokeWidth={13} strokeLinecap="round" transform={`rotate(${i * 30}) translate(0,${-q2 * 520})`} />)}</g>}
 			<Actor a={act} t={T} light={light} />
 		</g>

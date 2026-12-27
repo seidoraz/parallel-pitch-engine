@@ -18,3 +18,17 @@ Why: two reviewers who had never seen the film scored the flat scenes 4.5/10 for
 - Groups: one or two big men at the sides (x < 430 or > 1490, scale 1.3-1.4, cut at the thigh), the others small behind (scale ~0.84, y 935).
 - Stamps go to y ~836, never over faces. Nothing over the goal while the ball flies.
 - Teams that meet must wear clearly different shirts.
+
+## Движение (v8, 27.12)
+
+Всё движение живёт в `src/engine/motion.ts` (`actorMotion`) и `src/rig/poses.ts`. Рендер, макросы и `actorJoint` берут одну и ту же позу.
+
+- **Смена позы**: пружины с разными задержками (бёдра → плечи → предплечья и кисти → голова), замах в обратную сторону за 0.14 с до акта, рука при подъёме складывается в локте. Удары, прыжки вратаря и падения берут позу быстро (`isAction`).
+- **Бег и шаг**: походка строится от стопы (IK), цикл считается по пройденному расстоянию от фиксированных точек времени. Стопа стоит, дрейф около 1 px. Скользящее окно в `cycles` нельзя: ноги пойдут назад.
+- **Любой сдвиг по x** через `moves`/`enter`/`exit` в стоячей позе сам превращается в шаг или бег. Отключить: `glide: true`.
+- **Стоя** вес переходит с ноги на ногу, у удержанной позы своя жизнь (таблица `LIVE`).
+- **Новые позы**: kneesRest, clap, plane, chestBeat, twirl, calm, wipe, kickTurf, laugh (переписан).
+- `mood()` теперь меняет позу раз в ~1.2 с, `stroll()` даёт короткие прогулки (фону хватает amp 45–60, иначе соседи сталкиваются).
+- `carry: 'l' | 'r'`: рука держит груз и не машет. `Lift`: кубок сидит в руках (`actorJoint`), `k2`/`t2` меняют приз на другой со вспышкой.
+- `Stand`: `since` = момент взрыва трибуны (волна снизу вверх), `calm` = момент, когда она стихает.
+- Проверки без рендера: дрейф стопы и скачки суставов считаются скриптом через esbuild по `actorJoint` / `actorMotion`.

@@ -37,7 +37,7 @@ export const C0: React.FC<SceneProps> = ({T}) => {
 			<Dining T={T} dark={T > tGuess ? 0.35 * seg(T, tGuess, tGuess + 0.4) : 0} front={<>
 				<Plate x={960} />
 				{ballsAt(-1, 8)}{ballsAt(1, 5)}
-				{T > tGone - 0.1 && T < L(2) + 0.2 && <g transform={`translate(960,400) scale(${pop(T, tGone - 0.1) / c.z})`}><Txt x={0} y={0} s={190} fill="#ffd23f">13 BALLONS D'OR</Txt></g>}
+				{T > tGone - 0.1 && T < L(2) - 0.04 && <g transform={`translate(960,400) scale(${(pop(T, tGone - 0.1) * (1 - seg(T, L(2) - 0.2, L(2) - 0.05, 'in'))) / c.z})`}><Txt x={0} y={0} s={190} fill="#ffd23f">13 BALLONS D'OR</Txt></g>}
 			</>}>
 				<Erase id="m" T={T} t0={tDel} d={0.55} r={[300, 330, 420, 520]}>
 					<Actor a={{who: 'messi', kit: 'argentina2022', number: 10, x: 470, y: SEAT, scale: 1.18, turn: 0.35, acts: [{t: 0, pose: 'idle', expr: 'calm', look: [0, 0]}, {t: 0.9, pose: 'idle', expr: 'shock', look: [0.9, -0.1]}, {t: tSit, pose: 'thinking', expr: 'confused', look: [0.9, -0.1]}, {t: tLaugh, pose: 'laugh', expr: 'laugh', look: [0.6, 0]}, {t: tDel - 0.15, pose: 'handsOnHead', expr: 'shock', look: [0, -0.8]}]}} t={T} light={LIGHT} />
@@ -106,7 +106,7 @@ export const C2: React.FC<SceneProps> = ({T, W, H}) => {
 		const hurt = w(9, 'hurts');
 		return (
 			<g transform={`translate(960,540) scale(${lerp(1.2, 1, k)}) translate(-960,-540)`}>
-				<CrowdW T={T} y={300} colors={['#a50044', '#004d98', '#edbb00']} hop={T > hurt ? 0.2 : 2} dim={T > hurt ? 0.6 : 0.3} /><Pitch y={700} />
+				<CrowdW T={T} y={300} colors={['#a50044', '#004d98', '#edbb00']} hop={T > hurt + 0.6 ? 0.2 : 2} calm={hurt - 0.05} dim={lerp(0.3, 0.6, seg(T, hurt - 0.1, hurt + 0.5))} /><Pitch y={700} />
 				{([['iniesta', 8, 700, 935, 0.86], ['extra5', 2, 1230, 935, 0.86], ['xavi', 6, 330, 1290, 1.4], ['pique', 3, 1590, 1300, 1.4]] as const).map(([who, n, x, y, sc], i) => <Actor key={who} a={{who, kit: 'barca', number: n, x, y, scale: sc, moves: stroll(i + 3, x, y, sc, tM - 1, hurt - 0.1, 110), acts: [...mood('joy', i * 2 + 1, tM - 1, hurt - 0.1, 1.05), {t: hurt - 0.05 + i * 0.09, pose: (['protest', 'kneesRest', 'handsOnHead', 'wipe'] as const)[i], expr: 'shock', look: [0, i === 1 ? 0 : -0.7]}, {t: hurt + 0.9 + i * 0.13, pose: (['handsOnHead', 'hips', 'facepalm', 'slump'] as const)[i], expr: 'dread'}]}} t={T} light={NIGHT} />)}
 				<rect width={W} height={H} fill="#fff" opacity={0.8 * (1 - k)} />
 			</g>
@@ -161,7 +161,7 @@ export const C2: React.FC<SceneProps> = ({T, W, H}) => {
 							{lit && got && <><path d={`M${x - 60},-420 L${x - 250},880 H${x + 250} L${x + 60},-420Z`} fill="url(#pCone)" opacity={0.8} /><ellipse cx={x} cy={560} rx={250} ry={430} fill="url(#c2s)" /></>}
 							<ellipse cx={x} cy={905} rx={210} ry={26} fill="#8f7bff" opacity={0.2} />
 							<path d={`M${x - 150},860 L${x - 128},780 H${x + 128} L${x + 150},860Z`} fill="#33287a" stroke={INK} strokeWidth={6} /><path d={`M${x - 128},780 H${x + 128}`} stroke="#ffd23f" strokeWidth={7} opacity={got ? 0.95 : 0.35} />
-							<Actor a={{who, kit: i === 8 ? 'suit' : kit, x, y: 786, scale: 0.82, silhouette: i === 8 ? SIL : undefined, acts: [{t: 0, pose: 'idle', expr: 'neutral', look: [-0.6, -0.4]}, {t: tc[i] - 0.05, pose: 'armsUp', expr: 'joy', look: [0, -0.8]}, {t: tc[i] + 0.7, pose: 'confident', expr: 'happy'}]}} t={T} light={LIGHT} />
+							<Actor a={{who, kit: i === 8 ? 'suit' : kit, x, y: 786, scale: 0.82, silhouette: i === 8 ? SIL : undefined, acts: [{t: 0, pose: (['hips', 'idle', 'crossed'] as const)[i % 3], expr: 'neutral', look: [-0.6, -0.4]}, {t: tc[i] - 1.3, pose: (['clap', 'hips', 'calm'] as const)[i % 3], expr: 'calm', look: [-0.6, -0.4]}, {t: tc[i] - 0.05, pose: 'armsUp', expr: 'joy', look: [0, -0.8]}, {t: tc[i] + 0.8, pose: (['chestBeat', 'clap', 'pump'] as const)[i % 3], expr: 'happy'}, {t: tc[i] + 2.2, pose: 'confident', expr: 'smug'}]}} t={T} light={LIGHT} />
 							<Txt x={x} y={842} s={name.length > 9 ? 42 : 52} fill={two && dim ? '#ffd23f' : '#fff'}>{i === 8 ? '???' : name}</Txt><Txt x={x} y={920} s={62} fill="#9f93e0">{y}</Txt>
 							{u > 0 && <g transform={`translate(${lerp(prev.x, x, u)},${lerp(prev.y, 306, u) - Math.sin(u * 3.14) * 170}) rotate(${(1 - u) * -300}) scale(0.95)`}><Icon k="BALL" s={1.9} /></g>}
 						</g>
@@ -292,8 +292,8 @@ export const C4: React.FC<SceneProps> = ({T, W, H}) => {
 			<g transform={`translate(${960 + sh},${540 + sh}) scale(${cx.z}) translate(${-cx.x},${-cx.y})`}>
 				<Sky T={T} horizon={760} stadium={960} />
 				<Pitch y={760} c="#46a044" gx={960} gy={5000} />
-				{!gone && <Actor a={{who: 'messi@2009', kit: 'barca', number: 10, x: 250, y: 880, scale: 0.72, acts: [{t: 0, pose: 'pointSky', expr: 'joy'}, ...mood('joy', 1, A + 0.8)]}} t={T} light={LIGHT} />}
-				{!gone && T > tR - 0.2 && <Actor a={{who: 'ronaldo@2009', kit: 'real', number: 7, x: 1670, y: 880, scale: 0.72, acts: [{t: 0, pose: 'idle', expr: 'smug'}, {t: tR, pose: 'siu', expr: 'shout'}, {t: tR + 1.6, pose: 'crossed', expr: 'smug'}]}} t={T} light={LIGHT} />}
+				{T < tFall + 0.5 && <Erase id="tw1" T={T} t0={tFall - 0.08} d={0.42} r={[90, 480, 330, 430]}><Actor a={{who: 'messi@2009', kit: 'barca', number: 10, x: 250, y: 880, scale: 0.72, acts: [{t: 0, pose: 'pointSky', expr: 'joy'}, ...mood('joy', 1, A + 0.8)]}} t={T} light={LIGHT} /></Erase>}
+				{T > tR - 0.8 && T < tFall + 0.5 && <Erase id="tw2" T={T} t0={tFall - 0.02} d={0.42} r={[1510, 480, 330, 430]}><Actor a={{who: 'ronaldo@2009', kit: 'real', number: 7, x: 2120, y: 880, scale: 0.72, moves: [{t: tR - 0.75, x: 2120}, {t: tR - 0.04, x: 1670, ease: 'linear'}], acts: [{t: 0, pose: 'run', expr: 'determined'}, {t: tR, pose: 'siu', expr: 'shout'}, {t: tR + 1.6, pose: 'crossed', expr: 'smug'}]}} t={T} light={LIGHT} /></Erase>}
 				<Tower T={T} x={560} n={50} t0={tM} tFall={tFall} side={-1} /><Tower T={T} x={1360} n={46} t0={tR} tFall={tFall + 0.08} side={1} />
 				{T > tM && !gone && <Txt x={560} y={170} s={150} fill="#ffd23f">{cnt(50, tM)}</Txt>}{T > tR && !gone && <Txt x={1360} y={210} s={150} fill="#ffd23f">{cnt(46, tR)}</Txt>}
 				{T > tFall + 0.4 && <><Tower T={T} x={1120} n={24} t0={tF - 0.2} /><Actor a={{who: 'falcao', kit: 'atletico2014', number: 9, x: 860, y: 890, scale: 0.72, moves: [{t: 0, x: 40}, {t: tFall + 0.4, x: 40}, {t: tF + 0.05, x: 860, ease: 'linear'}], acts: [{t: 0, pose: 'run', expr: 'confused', turn: 0}, {t: tF + 0.2, pose: 'shrug', expr: 'shock', look: [0.6, -0.3]}, {t: w(16, 'twenty-four'), pose: 'pump', expr: 'joy'}]}} t={T} light={LIGHT} /><g transform={`translate(1120,480) scale(${pop(T, w(16, 'twenty-four') - 0.05)})`}><Txt x={0} y={0} s={150} fill="#ffd23f">24</Txt></g></>}

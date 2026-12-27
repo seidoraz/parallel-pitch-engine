@@ -59,6 +59,8 @@ export type ActorSpec = {
 	exit?: {to: 'left' | 'right' | 'bottom'; at: number; dur?: number};
 	/** moved like a cut-out: no walking while he travels (posters, seated people, camera tricks) */
 	glide?: boolean;
+	/** arm that pulls or carries something: it stays down and back instead of swinging */
+	carry?: 'l' | 'r';
 };
 
 export type Framing = 'wide' | 'full' | 'ms' | 'mcu' | 'cu' | 'ecu' | 'two';
