@@ -1,3 +1,4 @@
+import {STRIDE_LEN, STRIDE_POSES} from '../rig/poses';
 import React from 'react';
 import {KITS} from '../cast';
 import type {ArenaSpec} from '../engine/types';
@@ -18,6 +19,20 @@ const along = (path: {t: number; at: [number, number]}[], t: number): {p: [numbe
 	return {p: path[path.length - 1].at, v: [0, 0]};
 };
 
+/** run and walk cycles advance with the metres covered, everything else with time */
+const gaitT = (path: {t: number; at: [number, number]}[], t: number, pose: string): number => {
+	const rate = STRIDE_POSES[pose];
+	if (!rate || path.length < 2 || t <= path[0].t) return t;
+	let d = 0;
+	for (let i = 0; i < path.length - 1 && path[i].t < t; i++) {
+		const a = path[i];
+		const b = path[i + 1];
+		d += Math.hypot(b.at[0] - a.at[0], b.at[1] - a.at[1]) * Math.min(1, (t - a.t) / Math.max(1e-6, b.t - a.t));
+	}
+	if (d < 0.05) return t;
+	return ((d / (1.85 * 1.2)) * (1000 / STRIDE_LEN[pose]) * 1.06) / rate;
+};
+
 export const ArenaView: React.FC<{a: ArenaSpec; t: number; dur: number; W: number; H: number}> = ({a, t, dur, W, H}) => {
 	const players: ArenaPlayer[] = (a.players ?? []).map((pl) => {
 		const s = along(pl.path, t);
@@ -32,7 +47,7 @@ export const ArenaView: React.FC<{a: ArenaSpec; t: number; dur: number; W: numbe
 			heading: (Math.atan2(pathDir[1], pathDir[0]) * 180) / Math.PI,
 			pose: pl.pose ?? (speed > 4 ? 'run' : speed > 0.5 ? 'walk' : 'idle'),
 			expr: pl.expr,
-			poseT: Math.floor(t * 15) / 15,
+			poseT: gaitT(pl.path, t, pl.pose ?? (speed > 4 ? 'run' : speed > 0.5 ? 'walk' : 'idle')),
 		};
 	});
 	let ball: V | undefined;

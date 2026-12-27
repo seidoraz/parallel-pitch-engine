@@ -2,7 +2,7 @@
 import React from 'react';
 import {random} from 'remotion';
 import {ActorView} from './Scene';
-import type {Act, ActorSpec} from './types';
+import type {Act, ActorSpec, Move} from './types';
 import type {Light} from '../rig/types';
 import {STRIKE} from '../rig/poses';
 import {Erase, Football, GoalNet, Grass, Stand} from './stage';
@@ -12,22 +12,38 @@ const A: React.FC<{a: ActorSpec; t: number; light: Light}> = ({a, t, light}) => 
 
 /** celebrations and other moods as act lists: nobody holds one pose for long, nobody does what his neighbour does */
 const SETS = {
-	joy: [['pump', 'shout'], ['clapOver', 'joy'], ['jump', 'joy'], ['roar', 'shout'], ['pointSky', 'joy'], ['armsOut', 'grin']],
-	tense: [['hips', 'worried'], ['nerves', 'worried'], ['crossed', 'neutral'], ['protest', 'confused'], ['handsOnHead', 'worried']],
-	gloom: [['handsOnHead', 'shock'], ['slump', 'sad'], ['facepalm', 'dread'], ['hips', 'dread'], ['slump', 'cry']],
-	proud: [['crossed', 'smug'], ['hips', 'determined'], ['confident', 'smug'], ['pump', 'determined']],
+	joy: [['pump', 'shout'], ['plane', 'joy'], ['clapOver', 'joy'], ['roar', 'shout'], ['twirl', 'joy'], ['jump', 'joy'], ['chestBeat', 'shout'], ['pointSky', 'joy'], ['armsOut', 'grin']],
+	tense: [['hips', 'worried'], ['clap', 'determined'], ['nerves', 'worried'], ['calm', 'confused'], ['wipe', 'worried'], ['protest', 'confused'], ['kneesRest', 'worried'], ['crossed', 'neutral']],
+	gloom: [['handsOnHead', 'shock'], ['kneesRest', 'sad'], ['wipe', 'dread'], ['kickTurf', 'angry'], ['slump', 'cry'], ['facepalm', 'dread'], ['hips', 'dread']],
+	proud: [['crossed', 'smug'], ['clap', 'determined'], ['chestBeat', 'determined'], ['hips', 'smug'], ['calm', 'smug']],
 } as const;
 export type Mood = keyof typeof SETS;
-export const mood = (m: Mood, seed: number, t0: number, t1 = t0 + 12, every = 0.95): Act[] => {
+export const mood = (m: Mood, seed: number, t0: number, t1 = t0 + 12, every = 1.2): Act[] => {
 	const S = SETS[m];
 	const out: Act[] = [];
-	let t = t0 + (seed % 4) * 0.09;
-	let k = seed;
+	let t = t0 + (seed % 4) * 0.13;
+	let k = seed * 2;
 	while (t < t1) {
 		const [pose, expr] = S[k % S.length];
 		out.push({t, pose, expr} as Act);
-		t += every * (0.85 + 0.4 * random(`md${seed}${k}`));
-		k += 1 + (seed % 2);
+		t += every * (0.8 + 0.5 * random(`md${seed}${k}`));
+		k += 1;
+	}
+	return out;
+};
+/** nobody is nailed to his spot: a few steps to one side, a pause, a few steps back (the engine makes him walk there) */
+export const stroll = (seed: number, x: number, y: number, scale: number, t0: number, t1: number, amp = 95): Move[] => {
+	const out: Move[] = [{t: t0, x, y, scale}];
+	let t = t0 + 0.3 + 0.9 * random(`st${seed}`);
+	let k = seed;
+	let at = 0;
+	while (t < t1) {
+		const to = at > 0.3 ? -(0.2 + 0.6 * random(`sx${seed}${k}`)) : at < -0.3 ? 0.2 + 0.6 * random(`sx${seed}${k}`) : (k % 2 ? 1 : -1) * (0.6 + 0.4 * random(`sx${seed}${k}`));
+		const d = 0.55 + (Math.abs(to - at) * amp) / (scale * 330);
+		out.push({t, x: x + at * amp, y, scale}, {t: t + d, x: x + to * amp, y, scale, ease: 'inOut'});
+		at = to;
+		t += d + 1 + 1.5 * random(`sp${seed}${k}`);
+		k++;
 	}
 	return out;
 };
@@ -115,12 +131,12 @@ export const GoalShot: React.FC<GoalShotProps> = (p) => {
 		? [{t: from - 2, pose: wait ?? 'run', expr: 'determined'}, {t: wait ? from : from - 1.9, pose: 'run', expr: 'determined', turn: 0}, {t: t0 - 0.34, pose: 'header', expr: 'determined', turn: 0}, {t: t0 + 0.06, expr: 'shout'}, ...after]
 		: [{t: from - 2, pose: wait ?? 'run', expr: 'determined'}, {t: wait ? from : from - 1.9, pose: 'run', expr: 'determined', turn: 0}, {t: t0 - STRIKE, pose: 'shoot', expr: 'determined', turn: 0, snap: t0 - STRIKE < from}, {t: t0 + 0.05, expr: 'shout'}, ...after];
 	const scorer = (
-		<A a={{who, kit, number, x: X, y, scale: s, facing: dir, silhouette, moves: [{t: from - 0.02, x: Math.abs(xs - X) > 40 ? xs : X, y, scale: s}, {t: t0 - 0.1, x: X, y, scale: s, ease: 'out'}, {t: t0 + 0.5, x: X + dir * runOff, y, scale: s, ease: 'out'}], acts}} t={T} light={light} />
+		<A a={{who, kit, number, x: X, y, scale: s, facing: dir, silhouette, moves: [{t: from - 0.02, x: Math.abs(xs - X) > 40 ? xs : X, y, scale: s}, ...(!header && t0 - STRIKE > from + 0.05 ? [{t: t0 - STRIKE, x: X - dir * pace * 0.17, y, scale: s, ease: 'linear' as const}] : []), {t: t0 - 0.08, x: X, y, scale: s, ease: header ? 'linear' : 'out'}, {t: t0 + 0.5, x: X + dir * runOff, y, scale: s, ease: 'out'}], acts}} t={T} light={light} />
 	);
 	const q = T - t0;
 	return (
 		<g transform={`translate(${960 + jx},${540 + jy}) scale(${punch}) translate(-960,-540)`}>
-			<g transform={`translate(${-pan * 0.4},0)`}><Stand T={T} colors={colors} y={standY} bg={bg} dim={dim} hop={goal ? (home ? 2.7 : 0.4) : 0.9} /></g>
+			<g transform={`translate(${-pan * 0.4},0)`}><Stand T={T} colors={colors} y={standY} bg={bg} dim={dim} hop={goal ? (home ? 2.7 : 0.4) : 0.9} since={hit + 0.05} /></g>
 			<g transform={`translate(${-pan},0)`}>
 				<Grass y={pitchY} c={grass} T={T} lines="box" gx={mx(gx)} gy={gy} gw={gw} board={board} />
 				<GoalNet x={mx(gx)} y={gy} w={gw} h={gh} bulge={T > hit ? Math.exp(-(T - hit) * 5) * Math.cos((T - hit) * 13) * 1.5 : 0} bx={tx - mx(gx)} by={ty - gy} />

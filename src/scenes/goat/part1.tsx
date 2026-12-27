@@ -5,7 +5,7 @@ import {World3D, type ArenaPlayer} from '../../world/World3D';
 import type {V} from '../../world/math3d';
 import {KITS} from '../../cast';
 import {World, camAt, type SceneProps} from '../kit';
-import {Actor, Ball, CrowdW, Dining, Erase, GBall, GoalShot, INK, Icon, L, LIGHT, Lift, NIGHT, OurCall, Pitch, Plate, Rays, Rubber, SIL, Score, Gallery, Paint, Sky, Throne, ThroneRoom, Trophy, Txt, clamp, inside, lerp, mood, pop, seg, shake, w} from './common';
+import {Actor, Ball, CrowdW, Dining, Erase, GBall, GoalShot, INK, Icon, L, LIGHT, Lift, NIGHT, OurCall, Pitch, Plate, Rays, Rubber, SIL, Score, Gallery, Paint, Sky, Throne, ThroneRoom, Trophy, Txt, clamp, inside, lerp, mood, stroll, pop, seg, shake, w} from './common';
 
 const SEAT = 1075;
 
@@ -107,7 +107,7 @@ export const C2: React.FC<SceneProps> = ({T, W, H}) => {
 		return (
 			<g transform={`translate(960,540) scale(${lerp(1.2, 1, k)}) translate(-960,-540)`}>
 				<CrowdW T={T} y={300} colors={['#a50044', '#004d98', '#edbb00']} hop={T > hurt ? 0.2 : 2} dim={T > hurt ? 0.6 : 0.3} /><Pitch y={700} />
-				{([['iniesta', 8, 700, 935, 0.86], ['extra5', 2, 1230, 935, 0.86], ['xavi', 6, 330, 1290, 1.4], ['pique', 3, 1590, 1300, 1.4]] as const).map(([who, n, x, y, sc], i) => <Actor key={who} a={{who, kit: 'barca', number: n, x, y, scale: sc, acts: [...mood('joy', i * 2 + 1, tM - 1, hurt - 0.1, 0.7), {t: hurt - 0.05 + i * 0.06, pose: 'handsOnHead', expr: 'shock', look: [0, -0.7]}, {t: hurt + 0.8 + i * 0.1, pose: i % 2 ? 'slump' : 'facepalm', expr: 'dread'}]}} t={T} light={NIGHT} />)}
+				{([['iniesta', 8, 700, 935, 0.86], ['extra5', 2, 1230, 935, 0.86], ['xavi', 6, 330, 1290, 1.4], ['pique', 3, 1590, 1300, 1.4]] as const).map(([who, n, x, y, sc], i) => <Actor key={who} a={{who, kit: 'barca', number: n, x, y, scale: sc, moves: stroll(i + 3, x, y, sc, tM - 1, hurt - 0.1, 110), acts: [...mood('joy', i * 2 + 1, tM - 1, hurt - 0.1, 1.05), {t: hurt - 0.05 + i * 0.06, pose: 'handsOnHead', expr: 'shock', look: [0, -0.7]}, {t: hurt + 0.8 + i * 0.1, pose: i % 2 ? 'slump' : 'facepalm', expr: 'dread'}]}} t={T} light={NIGHT} />)}
 				<rect width={W} height={H} fill="#fff" opacity={0.8 * (1 - k)} />
 			</g>
 		);
@@ -187,13 +187,14 @@ export const C3: React.FC<SceneProps> = ({T, W, H}) => {
 		const mx = lerp(18, 43, run);
 		const mz = Math.sin(run * 9) * 2.2 + lerp(6, 1, run);
 		const shot = A + 5.2;
-		const q15 = Math.floor(T * 15) / 15;
+		const q15 = T;
+		const runT = (run * 25.6) / 2.3 / 2.4;
 		const kit = (k: string, n: number) => ({...KITS[k], number: n});
-		const pl: ArenaPlayer[] = [{who: 'messi@2009', kit: kit('barca', 10), at: [mx, mz], heading: T > shot + 0.95 ? 200 : Math.cos(run * 9) * 32, pose: T > shot + 0.95 ? 'pointSky' : T > shot - 0.36 ? 'shoot' : 'run', expr: T > shot + 0.5 ? 'joy' : 'determined', poseT: T > shot + 0.95 ? q15 : T > shot - 0.36 ? q15 - shot + 0.36 : q15}];
+		const pl: ArenaPlayer[] = [{who: 'messi@2009', kit: kit('barca', 10), at: [mx, mz], heading: T > shot + 0.95 ? 200 : Math.cos(run * 9) * 32, pose: T > shot + 0.95 ? 'pointSky' : T > shot - 0.36 ? 'shoot' : 'run', expr: T > shot + 0.5 ? 'joy' : 'determined', poseT: T > shot + 0.95 ? q15 : T > shot - 0.36 ? q15 - shot + 0.36 : runT}];
 		([['ramos', 4, 0.22, 2.2], ['extra4', 3, 0.48, -2.2], ['extra2', 2, 0.74, 2.0]] as const).forEach(([who, n, at, off]) => {
 			const px = lerp(18, 43, at) + 0.6;
 			const d = run - at;
-			pl.push({who, kit: kit('real', n), at: [px - Math.max(0, d) * 6, lerp(6, 1, at) + Math.sin(at * 9) * 2.2 + off * 0.7], heading: d > -0.02 ? 180 : 190, pose: d > -0.03 ? 'slideTackle' : 'run', expr: 'shock', poseT: d > -0.03 ? Math.floor(Math.max(0, d) * 54) / 15 : q15});
+			pl.push({who, kit: kit('real', n), at: [px - Math.max(0, d) * 6, lerp(6, 1, at) + Math.sin(at * 9) * 2.2 + off * 0.7], heading: d > -0.02 ? 180 : 190, pose: d > -0.03 ? 'slideTackle' : 'run', expr: 'shock', poseT: d > -0.03 ? Math.max(0, d) * 3.6 : q15});
 		});
 		pl.push({who: 'casillas', kit: kit('gkYellow', 1), at: [51.2, lerp(0.4, 1.5, clamp((T - shot - 0.05) / 0.4))], heading: 180, pose: T > shot + 0.05 ? 'diveR' : 'gk', expr: 'shock', poseT: T > shot + 0.05 ? q15 - shot : q15});
 		const bk = clamp((T - shot) / 0.4);
@@ -221,7 +222,7 @@ export const C3: React.FC<SceneProps> = ({T, W, H}) => {
 				<Score T={T} x={960} y={170} a="REAL" b="BARÇA" ca="#e8ecf6" cb="#a50044" s={[0, 0]} s0={0.86} inkA="#1b2a6b" label="1ST LEG · MADRID" />
 				<Score T={T} x={960} y={400} a="REAL" b="BARÇA" ca="#e8ecf6" cb="#a50044" s={[1, 1]} s0={0.86} k={pop(T, t2 + 0.15)} inkA="#1b2a6b" label="2ND LEG · BARCELONA" />
 				{T > tAway && <g transform={`translate(892,398) scale(${pop(T, tAway)})`}><circle r={66} fill="none" stroke="#ffd23f" strokeWidth={14} strokeDasharray="34 18" strokeDashoffset={-T * 70} /><g transform="translate(-560,16)"><Txt x={0} y={0} s={62} fill="#ffd23f">AWAY GOAL</Txt><path d="M178,-20 h74 m-28,-26 l30,26 l-30,26" stroke="#ffd23f" strokeWidth={14} fill="none" strokeLinecap="round" /></g></g>}
-				{([['casillas', 'gkYellow', 650, 940, 0.82, 1], ['iniesta', 'barca', 1290, 940, 0.82, 8], ['ramos', 'real', 285, 1300, 1.36, 4], ['pique', 'barca', 1640, 1310, 1.36, 3]] as const).map(([who, kit, x, y, sc, n], i) => { const real = i % 2 === 0; return <Actor key={who} a={{who, kit, number: n, x, y, scale: sc, turn: real ? 0.25 : -0.25, acts: [...(real ? [{t: 0, pose: 'hips' as const, expr: 'worried' as const}, {t: t2 + 1 + i * 0.2, pose: 'crossed' as const, expr: 'worried' as const}, {t: tAway + 0.15 + i * 0.1, pose: 'clapOver' as const, expr: 'grin' as const}] : [{t: 0, pose: 'confident' as const, expr: 'calm' as const}, {t: t2 + 1.2 + i * 0.1, pose: 'hips' as const, expr: 'neutral' as const}, {t: tAway + 0.2 + i * 0.1, pose: 'protest' as const, expr: 'worried' as const}]), ...(real ? mood('joy', i + 3, tGo, tGo + 3, 0.6) : [{t: tGo + 0.08 * i, pose: 'handsOnHead' as const, expr: 'shock' as const}, {t: tGo + 0.8, pose: 'sink' as const, expr: 'cry' as const}])]}} t={T} light={NIGHT} />; })}
+				{([['casillas', 'gkYellow', 650, 940, 0.82, 1], ['iniesta', 'barca', 1290, 940, 0.82, 8], ['ramos', 'real', 285, 1300, 1.36, 4], ['pique', 'barca', 1640, 1310, 1.36, 3]] as const).map(([who, kit, x, y, sc, n], i) => { const real = i % 2 === 0; return <Actor key={who} a={{who, kit, number: n, x, y, scale: sc, turn: real ? 0.25 : -0.25, moves: stroll(i + 1, x, y, sc, t2 - 1.5, tGo + 4, 90), acts: [...(real ? [{t: 0, pose: 'hips' as const, expr: 'worried' as const}, {t: t2 + 1 + i * 0.2, pose: 'crossed' as const, expr: 'worried' as const}, {t: tAway + 0.15 + i * 0.1, pose: i ? 'pump' as const : 'clapOver' as const, expr: 'grin' as const}] : [{t: 0, pose: 'confident' as const, expr: 'calm' as const}, {t: t2 + 1.2 + i * 0.1, pose: 'hips' as const, expr: 'neutral' as const}, {t: tAway + 0.2 + i * 0.1, pose: i > 1 ? 'shrug' as const : 'protest' as const, expr: 'worried' as const}]), ...(real ? mood('joy', i + 3, tGo, tGo + 3, 0.6) : [{t: tGo + 0.08 * i, pose: 'handsOnHead' as const, expr: 'shock' as const}, {t: tGo + 0.8, pose: 'sink' as const, expr: 'cry' as const}])]}} t={T} light={NIGHT} />; })}
 				{T > tGo && <g transform={`translate(960,836) scale(${1.05 * pop(T, tGo)}) rotate(-3)`}><rect x={-290} y={-70} width={580} height={110} rx={20} fill="#1f9d55" stroke={INK} strokeWidth={11} /><Txt x={0} y={14} s={80} sw={0}>REAL THROUGH</Txt></g>}
 			</g>
 		);
@@ -293,7 +294,7 @@ export const C4: React.FC<SceneProps> = ({T, W, H}) => {
 				{!gone && T > tR - 0.2 && <Actor a={{who: 'ronaldo@2009', kit: 'real', number: 7, x: 1670, y: 880, scale: 0.72, acts: [{t: 0, pose: 'idle', expr: 'smug'}, {t: tR, pose: 'siu', expr: 'shout'}, {t: tR + 1.6, pose: 'crossed', expr: 'smug'}]}} t={T} light={LIGHT} />}
 				<Tower T={T} x={560} n={50} t0={tM} tFall={tFall} side={-1} /><Tower T={T} x={1360} n={46} t0={tR} tFall={tFall + 0.08} side={1} />
 				{T > tM && !gone && <Txt x={560} y={170} s={150} fill="#ffd23f">{cnt(50, tM)}</Txt>}{T > tR && !gone && <Txt x={1360} y={210} s={150} fill="#ffd23f">{cnt(46, tR)}</Txt>}
-				{T > tFall + 0.4 && <><Tower T={T} x={1120} n={24} t0={tF - 0.2} /><Actor a={{who: 'falcao', kit: 'atletico2014', number: 9, x: 860, y: 890, scale: 0.72, moves: [{t: 0, x: 40}, {t: tFall + 0.4, x: 40}, {t: tF + 0.2, x: 860, ease: 'out'}], acts: [{t: 0, pose: 'run', expr: 'confused', turn: 0}, {t: tF + 0.2, pose: 'shrug', expr: 'shock', look: [0.6, -0.3]}, {t: w(16, 'twenty-four'), pose: 'pump', expr: 'joy'}]}} t={T} light={LIGHT} /><g transform={`translate(1120,480) scale(${pop(T, w(16, 'twenty-four') - 0.05)})`}><Txt x={0} y={0} s={150} fill="#ffd23f">24</Txt></g></>}
+				{T > tFall + 0.4 && <><Tower T={T} x={1120} n={24} t0={tF - 0.2} /><Actor a={{who: 'falcao', kit: 'atletico2014', number: 9, x: 860, y: 890, scale: 0.72, moves: [{t: 0, x: 40}, {t: tFall + 0.4, x: 40}, {t: tF + 0.05, x: 860, ease: 'linear'}], acts: [{t: 0, pose: 'run', expr: 'confused', turn: 0}, {t: tF + 0.2, pose: 'shrug', expr: 'shock', look: [0.6, -0.3]}, {t: w(16, 'twenty-four'), pose: 'pump', expr: 'joy'}]}} t={T} light={LIGHT} /><g transform={`translate(1120,480) scale(${pop(T, w(16, 'twenty-four') - 0.05)})`}><Txt x={0} y={0} s={150} fill="#ffd23f">24</Txt></g></>}
 			</g>
 		);
 	}
@@ -340,10 +341,10 @@ export const C4b: React.FC<SceneProps> = ({T, W, H}) => {
 		return (
 			<g>
 				<CrowdW T={T} y={330} colors={['#a50044', '#004d98', '#edbb00', '#dc052d']} hop={1.3} dim={0.45} /><Pitch y={740} />
-				<Actor a={{who: 'neymar', kit: 'barca', number: 11, x: 760, y: 935, scale: 0.86, acts: [...mood('joy', 5, A - 1, tE + 0.2, 0.8), {t: tE + 0.3, pose: 'handsOnHead', expr: 'shock', look: [-0.8, 0]}, {t: tE + 1.3, pose: 'nerves', expr: 'worried'}, ...mood('joy', 0, tS + 0.1)]}} t={T} light={NIGHT} />
-				<Actor a={{who: 'neuer', kit: 'gkGrey', number: 1, x: 1230, y: 935, scale: 0.86, acts: [...mood('gloom', 1, A - 1, tE + 0.4), ...mood('proud', 3, tE + 0.5, tS), {t: tS + 0.1, pose: 'handsOnHead', expr: 'shock'}, {t: tS + 0.9, pose: 'sink', expr: 'cry'}]}} t={T} light={NIGHT} />
+				<Actor a={{who: 'neymar', kit: 'barca', number: 11, x: 760, y: 935, scale: 0.86, moves: stroll(2, 760, 935, 0.86, A - 1, tE + 0.3, 80), acts: [...mood('joy', 5, A - 1, tE + 0.2), {t: tE + 0.3, pose: 'handsOnHead', expr: 'shock', look: [-0.8, 0]}, {t: tE + 1.3, pose: 'nerves', expr: 'worried'}, ...mood('joy', 0, tS + 0.1)]}} t={T} light={NIGHT} />
+				<Actor a={{who: 'neuer', kit: 'gkGrey', number: 1, x: 1230, y: 935, scale: 0.86, moves: stroll(5, 1230, 935, 0.86, A - 1, tS, 85), acts: [...mood('gloom', 1, A - 1, tE + 0.4), ...mood('proud', 3, tE + 0.5, tS), {t: tS + 0.1, pose: 'handsOnHead', expr: 'shock'}, {t: tS + 0.9, pose: 'sink', expr: 'cry'}]}} t={T} light={NIGHT} />
 				<Erase id="nm" T={T} t0={tE} d={0.5} r={[90, 400, 520, 700]}><Actor a={{who: 'messi', kit: 'barca', number: 10, x: 340, y: 1300, scale: 1.34, acts: [{t: 0, pose: 'pointSky', expr: 'joy'}, ...mood('joy', 1, A + 0.5, tE)]}} t={T} light={NIGHT} /></Erase>
-				<Actor a={{who: 'lewandowski', kit: 'bayern', number: 9, x: 1640, y: 1310, scale: 1.34, turn: -0.2, acts: [...mood('gloom', 2, A - 1, tE + 0.4), ...mood('proud', 1, tE + 0.6, tS), {t: tS + 0.1, pose: 'handsOnHead', expr: 'shock'}, {t: tS + 1, pose: 'slump', expr: 'sad'}]}} t={T} light={NIGHT} />
+				<Actor a={{who: 'lewandowski', kit: 'bayern', number: 9, x: 1640, y: 1310, scale: 1.34, turn: -0.2, moves: stroll(7, 1640, 1310, 1.34, A - 1, tS, 90), acts: [...mood('gloom', 2, A - 1, tE + 0.4), ...mood('proud', 1, tE + 0.6, tS), {t: tS + 0.1, pose: 'handsOnHead', expr: 'shock'}, {t: tS + 1, pose: 'slump', expr: 'sad'}]}} t={T} light={NIGHT} />
 				{T >= tCut && <Score T={T} x={1250} y={160} a="BARÇA" b="BAYERN" ca="#a50044" cb="#dc052d" s={[5, 3]} to={erased ? [3, 3] : undefined} t0={tE + 0.4} s0={0.86} label="AGGREGATE 2015" />}
 				{T > tS && <g transform={`translate(960,836) rotate(-3) scale(${1.05 * pop(T, tS)})`}><rect x={-400} y={-74} width={800} height={118} rx={22} fill="#1f9d55" stroke={INK} strokeWidth={12} /><Txt x={0} y={14} s={76} sw={0}>AWAY GOALS: BARÇA</Txt></g>}
 				<Throne T={T} rows={rows} />

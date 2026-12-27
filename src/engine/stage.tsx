@@ -41,7 +41,7 @@ const Bank: React.FC<{x: number; y: number; k: number; id: string; tilt?: number
 );
 
 /** the stand behind the pitch. y = heads of the back row, floor = where the boards start. hop > 1.4: everybody is up */
-export const Stand: React.FC<{T: number; colors: string[]; y: number; rows?: number; bg?: string; hop?: number; dim?: number; floor?: number}> = ({T, colors, y, rows = 5, bg = '#101a3c', hop = 1, dim = 0.35}) => {
+export const Stand: React.FC<{T: number; colors: string[]; y: number; rows?: number; bg?: string; hop?: number; dim?: number; floor?: number; since?: number}> = ({T, colors, y, rows = 5, bg = '#101a3c', hop = 1, dim = 0.35, since}) => {
 	const key = crowdKey(colors);
 	const up = hop > 1.4;
 	const id = `st${bg.slice(1)}`;
@@ -79,10 +79,14 @@ export const Stand: React.FC<{T: number; colors: string[]; y: number; rows?: num
 					<g key={r}>
 						{[1, 0].map((g) => {
 							const ph = r * 1.1 + g * 2.1;
-							const amp = up ? 26 * Math.min(1.2, hop / 2) : 5 * hop;
-							const dy = up ? -Math.abs(Math.sin(T * 6.6 + ph)) * amp : Math.sin(T * 2.1 + ph) * amp * 0.6;
-							const dx = Math.sin(T * (up ? 3.2 : 1.2) + ph * 2) * (up ? 7 : 4);
-							return <Raster key={g} src={`crowd/${key}-${r % 3}${g}${up ? 'c' : 's'}.webp`} x={960 - w / 2 + ((r * 83) % 120) - 60 + dx} y={base - BASE * s + dy} w={w} h={h} flip={r >= 3} />;
+							// the stand erupts from the front rows up, not all at once; the first jumps are the highest
+							const d = since === undefined ? 9 : T - since - (rows - 1 - r) * 0.055 - g * 0.09;
+							const on = up && d > 0;
+							const amp = 26 * Math.min(1.2, hop / 2) * (1 + 0.9 * Math.exp(-d * 1.5));
+							const jump = Math.abs(Math.sin((since === undefined ? T : d) * 6.6 + (since === undefined ? ph : g * 0.7)));
+							const dy = on ? -Math.pow(jump, 0.8) * amp : Math.sin(T * 2.1 + ph) * 4 * hop + Math.abs(Math.sin(T * 3.3 + ph * 1.7)) * -3 * hop;
+							const dx = Math.sin(T * (on ? 3.2 : 1.2) + ph * 2) * (on ? 9 : 7);
+							return <Raster key={g} src={`crowd/${key}-${r % 3}${g}${on ? 'c' : 's'}.webp`} x={960 - w / 2 + ((r * 83) % 120) - 60 + dx} y={base - BASE * s + dy} w={w} h={h} flip={r >= 3} />;
 						})}
 						<rect x={-400} y={y + 60} width={2720} height={r * step + 150} fill={bg} opacity={0.1} />
 					</g>

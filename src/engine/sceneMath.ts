@@ -1,7 +1,7 @@
 import {HEAD_W, RIG_SCALE, headHeight, resolveChar} from '../rig/adapter';
 import {groundOffset, solve, type Pose3} from '../rig/body/skeleton';
-import {getPose3, lerpPose} from '../rig/poses';
 import type {Cam} from './camera';
+import {actorMotion} from './motion';
 import type {Look} from './character/types';
 import type {ActorSpec, CamKey, JointName, MarkPt, Shot} from './types';
 import type {PropSpec} from './props';
@@ -137,31 +137,13 @@ export const shotClocks = (shot: Shot, r: number) => {
 	return {tw, tA};
 };
 
-/** the pose an actor holds at time t (same selection + blend as the renderer, without micro-acting) */
-export const actorPose = (a: ActorSpec, tReal: number, twos = true): {pose: Pose3; facing: 1 | -1} => {
-	const t = twos ? Math.floor(tReal * 15) / 15 : tReal;
-	const acts = [{t: 0, pose: 'idle' as const}, ...(a.acts ?? [])].sort((p, q) => p.t - q.t);
-	const pa = acts.filter((x) => x.pose);
-	let pi = 0;
-	pa.forEach((x, i) => {
-		if (x.t <= t) pi = i;
-	});
-	const cur = pa[pi];
-	let pose = getPose3(cur.pose!, t - cur.t);
-	if (pi > 0) pose = lerpPose(getPose3(pa[pi - 1].pose!, t - pa[pi - 1].t), pose, ease('back', clamp((t - cur.t) / 0.34)));
-	let facing: 1 | -1 = a.facing ?? 1;
-	acts.forEach((x) => {
-		if ((x as {facing?: 1 | -1}).facing && x.t <= t) facing = (x as {facing?: 1 | -1}).facing!;
-	});
-	const turnTrack = [{t: -1, v: a.turn ?? 0}, ...acts.filter((x) => (x as {turn?: number}).turn !== undefined).map((x) => ({t: x.t + 0.2, v: (x as {turn?: number}).turn!}))];
-	const turn = sampleTrack(turnTrack as never, t, ['v'], {v: 0}).v;
-	return {pose: {...pose, yaw: pose.yaw * facing + turn * 55}, facing};
-};
+/** the pose an actor holds at time t (exactly what the renderer draws, without glances and speech nods) */
+export const actorPose = (a: ActorSpec, t: number, W = 1080, H = 1920, floor = 1651): {pose: Pose3; facing: 1 | -1; dx: number} => actorMotion(a, t, W, H, floor);
 
 /** world position of one joint of an actor at time t */
 export const actorJoint = (a: ActorSpec, j: JointName, t: number, W = 1080, H = 1920, floor = 1651): [number, number] => {
 	const p = actorPos(a, t, W, H, floor);
-	const {pose} = actorPose(a, t);
+	const {pose, dx} = actorMotion(a, t, W, H, floor);
 	const ch = resolveChar(a.who);
 	const sk = solve(pose, ch.body);
 	const lift = -groundOffset(sk) - (pose.air ?? 0);
@@ -176,7 +158,7 @@ export const actorJoint = (a: ActorSpec, j: JointName, t: number, W = 1080, H = 
 		: j === 'kneeL' ? sk.kn.l
 		: sk.kn.r;
 	const k = p.scale * RIG_SCALE;
-	return [p.x + v[0] * k, p.y + (v[1] + lift) * k];
+	return [p.x + (v[0] + dx) * k, p.y + (v[1] + lift) * k];
 };
 
 /** position of a ball prop at time t (same maths as the renderer, incl. parabolic arcs) */

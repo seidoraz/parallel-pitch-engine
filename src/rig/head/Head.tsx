@@ -3,7 +3,7 @@ import {smooth, type P} from '../geom';
 import {Ink, darken, lighten, lightDir2, shadowTone, tint, useUid} from '../ink';
 import type {Character, Expr, HeadPose, Light} from '../types';
 import {Brow, Ear, Eye, Mouth, Nose, SurfLine, faceLines} from './Face';
-import {HeadProj, refineSections, silhouette, skullBands, skullSections} from './geo';
+import {DragProj, HeadProj, refineSections, silhouette, skullBands, skullSections} from './geo';
 import {caricature} from '../base';
 import {Beard, HairBack, HairFront, Moustache, beardGeometry, hairGeometry} from './Hair';
 import {Cap, Glasses} from './Accessories';
@@ -18,11 +18,13 @@ export type HeadProps = {
 	t: number;
 	frame?: number;
 	light: Light;
+	/** hair trails behind the head by this many px */
+	drag?: number;
 };
 
 const ld0 = (l: Light) => lightDir2(l);
 
-export const Head: React.FC<HeadProps> = ({ch: ch0, pose, e, look, talk, blink, t, frame = 0, light}) => {
+export const Head: React.FC<HeadProps> = ({ch: ch0, pose, e, look, talk, blink, t, frame = 0, light, drag = 0}) => {
 	const uid = useUid();
 	const f = caricature(ch0.face);
 	const ch = {...ch0, face: f};
@@ -38,7 +40,8 @@ export const Head: React.FC<HeadProps> = ({ch: ch0, pose, e, look, talk, blink, 
 	// skin shadows stay warm (blood under the skin); the scene's cool shadow colour only tints them,
 	// otherwise faces turn grey in night/dark scenes
 	const shadowC = shadowTone(skin, tint('#8a3a26', light.shadow, 0.3), 0.4);
-	const hairG = hairGeometry(proj, S, ch.hair);
+	const hproj = Math.abs(drag) > 0.4 ? new DragProj(S, pose, drag / (ch.body.headScale ?? 1.15), ch.hair.length) : proj;
+	const hairG = hairGeometry(hproj, S, ch.hair);
 	const beardG = beardGeometry(proj, S, ch.beard, f);
 	const browC = ch.hair.style === 'bald' && ch.beard.style !== 'none' ? darken(ch.beard.color, 0.15) : darken(ch.hair.color, 0.25);
 	const eyeDec = (s: number) => proj.decal(s * f.eyeTh, f.eyeY - 4, 0);
@@ -199,7 +202,7 @@ export const Head: React.FC<HeadProps> = ({ch: ch0, pose, e, look, talk, blink, 
 				);
 			})()}
 
-			<HairFront g={hairG} h={ch.hair} f={f} proj={proj} S={S} light={light} frame={frame} skullD={skullD} />
+			<HairFront g={hairG} h={ch.hair} f={f} proj={hproj} S={S} light={light} frame={frame} skullD={skullD} />
 			{ch.acc?.cap && <Cap proj={proj} S={S} h={ch.hair} cap={ch.acc.cap} light={light} />}
 			{ch.acc?.glasses && <Glasses proj={proj} f={f} g={ch.acc.glasses} />}
 			{(ch.hair.length < 30 || ch.hair.style !== 'cap' || ch.hair.sides < 10) && (

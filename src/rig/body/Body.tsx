@@ -189,11 +189,13 @@ export type BodyProps = {
 	holdLeft?: React.ReactNode;
 	/** object held with both hands (drawn between the wrists, on top) */
 	holdBoth?: React.ReactNode;
+	/** hair and hem trail behind the movement by this many px */
+	drag?: number;
 };
 
 type Part = {z: number; el: React.ReactNode; key: string};
 
-export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, t, light, hold, holdLeft, holdBoth}) => {
+export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, t, light, hold, holdLeft, holdBoth, drag = 0}) => {
 	const uidT = useUid();
 	const sk = solve(pose, ch.body);
 	const lift = -groundOffset(sk) - (pose.air ?? 0);
@@ -265,7 +267,7 @@ export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, 
 		const b = P2(torso.pt(side - Math.PI, hemT + 0.02));
 		const dn = mv(sk.Rp, [0, 1, 0]);
 		const q = lerp2(a, b, 0.46);
-		bands.push(`M${a[0].toFixed(1)},${a[1].toFixed(1)}Q${(q[0] + dn[0] * 30).toFixed(1)},${(q[1] + dn[1] * 30).toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)}Z`);
+		bands.push(`M${a[0].toFixed(1)},${a[1].toFixed(1)}Q${(q[0] + dn[0] * 30 + drag * 1.1).toFixed(1)},${(q[1] + dn[1] * 30).toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)}Z`);
 	}
 	const c2 = kit.shirt2 ?? darken(kit.shirt, 0.3);
 	const pattern: React.ReactNode[] = [];
@@ -415,7 +417,7 @@ export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, 
 		z: torsoZ + 0.4,
 		el: (
 			<g transform={`translate(${hc[0]},${hc[1]}) scale(${ch.body.headScale ?? 1.15})`}>
-				<Head ch={ch} pose={sk.head} e={e} look={look} talk={talk} blink={blink} t={t} light={light} />
+				<Head ch={ch} pose={sk.head} e={e} look={look} talk={talk} blink={blink} t={t} light={light} drag={drag} />
 			</g>
 		),
 	});

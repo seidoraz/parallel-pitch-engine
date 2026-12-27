@@ -142,6 +142,27 @@ export class HeadProj {
 	}
 }
 
+/** the head seen by its hair: what stands off the skull (the top, long ends) lags behind the movement */
+export class DragProj extends HeadProj {
+	dx: number;
+	len: number;
+	constructor(S: Section[], pose: HeadPose, dx: number, len: number) {
+		super(S, pose);
+		this.dx = dx;
+		this.len = len;
+	}
+	p3(v: V3): V3 {
+		const r = mv(this.M, v);
+		const top = Math.min(1, Math.max(0, (-104 - v[1]) / 46));
+		const low = this.len > 40 ? Math.min(1.6, Math.max(0, (v[1] + 10) / 90)) : 0;
+		return [r[0] + this.dx * (0.55 * top + low), r[1] - Math.abs(this.dx) * 0.22 * low, r[2]];
+	}
+	p(v: V3): P {
+		const r = this.p3(v);
+		return [r[0], r[1]];
+	}
+}
+
 /* ----------------------------- hull ---------------------------------- */
 
 export const hull = (pts: P[]): P[] => {

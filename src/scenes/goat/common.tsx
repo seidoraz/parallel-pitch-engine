@@ -1,13 +1,12 @@
 /** Shared pieces of the long film "What If Messi AND Ronaldo Never Existed?" (16:9). */
 import React from 'react';
 import {random} from 'remotion';
-import {GoalShot, mood} from '../../engine/action';
+import {GoalShot, mood, stroll} from '../../engine/action';
 import {STYLE} from '../../engine/style';
 import {clamp, lerp} from '../../engine/util';
 import {Cup as Trophy, EuroCup, Football as Ball, GoalNet, GoldBall as GoldenBall, Erase, Gallery, Grass, Paint, Rays, Rubber, Sky, ThroneRoom, Stand, WorldCup} from '../../engine/stage';
 import {RIG_SCALE} from '../../rig/adapter';
-import {resolveChar} from '../../rig/adapter';
-import {DIM} from '../../rig/body/skeleton';
+import {actorJoint} from '../../engine/sceneMath';
 import type {ActorSpec} from '../../engine/types';
 import {Actor, Txt, inside, pop, seg} from '../kit';
 
@@ -54,19 +53,22 @@ export const Icon: React.FC<{k: 'WC' | 'EURO' | 'CL' | 'BALL'; s?: number}> = ({
 
 /** a player holding a trophy over his head: the cup sits exactly in his hands */
 export const Lift: React.FC<{T: number; t0: number; a: ActorSpec; k: 'WC' | 'EURO' | 'CL' | 'BALL'; before?: ActorSpec['acts']; light?: typeof LIGHT; s?: number}> = ({T, t0, a, k, before = [], light = NIGHT, s: ks = 1}) => {
-	const b = resolveChar(a.who).body;
-	const d = DIM(b);
 	const sc = a.scale ?? 1;
-	const up = seg(T, t0, t0 + 0.24, 'back');
-	const hy = (a.y ?? 0) - (d.thigh + d.shin + d.ankleH + d.torso + d.neck + (a.silhouette ? 246 + 14 : 345 - 34)) * RIG_SCALE * sc;
 	// a silhouette lifts with one hand, away from the head, or arms, cup and head melt into one black block
 	const one = !!a.silhouette;
-	const px = one ? 142 * RIG_SCALE * sc : 0;
+	const act: ActorSpec = {...a, acts: [...before, {t: t0, pose: one ? 'liftOne' : 'lift', expr: 'joy'}]};
 	const size = {WC: 2.1, EURO: 2.1, CL: 2.3, BALL: 2.3}[k] * sc * ks;
+	const hand = (j: 'handL' | 'handR') => actorJoint(act, j, T, 1080, 1920, 1640);
+	const R = hand('handR');
+	const L = one ? R : hand('handL');
+	// the cup sits in the hands wherever they go; it tilts with them
+	const tilt = one ? (R[0] - a.x) / (sc * RIG_SCALE) * 0.05 - 5 : (Math.atan2(R[1] - L[1], Math.max(20, R[0] - L[0])) * 180) / Math.PI * 0.6;
+	const cy = (L[1] + R[1]) / 2 + (one ? -14 : 34) * RIG_SCALE * sc + (k === 'BALL' ? 17 * size : 0);
+	const up = seg(T, t0, t0 + 0.2, 'out');
 	return (
 		<g>
-			{T > t0 && <g transform={`translate(${a.x + px + Math.sin(T * 3) * 3},${hy + (1 - up) * 330 * sc + (k === 'BALL' ? 17 * size : 0)}) scale(${size * Math.min(1, up + 0.2)})`}><Icon k={k} /></g>}
-			<Actor a={{...a, acts: [...before, {t: t0, pose: one ? 'liftOne' : 'lift', expr: 'joy'}]}} t={T} light={light} />
+			{T > t0 && <g transform={`translate(${(L[0] + R[0]) / 2},${cy}) rotate(${tilt}) scale(${size * (0.35 + 0.65 * up)})`}><Icon k={k} /></g>}
+			<Actor a={act} t={T} light={light} />
 		</g>
 	);
 };
@@ -158,4 +160,4 @@ export const Dining: React.FC<React.PropsWithChildren<{T: number; front?: React.
 );
 export const Plate: React.FC<{x: number; y?: number}> = ({x, y = 802}) => <g transform={`translate(${x},${y})`}><ellipse cy={7} rx={104} ry={21} fill="#6b4a30" opacity={0.3} /><ellipse rx={96} ry={20} fill="#ffffff" stroke="#8d7c70" strokeWidth={4.5} /><ellipse rx={80} ry={15} fill="none" stroke="#d9a83c" strokeWidth={3} /><ellipse cy={1} rx={58} ry={10} fill="#dfe4ee" /><path d="M-128,18 V-14 M-134,-30 V-16 Q-128,-8 -122,-16 V-30 M-128,-30 V-14" stroke="#8b96aa" strokeWidth={5} fill="none" strokeLinecap="round" /><path d="M124,18 V-30 Q136,-16 128,0" stroke="#8b96aa" strokeWidth={6} fill="#b9c2d2" strokeLinecap="round" /></g>;
 export const GBall: React.FC<{x: number; y: number; s?: number; r?: number}> = ({x, y, s = 0.6, r = 0}) => <g transform={`translate(${x},${y}) rotate(${r}) scale(${s})`}><GoldenBall /></g>;
-export {GoalShot, Gallery, Paint, ThroneRoom, mood, Erase, Rays, Rubber, Sky, Actor, Ball, Trophy, GoldenBall, Txt, clamp, lerp, inside, pop, seg};
+export {GoalShot, Gallery, Paint, ThroneRoom, mood, stroll, Erase, Rays, Rubber, Sky, Actor, Ball, Trophy, GoldenBall, Txt, clamp, lerp, inside, pop, seg};

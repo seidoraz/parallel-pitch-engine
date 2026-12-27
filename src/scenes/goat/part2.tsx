@@ -5,7 +5,7 @@ import {World3D} from '../../world/World3D';
 import {camAt as cam3} from '../../world/camPaths';
 import {Grass, Stand} from '../../engine/stage';
 import {camAt, type SceneProps} from '../kit';
-import {Actor, Ball, CrowdW, Dining, Erase, F, GoalShot, END, INK, Icon, L, LIGHT, Lift, NIGHT, OurCall, Pitch, Plate, Rays, SIL, Gallery, Paint, Score, Sky, Throne, Trophy, Txt, clamp, inside, lerp, mood, pop, seg, shake, w, type Haul} from './common';
+import {Actor, Ball, CrowdW, Dining, Erase, F, GoalShot, END, INK, Icon, L, LIGHT, Lift, NIGHT, OurCall, Pitch, Plate, Rays, SIL, Gallery, Paint, Score, Sky, Throne, Trophy, Txt, clamp, inside, lerp, mood, stroll, pop, seg, shake, w, type Haul} from './common';
 
 /* the running table from 2016 on: one clock for every chapter */
 const H_MAN: Haul = [{k: 'CL', t: w(27, 'lifts') - 0.05}, {k: 'EURO', t: w(31, 'both') - 0.1}, {k: 'BALL', t: w(31, 'ball') - 0.15}, {k: 'WC', t: w(37, 'Cup') - 0.1}, {k: 'BALL', t: w(37, 'ball') - 0.15}, {k: 'WC', t: w(41, 'win') - 0.05}];
@@ -32,7 +32,7 @@ export const C5: React.FC<SceneProps> = ({T, W, H}) => {
 		return (
 			<g>
 				<CrowdW T={T} y={300} colors={['#ffffff', '#f1f1f7', '#d5d9e8', '#6a4ca0']} hop={0.3} dim={0.55} /><Pitch y={740} />
-				{([['ramos', 300, 4], ['modric', 620, 19], ['kroos', 1330, 8], ['benzema', 1640, 9]] as const).map(([who, x, n], i) => <Actor key={who} a={{who, kit: 'real', number: n, x, y: 935, scale: 0.84, acts: mood('gloom', i + 1, A - 1, t1 + 0.5, 1.1)}} t={T} light={NIGHT} />)}
+				{([['ramos', 300, 4], ['modric', 620, 19], ['kroos', 1330, 8], ['benzema', 1640, 9]] as const).map(([who, x, n], i) => <Actor key={who} a={{who, kit: 'real', number: n, x, y: 935, scale: 0.84, moves: stroll(i * 3 + 1, x, 935, 0.84, A - 1.4, t1 + 1, 95), acts: mood('gloom', i + 1, A - 1, t1 + 0.5)}} t={T} light={NIGHT} />)}
 				<Actor a={{who: 'ronaldo', kit: 'real', number: 7, x: -300, y: 1300, scale: 1.42, moves: [{t: A + 0.9, x: -300, y: 1300, scale: 1.42}, {t: w(24, 'goals'), x: 985, y: 1300, scale: 1.42, ease: 'out'}], acts: [{t: 0, pose: 'walk', expr: 'determined', turn: 0}, {t: w(24, 'goals') - 0.1, pose: 'hips', expr: 'furious'}, {t: w(24, 'goals') + 0.9, pose: 'roar', expr: 'furious'}]}} t={T} light={NIGHT} />
 				<g transform={`translate(1500,190) scale(${pop(T, A + 0.05) * (T < w(24, 'Madrid') - 0.3 ? 1 : 0)})`}><Txt x={0} y={40} s={230} fill="#ff8fa6">2016</Txt></g>
 				{T > w(24, 'Madrid') - 0.3 && <Score T={T} x={1390} y={160} a="REAL" b="WOLFSBURG" ca="#e8ecf6" cb="#4d9a22" s={[0, 2]} s0={0.95} inkA="#1b2a6b" k={pop(T, w(24, 'Madrid') - 0.3)} label="AGGREGATE" />}
@@ -59,7 +59,7 @@ export const C5: React.FC<SceneProps> = ({T, W, H}) => {
 				<CrowdW T={T} y={300} colors={['#ffffff', '#f1f1f7', '#d5d9e8', '#6a4ca0']} hop={0.2} dim={0.6} /><Pitch y={740} />
 				{T > tE + 0.2 && ([['modric', 700, 935, 0.84, 19], ['ramos', 330, 1300, 1.34, 4]] as const).map(([who, x, y, sc, n], i) => <Actor key={who} a={{who, kit: 'real', number: n, x: x - 900 * (1 - seg(T, tE + 0.2, tE + 0.62, 'out')), y, scale: sc, acts: [{t: 0, pose: 'handsOnHead', expr: 'shock'}, {t: tOut + 0.1 + i * 0.2, pose: i ? 'slump' : 'sink', expr: 'cry'}]}} t={T} light={NIGHT} />)}
 				<Erase id="rw" T={T} t0={tE} d={0.55} r={[330, 430, 560, 660]}><Actor a={{who: 'ronaldo', kit: 'real', number: 7, x: 610, y: 1300, scale: 1.4, acts: [{t: 0, pose: 'pump', expr: 'shout'}]}} t={T} light={NIGHT} /></Erase>
-				{([['wolfkeeper', 'gkNeon', 1190, 935, 0.84, 1], ['extra3', 'wolfsburg2016', 1430, 940, 0.85, 31], ['extra6', 'wolfsburg2016', 1690, 1310, 1.36, 10]] as const).map(([who, k, x, y, sc, n], i) => <Actor key={who} a={{who, kit: k, number: n, x, y, scale: sc, acts: [...mood('gloom', i, tE - 1, tE + 0.5), {t: tE + 0.55 + i * 0.1, pose: 'protest', expr: 'confused'}, ...mood('joy', i * 2, tOut)]}} t={T} light={NIGHT} />)}
+				{([['wolfkeeper', 'gkNeon', 1190, 935, 0.84, 1], ['extra3', 'wolfsburg2016', 1430, 940, 0.85, 31], ['extra6', 'wolfsburg2016', 1690, 1310, 1.36, 10]] as const).map(([who, k, x, y, sc, n], i) => <Actor key={who} a={{who, kit: k, number: n, x, y, scale: sc, moves: stroll(i + 4, x, y, sc, tE - 1.5, tOut + 3, 80), acts: [...mood('gloom', i, tE - 1, tE + 0.5), {t: tE + 0.55 + i * 0.1, pose: 'protest', expr: 'confused'}, ...mood('joy', i * 2, tOut)]}} t={T} light={NIGHT} />)}
 				<Score T={T} x={960} y={150} a="REAL" b="WOLFSBURG" ca="#e8ecf6" cb="#4d9a22" s={[3, 2]} to={[0, 2]} t0={tE + 0.45} s0={0.95} inkA="#1b2a6b" label="AGGREGATE" />
 				<Stamp T={T} t0={tOut} x={960} y={840} c="#d3202f" s={1.5}>OUT</Stamp>
 			</g>
@@ -108,7 +108,7 @@ export const C5: React.FC<SceneProps> = ({T, W, H}) => {
 			<g>
 				{T < c1 ? <g transform={`translate(960,540) scale(${1.03 + (T - tEu) * 0.02}) translate(-960,-540)`}>
 					<CrowdW T={T} y={250} colors={cols} hop={T > lose ? 2.4 : 0.9} dim={0.3} bg="#35608f" /><Pitch y={660} c="#4aa646" T={T} board="#7be0a1" />
-					{([['extra4', 1000, 925, 0.82], ['extra7', 1310, 930, 0.82], ['extra8', 1660, 1290, 1.3]] as const).map(([who, x, y, sc], i) => <Actor key={who} a={{who, kit: 'hungary2016', number: 7 + i * 3, x, y, scale: sc, acts: [...mood('tense', i, tEu - 1, lose), ...mood('joy', i * 2 + 1, lose + 0.05)]}} t={T} light={LIGHT} />)}
+					{([['extra4', 1000, 925, 0.82], ['extra7', 1310, 930, 0.82], ['extra8', 1660, 1290, 1.3]] as const).map(([who, x, y, sc], i) => <Actor key={who} a={{who, kit: 'hungary2016', number: 7 + i * 3, x, y, scale: sc, moves: stroll(i + 2, x, y, sc, tEu - 1.3, lose + 4, 80), acts: [...mood('tense', i, tEu - 1, lose), ...mood('joy', i * 2 + 1, lose + 0.05)]}} t={T} light={LIGHT} />)}
 					<Actor a={{who: 'ronaldo', kit: 'portugal', number: 7, x: 420, y: 1300, scale: 1.42, turn: 0.2, acts: [{t: 0, pose: 'hips', expr: 'worried'}, {t: lose + 0.1, pose: 'handsOnHead', expr: 'dread'}, {t: lose + 1.1, pose: 'protest', expr: 'furious'}]}} t={T} light={LIGHT} />
 				</g> : <GoalShot key={T < c2 ? 'a' : 'b'} T={T} t0={T < c2 ? tS : tT} from={T < c2 ? c1 : c2} flight={0.24} header={T >= c2} dir={T < c2 ? 1 : -1} x={T < c2 ? 560 : 620} who="ronaldo" kit="portugal" number={7} light={LIGHT} at={T < c2 ? [0.84, 0.2] : [0.82, 0.4]} keeper={{who: 'ref_grey', kit: 'gkGrey'}} after={T < c2 ? [{t: tS + 0.5, pose: 'pump', expr: 'shout'}] : [{t: tT + 0.36, pose: 'siu', expr: 'shout', turn: 0}]} colors={cols} bg="#35608f" grass="#4aa646" board="#7be0a1" />}
 				<Score T={T} x={1010} y={130} a="HUNGARY" b="PORTUGAL" ca="#1c7a45" cb="#b0102a" s={[st[0], st[1]]} s0={0.95} label={T > c2 && T < tT + 0.1 ? 'HUNGARY SCORE AGAIN' : 'EURO 2016 · GROUP F'} />
@@ -289,7 +289,7 @@ export const C7: React.FC<SceneProps> = ({T, W, H}) => {
 			<g>
 				<CrowdW T={T} y={330} colors={['#8fd0ff', '#ffffff', '#ffd23f', '#8fd0ff']} hop={0.6} dim={0.5} bg="#5a1236" /><Pitch y={740} />
 				<Actor a={{who: 'emimartinez', kit: 'gkGreen', number: 23, x: 790, y: 935, scale: 0.86, acts: [...mood('joy', 1, tA - 1, tA + 0.6), {t: tA + 0.7, pose: 'handsOnHead', expr: 'shock'}, {t: tA + 1.7, pose: 'protest', expr: 'worried'}]}} t={T} light={NIGHT} />
-				{[1180, 1650].map((x, i) => <Actor key={x} a={{who: `extra${i + 3}`, kit: {shirt: '#ffcd00', shorts: '#0b5c3c', socks: '#ffffff', trim: '#0b5c3c', numberColor: '#0b5c3c'}, number: 7 + i, x, y: i ? 1310 : 935, scale: i ? 1.36 : 0.86, acts: [...mood('gloom', i + 1, tA - 1, tA + 0.9), ...mood('joy', i * 3, tA + 1)]}} t={T} light={NIGHT} />)}
+				{[1180, 1650].map((x, i) => <Actor key={x} a={{who: `extra${i + 3}`, kit: {shirt: '#ffcd00', shorts: '#0b5c3c', socks: '#ffffff', trim: '#0b5c3c', numberColor: '#0b5c3c'}, number: 7 + i, x, y: i ? 1310 : 935, scale: i ? 1.36 : 0.86, moves: stroll(i + 6, x, i ? 1310 : 935, i ? 1.36 : 0.86, tA - 1.2, tA + 5, 90), acts: [...mood('gloom', i + 1, tA - 1, tA + 0.9), ...mood('joy', i * 3, tA + 1)]}} t={T} light={NIGHT} />)}
 				<Erase id="q1" T={T} t0={tA + 0.2} d={0.5} r={[90, 420, 540, 700]}><Actor a={{who: 'messi@2022', kit: 'argentina2022', number: 10, x: 350, y: 1300, scale: 1.36, acts: [{t: 0, pose: 'pointSky', expr: 'joy'}]}} t={T} light={NIGHT} /></Erase>
 				<Score T={T} x={960} y={160} a="ARGENTINA" b="AUSTRALIA" ca="#4d9fd6" cb="#0b5c3c" s={[2, 1]} to={[1, 1]} t0={tA + 0.55} s0={1} label="LAST 16 · 90 MINUTES" />
 				<Stamp T={T} t0={w(39, 'ninety') - 0.2} x={960} y={838} c="#c77a12" s={1.1}>EXTRA TIME</Stamp>
@@ -302,7 +302,7 @@ export const C7: React.FC<SceneProps> = ({T, W, H}) => {
 			return (
 				<g>
 					<CrowdW T={T} y={330} colors={['#ff7a00', '#8fd0ff', '#ffffff', '#ff7a00']} hop={1.2} dim={0.45} bg="#2a1a4a" /><Pitch y={740} />
-					{([['extra6', 1230, 935, 0.86, 19], ['vandijk', 1620, 1320, 1.4, 4]] as const).map(([who, x, y, sc, n], i) => <Actor key={who} a={{who, kit: 'netherlands', number: n, x, y, scale: sc, turn: -0.2, acts: [...mood('tense', i + 1, tN - 1, tD + 0.8), ...mood('joy', i * 3 + 1, tD + 0.9)]}} t={T} light={NIGHT} />)}
+					{([['extra6', 1230, 935, 0.86, 19], ['vandijk', 1620, 1320, 1.4, 4]] as const).map(([who, x, y, sc, n], i) => <Actor key={who} a={{who, kit: 'netherlands', number: n, x, y, scale: sc, turn: -0.2, moves: stroll(i + 8, x, y, sc, tN - 1.2, tD + 5, 85), acts: [...mood('tense', i + 1, tN - 1, tD + 0.8), ...mood('joy', i * 3 + 1, tD + 0.9)]}} t={T} light={NIGHT} />)}
 					<Actor a={{who: 'emimartinez', kit: 'gkGreen', number: 23, x: 390, y: 1320, scale: 1.4, turn: 0.2, acts: [{t: 0, pose: 'hips', expr: 'worried'}, {t: tN + 0.8, pose: 'nerves', expr: 'worried'}, {t: tD + 0.9, pose: 'handsOnHead', expr: 'shock'}, {t: tD + 1.7, pose: 'sink', expr: 'cry'}]}} t={T} light={NIGHT} />
 					{T > tD - 0.3 && <Score T={T} x={960} y={180} a="DUTCH" b="ARGENTINA" ca="#ff7a00" cb="#4d9fd6" s={[2, 2]} to={[2, 1]} t0={tD + 0.35} s0={1.08} k={pop(T, tD - 0.3)} label="QUARTER-FINAL" />}
 				</g>
@@ -323,7 +323,7 @@ export const C7: React.FC<SceneProps> = ({T, W, H}) => {
 		<g>
 			<CrowdW T={T} y={280} colors={['#22347a', '#ffffff', '#d0202c', '#ffd23f']} hop={T > tW ? 3 : 0.8} dim={0.35} bg="#1a2452" /><Pitch y={740} />
 			{T > tW && new Array(12).fill(0).map((_, i) => <path key={i} d="M0,0 L-110,-1500 L110,-1500Z" fill="#ffe08a" opacity={0.16} transform={`translate(960,640) rotate(${i * 30 + T * 16})`} />)}
-			{[300, 620, 1300, 1620].map((x, i) => <Actor key={x} a={{who: ['extra5', 'extra1', 'extra2', 'extra8'][i], kit: 'france2018', x, y: 935, scale: 0.84, silhouette: {color: '#141a36', rim: '#7f95d8'}, acts: [...mood('tense', i, tF - 1, tW, 1.1), ...mood('joy', i * 2, tW)]}} t={T} light={NIGHT} />)}
+			{[300, 620, 1300, 1620].map((x, i) => <Actor key={x} a={{who: ['extra5', 'extra1', 'extra2', 'extra8'][i], kit: 'france2018', x, y: 935, scale: 0.84, silhouette: {color: '#141a36', rim: '#7f95d8'}, moves: stroll(i + 1, x, 935, 0.84, tF - 1.5, tW, 70), acts: [...mood('tense', i, tF - 1, tW), ...mood('joy', i * 2, tW)]}} t={T} light={NIGHT} />)}
 			<Lift T={T} t0={tW} k="WC" s={1.15} a={{who: 'griezmann', kit: 'france2018', x: 960, y: 1290, scale: 1.38, silhouette: SIL}} before={[{t: 0, pose: 'hips', expr: 'calm'}]} />
 			{T < tC && <g transform={`translate(1390,190) scale(${pop(T, tF + 0.1)})`}><rect x={-400} y={-80} width={800} height={130} rx={24} fill="#0b1022" stroke="#ffd23f" strokeWidth={9} /><Txt x={0} y={14} s={70} sw={0} fill="#ffd23f">FINAL: NO ARGENTINA</Txt></g>}
 			<OurCall T={T} t0={tC} x={1440} y={210} s={1.2} />

@@ -57,6 +57,8 @@ export type ActorSpec = {
 	 */
 	silhouette?: boolean | {color?: string; rim?: string};
 	exit?: {to: 'left' | 'right' | 'bottom'; at: number; dur?: number};
+	/** moved like a cut-out: no walking while he travels (posters, seated people, camera tricks) */
+	glide?: boolean;
 };
 
 export type Framing = 'wide' | 'full' | 'ms' | 'mcu' | 'cu' | 'ecu' | 'two';
