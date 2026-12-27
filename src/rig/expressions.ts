@@ -37,6 +37,10 @@ export const EXPR = {
 	sly: x({curve: 0.8, asym: 0.6, mouthW: 1.25, teeth: 0.8, open: 0.1, lid: 0.42, lidAngle: 8, browAngle: -12, browY: -2, cheek: 0.6}),
 	angry: x({browY: -9, browAngle: -26, browIn: 1, lid: 0.25, lidAngle: 18, curve: -0.6, open: 0.28, teeth: 1, lowerTeeth: 1, mouthW: 1.15, vein: 1, sneer: 0.5}),
 	furious: x({browY: -11, browAngle: -32, browIn: 1, lid: 0.15, lidAngle: 22, eyeWide: 0.2, curve: -0.35, open: 0.95, jawDrop: 0.6, teeth: 1, lowerTeeth: 1, mouthW: 1.4, vein: 1, pupil: 0.6, sneer: 0.6}),
+	/** furious without the comic vein: a roar straight at somebody */
+	rage: x({browY: -4, browAngle: -20, browIn: 0.8, lid: 0, lidAngle: 8, eyeWide: 0.8, pupil: 0.8, curve: -0.35, open: 0.95, jawDrop: 0.55, teeth: 1, lowerTeeth: 1, mouthW: 1.3, sneer: 0.4}),
+	/** shock with the upper teeth showing: reads better than a black hole at thumbnail size */
+	gasp: x({browY: 17, browAngle: 14, lid: 0, eyeWide: 1, pupil: 0.45, open: 0.85, jawDrop: 0.7, mouthW: 1.05, curve: -0.3, teeth: 1}),
 	shock: x({browY: 16, browAngle: 10, lid: 0, eyeWide: 1, pupil: 0.45, open: 0.8, jawDrop: 0.8, mouthW: 0.8, curve: -0.25}),
 	scared: x({browY: 12, browAngle: 24, browIn: 0.6, lid: 0, eyeWide: 0.8, pupil: 0.5, open: 0.35, mouthW: 1.2, curve: -0.75, teeth: 1, lowerTeeth: 1, sweat: 1}),
 	sad: x({browY: 4, browAngle: 22, browIn: 0.5, lid: 0.38, lidAngle: -10, curve: -0.7, mouthW: 0.85}),

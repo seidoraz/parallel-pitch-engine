@@ -370,7 +370,7 @@ export const Body: React.FC<BodyProps> = ({ch, kit, pose, e, look, talk, blink, 
 						</text>
 					</g>
 				)}
-				{style === 'kit' && crestDec.face > 0.15 && (
+				{style === 'kit' && kit.crest !== false && crestDec.face > 0.15 && (
 					<g transform={crestDec.m}>
 						<path d="M -11,-13 L 11,-13 L 11,2 Q 11,10 0,15 Q -11,10 -11,2 Z" fill={kit.trim ?? '#ffd23f'} stroke={INK} strokeWidth={2.5} />
 					</g>

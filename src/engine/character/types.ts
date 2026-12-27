@@ -47,6 +47,8 @@ export type Kit = {
 	trim?: string;
 	number?: number | string;
 	numberColor?: string;
+	/** false = no badge on the chest (close-ups for thumbnails) */
+	crest?: boolean;
 	boots?: string;
 	/** goalkeeper gloves */
 	gloves?: string;
