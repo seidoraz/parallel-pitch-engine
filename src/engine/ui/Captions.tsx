@@ -56,7 +56,7 @@ export const Captions: React.FC<{chunks: Word[][]; t: number; W: number; H: numb
 	const wide = W > H;
 	const s = (Math.min(W, H) / 1080) * (wide ? 0.72 : 1);
 	const k = ease('back', clamp((t - chunk[0].s) / 0.18));
-	const cy = y ?? H * (wide ? 0.86 : 0.7);
+	const cy = y ?? H * (wide ? 0.935 : 0.7);
 	// Lilita One uppercase is ~0.6em per glyph; shrink long chunks to fit 90% width
 	const chars = chunk.reduce((a, w) => a + w.w.length + 1, 0);
 	const size = Math.min(104 * s, (W * 0.9) / (chars * 0.6));

@@ -51,7 +51,8 @@ export const POSES3 = {
 	shrug: p({l: {raise: 20, bend: 105, inward: -0.4}, r: {raise: 20, bend: 105, inward: -0.4}, lh: 'open', rh: 'open', headRoll: 8, spinePitch: -3}),
 	// real arm fold: forearms stacked across the belly, hands tucked at the opposite elbow (two fists in front of the chest read as boxing)
 	crossed: p({l: {swing: 15, raise: 12, bend: 112, inward: 1, ik: [14, 176, 76]}, r: {swing: 22, raise: 12, bend: 104, inward: 1, ik: [-16, 162, 96]}, lh: 'relaxed', rh: 'relaxed', headPitch: 3}),
-	hips: p({l: {raise: 38, bend: 100, inward: 0.85, swing: -10}, r: {raise: 38, bend: 100, inward: 0.85, swing: -10}, lh: 'fist', rh: 'fist', ll: {spread: 10}, rl: {spread: 10}, headPitch: 4}),
+	// real akimbo: fists planted on the waist, elbows out
+	hips: p({l: {raise: 38, bend: 100, inward: 0.85, swing: -10, ik: [-112, 286, 4]}, r: {raise: 38, bend: 100, inward: 0.85, swing: -10, ik: [112, 286, 4]}, lh: 'fist', rh: 'fist', ll: {spread: 10}, rl: {spread: 10}, headPitch: 4}),
 	handsOnHead: p({l: {raise: 140, bend: 90, inward: 1, ik: [-78, -205, 18]}, r: {raise: 140, bend: 90, inward: 1, ik: [78, -205, 18]}, lh: 'open', rh: 'open', headPitch: 8}),
 	facepalm: p({r: {swing: 60, raise: 25, bend: 120, inward: 0.6, ik: [12, -112, 118]}, rh: 'open', headPitch: -14, headRoll: -6, spinePitch: 6}),
 	thinking: p({r: {swing: 30, raise: 10, bend: 145, inward: 0.55, ik: [18, -30, 105]}, rh: 'fist', l: {swing: 15, raise: 10, bend: 100, inward: 1}, lh: 'relaxed', headRoll: -6, headYaw: -8}),
@@ -82,7 +83,7 @@ export const POSES3 = {
 	hurtSlump: p({yaw: 35, lean: -8, spinePitch: 30, spineRoll: 6, ll: {swing: 90, knee: 8, spread: 8, ankle: 20}, rl: {swing: 88, knee: 16, spread: 12, ankle: 20}, r: {swing: 28, raise: 12, bend: 112, inward: 1}, rh: 'open', l: {swing: 30, raise: 12, bend: 24, inward: 0.3}, lh: 'relaxed', headPitch: -24, headRoll: 12, headYaw: 6}),
 	/** lying flat on his back, motionless, arms loose at his sides, head rolled to one side (knocked out) */
 	lyingOut: p({yaw: 90, lean: -76, ll: {swing: 16, knee: 6, spread: 6, ankle: -20}, rl: {swing: 24, knee: 22, spread: 10, ankle: -20}, l: {swing: 10, raise: 30, bend: 18, inward: 0}, r: {swing: -6, raise: 22, bend: 30, inward: 0}, lh: 'relaxed', rh: 'relaxed', headPitch: -10, headRoll: 18, headYaw: -40}),
-	defiant: p({l: {raise: 38, bend: 100, inward: 0.85, swing: -10}, r: {raise: 38, bend: 100, inward: 0.85, swing: -10}, lh: 'fist', rh: 'fist', ll: {spread: 13}, rl: {spread: 13}, headPitch: 12}),
+	defiant: p({l: {raise: 38, bend: 100, inward: 0.85, swing: -10, ik: [-112, 286, 4]}, r: {raise: 38, bend: 100, inward: 0.85, swing: -10, ik: [112, 286, 4]}, lh: 'fist', rh: 'fist', ll: {spread: 13}, rl: {spread: 13}, headPitch: 12}),
 } satisfies Record<string, Pose3>;
 
 type Dyn = (t: number) => Pose3;
@@ -181,23 +182,175 @@ DYN3.spin = DYN3.celebrate;
 
 /** One-shot actions (t = seconds since the action started). They hold their last frame. */
 const seg = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+/** seconds from the start of `shoot` to the boot meeting the ball */
+export const STRIKE = 0.36;
 DYN3.shoot = (t) => {
-	// wind-up 0–0.3s, strike 0.3–0.42s, follow-through to 0.8s
-	const w = seg(t, 0, 0.3);
-	const s = seg(t, 0.3, 0.42);
-	const f = seg(t, 0.42, 0.8);
+	// last long stride with the leg cocked behind (0-0.24), whip through the ball (contact 0.36), follow-through
+	// that lifts him off the ground (-0.56), then he lands on the kicking foot and settles (-1.0)
+	const q = (a: number, b: number) => {
+		const k = seg(t, a, b);
+		return k * k * (3 - 2 * k);
+	};
+	const w = q(0, 0.24);
+	const s = Math.pow(seg(t, 0.24, STRIKE), 1.6);
+	const f = 1 - Math.pow(1 - seg(t, STRIKE, 0.54), 2);
+	const l = q(0.58, 0.86);
+	const e = q(0.86, 1.15);
 	return p({
-		yaw: 60,
-		lean: -6 * w + 4 * s - 8 * f,
-		spineYaw: -18 * w + 30 * s,
-		rl: {swing: -45 * w + 125 * s - 20 * f, knee: 70 * w - 60 * s, ankle: -30 * s, spread: 6},
-		ll: {swing: -8, knee: 15 + 10 * w, spread: 4},
-		l: {raise: 40 + 30 * w, swing: 30 * w - 50 * s, bend: 30, inward: 0},
-		r: {raise: 20 + 40 * s, swing: -20 * w + 40 * s, bend: 25, inward: 0},
+		yaw: 74 - 22 * s + 6 * f + 6 * l,
+		lean: 10 * w - 22 * s - 6 * f + 26 * l - 6 * e,
+		side: -7 * w + 3 * l,
+		spineYaw: -30 * w + 52 * s + 8 * f - 26 * l,
+		spinePitch: -8 * w + 16 * s + 4 * l,
+		rl: {swing: -58 * w + 118 * s + 36 * f - 62 * l - 26 * e, knee: 98 * w - 88 * s + 4 * f + 22 * l - 18 * e, ankle: -34 * s + 30 * l, spread: 6},
+		ll: {swing: 14 * w - 22 * s - 18 * f - 8 * l + 24 * e, knee: 26 * w - 8 * s + 4 * f + 34 * l - 44 * e, spread: 5},
+		l: {raise: 30 + 52 * w - 20 * l - 34 * e, swing: 58 * w - 88 * s - 8 * f + 40 * l, bend: 26 + 14 * f, inward: 0},
+		r: {raise: 22 + 30 * s + 22 * f - 26 * l - 20 * e, swing: -52 * w + 74 * s + 10 * f - 30 * l, bend: 34 - 10 * s, inward: 0},
 		lh: 'open',
 		rh: 'open',
-		air: 14 * s * (1 - f),
-		headPitch: -10,
+		air: 46 * Math.sin(seg(t, 0.38, 0.66) * Math.PI),
+		headPitch: -16 * w + 4 * s + 14 * f,
+	});
+};
+/** keeper: crouch, push off, full stretch, then flat on the grass. diveR = towards screen right */
+const diveTo = (dir: 1 | -1) => (t: number) => {
+	const c = sm(t, 0, 0.1) * (1 - sm(t, 0.1, 0.2));
+	const k = sm(t, 0.08, 0.34);
+	const g = sm(t, 0.62, 0.8);
+	const up = {raise: 48 + 116 * k, swing: 20 - 14 * k, bend: 40 - 34 * k + 22 * g, inward: 0};
+	const lead = {spread: 14 + 14 * k - 26 * g, knee: 40 - 34 * k + 16 * g, swing: 10 * k + 14 * g};
+	const trail = {spread: 14 + 24 * k - 36 * g, knee: 40 + 24 * k - 20 * g, swing: -14 * k};
+	return p({
+		yaw: 0,
+		side: dir * 82 * k,
+		lean: 16 * c,
+		bob: 26 * c,
+		air: 190 * Math.sin(seg(t, 0.12, 0.66) * Math.PI),
+		l: up,
+		r: up,
+		lh: 'spread',
+		rh: 'spread',
+		ll: dir > 0 ? trail : lead,
+		rl: dir > 0 ? lead : trail,
+		headRoll: dir * (-26 * k + 34 * g),
+		headPitch: -12 * g,
+	});
+};
+/** the jump, half turn and landing with the arms flung down and back */
+const siuPose = (t: number) => {
+	const c = sm(t, 0, 0.12) * (1 - sm(t, 0.12, 0.22));
+	const a = seg(t, 0.14, 0.62);
+	const u = sm(t, 0.14, 0.3) * (1 - sm(t, 0.46, 0.6));
+	const h = sm(t, 0.5, 0.64);
+	const jolt = t > 0.62 ? Math.exp(-(t - 0.62) * 7) * S((t - 0.62) * 34) : 0;
+	return p({
+		yaw: -360 * sm(t, 0.16, 0.58),
+		air: 230 * Math.sin(a * Math.PI),
+		bob: 34 * c + 16 * Math.max(0, jolt),
+		lean: 14 * c - 8 * h,
+		l: {raise: 16 + 130 * u + 32 * h + 6 * jolt, swing: -34 * h, bend: 14 + 10 * u - 8 * h, inward: 0},
+		r: {raise: 16 + 130 * u + 32 * h + 6 * jolt, swing: -34 * h, bend: 14 + 10 * u - 8 * h, inward: 0},
+		lh: h > 0.5 ? 'open' : 'fist',
+		rh: h > 0.5 ? 'open' : 'fist',
+		ll: {spread: 6 + 20 * h, knee: 30 * c + 34 * u + 8 * h},
+		rl: {spread: 6 + 20 * h, knee: 30 * c + 34 * u + 8 * h},
+		headPitch: 14 * h,
+		spinePitch: -10 * h,
+	});
+};
+/** both fists clenched, bent over them, roaring */
+DYN3.roar = (t) => {
+	const k = sm(t, 0, 0.16);
+	const s = S(t * 30) * 2.2 * Math.exp(-t * 0.9);
+	return p({
+		spinePitch: 14 * k,
+		lean: 4 * k,
+		bob: 14 * k + s,
+		l: {swing: 26 + s, raise: 46, bend: 104 + 3 * s, inward: 0.12},
+		r: {swing: 26 - s, raise: 46, bend: 104 - 3 * s, inward: 0.12},
+		lh: 'fist',
+		rh: 'fist',
+		ll: {spread: 14, knee: 20 * k},
+		rl: {spread: 14, knee: 20 * k},
+		headPitch: 12 + 2 * s,
+	});
+};
+/** repeated fist pump with a hop on every beat */
+DYN3.pump = (t) => {
+	const c = Math.abs(S(t * TAU * 1.05));
+	return p({
+		r: {raise: 118 + 52 * c, bend: 78 - 62 * c, inward: 0.1},
+		rh: 'fist',
+		l: {swing: -8, raise: 24, bend: 70, inward: 0.4},
+		lh: 'fist',
+		spineRoll: -8 * c + 3,
+		side: 3 * c,
+		air: 46 * c,
+		ll: {spread: 8, knee: 24 * (1 - c)},
+		rl: {spread: 8, knee: 24 * (1 - c) + 30 * c, swing: -8 * c},
+		headPitch: 6 + 10 * c,
+	});
+};
+/** clapping above the head, towards the stands */
+DYN3.clapOver = (t) => {
+	const c = 0.5 + 0.5 * S(t * TAU * 2.1);
+	return p({
+		reach: 1.1,
+		l: {raise: 158 - 22 * c, bend: 22, inward: 0, ik: [-16 - 66 * c, -246, -34]},
+		r: {raise: 158 - 22 * c, bend: 22, inward: 0, ik: [16 + 66 * c, -246, -34]},
+		lh: 'open',
+		rh: 'open',
+		spineRoll: 3 * S(t * TAU * 1.05),
+		bob: -6 * c,
+		ll: {spread: 9},
+		rl: {spread: 9},
+		headPitch: 12,
+	});
+};
+/** legs give way: hands to the face, down on both knees */
+DYN3.sink = (t) => {
+	const k = sm(t, 0.12, 0.62);
+	const w = t > 0.7 ? S(t * 6) * 2 : 0;
+	return p({
+		l: {raise: 60, bend: 120, inward: 1, ik: [-34, -78 + 10 * k, 118]},
+		r: {raise: 60, bend: 120, inward: 1, ik: [34, -78 + 10 * k, 118]},
+		lh: 'open',
+		rh: 'open',
+		ll: {swing: 26 * k, knee: 6 + 122 * k, spread: 9, ankle: -40 * k},
+		rl: {swing: 26 * k, knee: 6 + 122 * k, spread: 9, ankle: -40 * k},
+		spinePitch: 8 + 20 * k + w,
+		headPitch: -8 - 16 * k,
+	});
+};
+/** arms thrown out at the referee / a team-mate: "what was that?" */
+DYN3.protest = (t) => {
+	const a = S(t * TAU * 1.25);
+	return p({
+		l: {swing: 46 + 10 * a, raise: 34, bend: 66 - 16 * a, inward: -0.25},
+		r: {swing: 46 + 10 * a, raise: 34, bend: 66 - 16 * a, inward: -0.25},
+		lh: 'open',
+		rh: 'open',
+		lean: 7,
+		bob: 4 * a,
+		headYaw: 10 * S(t * 2.3),
+		headPitch: 4 * a,
+		ll: {spread: 9},
+		rl: {spread: 9, swing: 8},
+	});
+};
+/** nervous walk on the spot: weight from foot to foot, one hand to the chin */
+DYN3.nerves = (t) => {
+	const a = S(t * TAU * 0.8);
+	return p({
+		r: {swing: 30, raise: 10, bend: 145, inward: 0.55, ik: [16, -26, 108]},
+		rh: 'fist',
+		l: {swing: 15, raise: 12, bend: 104, inward: 1},
+		side: 3.4 * a,
+		spineRoll: -3 * a,
+		ll: {spread: 6, knee: 14 * Math.max(0, a)},
+		rl: {spread: 6, knee: 14 * Math.max(0, -a)},
+		headYaw: 12 * S(t * 1.7),
+		headPitch: -4,
 	});
 };
 DYN3.header = (t) => {
@@ -378,10 +531,14 @@ DYN3.highKick = (t) => {
 	});
 };
 
+DYN3.diveR = diveTo(1);
+DYN3.diveL = diveTo(-1);
+DYN3.siu = siuPose;
+
 /** poses whose cycle should be synced to how fast the actor actually moves */
 export const STRIDE_POSES: Record<string, number> = {run: 2.4, walk: 1.1, dribble: 2.0, celebrateRun: 2.4};
 /** one-shot actions get motion trails */
-export const ACTION_POSES = new Set(['shoot', 'header', 'dive', 'bicycle', 'slide', 'kneeSlide', 'jump', 'fall', 'fallBack', 'slideTackle', 'charge', 'leapFist', 'leapArm', 'leapReach', 'headbutt', 'highKick']);
+export const ACTION_POSES = new Set(['shoot', 'diveR', 'diveL', 'siu', 'pump', 'sink', 'header', 'dive', 'bicycle', 'slide', 'kneeSlide', 'jump', 'fall', 'fallBack', 'slideTackle', 'charge', 'leapFist', 'leapArm', 'leapReach', 'headbutt', 'highKick']);
 
 export type PoseName3 = keyof typeof POSES3 | keyof typeof DYN3;
 
@@ -390,7 +547,11 @@ export const getPose3 = (name: string, t: number): Pose3 => {
 	if (d) return d(t);
 	const s = (POSES3 as Record<string, Pose3>)[name];
 	if (!s) throw new Error(`Unknown pose "${name}". Known: ${[...Object.keys(POSES3), ...Object.keys(DYN3)].join(', ')}`);
-	return {...s, bob: s.bob + 2 * Math.sin(t * 2.4), headRoll: s.headRoll + 0.8 * Math.sin(t * 1.3)};
+	// nobody is a statue: breathing lifts the ribcage and the shoulders, the weight drifts from foot to foot
+	const br = Math.sin(t * 3.1);
+	const sw = Math.sin(t * 1.55);
+	const arm2 = (a: ArmPose, k: 1 | -1): ArmPose => ({...a, raise: a.raise + 1.6 * br, bend: a.bend + 2.4 * Math.sin(t * 2.2 + k), ik: a.ik ? [a.ik[0], a.ik[1] + 3.5 * br, a.ik[2]] : undefined});
+	return {...s, l: arm2(s.l, 1), r: arm2(s.r, -1), spinePitch: s.spinePitch - 1.5 * br, spineRoll: s.spineRoll - 2.2 * sw, side: s.side + 1.6 * sw, bob: s.bob + 3.5 * br, headRoll: s.headRoll + 2.4 * Math.sin(t * 1.3)};
 };
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;

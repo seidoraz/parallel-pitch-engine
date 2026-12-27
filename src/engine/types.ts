@@ -11,6 +11,8 @@ import type {CamMove} from '../world/camPaths';
 
 /** A change of pose / expression / gaze at time t (seconds, shot-local). */
 export type Act = {
+	/** start this pose at full strength, without blending from the previous one (for a cut in mid-action) */
+	snap?: boolean;
 	t: number;
 	pose?: PoseName;
 	expr?: ExpressionName;

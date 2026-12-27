@@ -38,7 +38,10 @@ export const Cel: React.FC<{
 			{children && <g clipPath={`url(#c${id})`}>{children}</g>}
 			<path d={d} fill={shadowTone(color, light.shadow, 0.5)} mask={`url(#s${id})`} style={{mixBlendMode: 'multiply'}} opacity={0.55} />
 			<path d={d} fill={shadowTone(color, light.shadow, 0.3)} mask={`url(#s${id})`} opacity={0.35} />
+			<g mask={inkMask}>
 			<path d={d} fill={light.rim} mask={`url(#r${id})`} opacity={light.rimAlpha * 0.8} />
+			{light.rim2 && <><mask id={`q${id}`}><path d={d} fill="#fff" /><path d={d} fill="#000" transform={`translate(${-ld[0] * 3.6},${-ld[1] * 3.6})`} /></mask><path d={d} fill={light.rim2} mask={`url(#q${id})`} opacity={0.62} /></>}
+			</g>
 			{!noInk && outline && (
 				<g mask={inkMask}>
 					<Ink pts={outline} o={{closed: true, w: outlineW, lightBias: 0.5}} light={light} />
@@ -75,6 +78,15 @@ export const capsule = (A: P, B: P, rA: number, rB: number, bulge = 0, bulgeAt =
 		add2(A, mul2(n, -rA)),
 		add2(A, mul2(u, -rA * 0.85)),
 	];
+};
+
+/** short sleeve: narrow at the shoulder, a little wider at an almost flat hem */
+export const sleevePts = (A: P, B: P, rA: number, rB: number): P[] => {
+	const v = sub2(B, A);
+	const u = len2(v) > 2 ? norm2(v) : ([0, 1] as P);
+	const n: P = [-u[1], u[0]];
+	const at = (t: number, r: number): P => add2(add2(A, mul2(v, t)), mul2(n, r));
+	return [at(0, rA), at(0.4, rA + (rB - rA) * 0.5 + 2), at(0.92, rB), at(1.02, rB - 3), at(1.1, 0), at(1.02, -rB + 3), at(0.92, -rB), at(0.4, -(rA + (rB - rA) * 0.5)), at(0, -rA), at(-0.3, 0)];
 };
 
 export const Limb: React.FC<{pts: P[]; color: string; light: Light; children?: React.ReactNode; inkMask?: string}> = ({pts, color, light, children, inkMask}) => (
@@ -233,14 +245,14 @@ export const Boot: React.FC<{ankle: P; toe: P; heel: P; color: string; light: Li
 	const u = L > 4 ? norm2(v) : ([1, 0] as P);
 	const n: P = [-u[1], u[0]];
 	const up: P = n[1] < 0 ? n : mul2(n, -1);
-	const w = 15;
+	const w = 19;
 	const pts: P[] =
 		L > 26
-			? [add2(heel, mul2(up, -6)), add2(heel, mul2(up, w + 6)), add2(ankle, mul2(up, 18)), add2(add2(heel, mul2(v, 0.7)), mul2(up, w)), add2(toe, mul2(up, 10)), add2(toe, mul2(u, 10)), add2(toe, mul2(up, -6)), add2(add2(heel, mul2(v, 0.5)), mul2(up, -8))]
+			? [add2(heel, mul2(up, -6)), add2(heel, mul2(up, w + 6)), add2(ankle, mul2(up, 18)), add2(add2(heel, mul2(v, 0.7)), mul2(up, w)), add2(toe, mul2(up, 13)), add2(toe, mul2(u, 14)), add2(toe, mul2(up, -6)), add2(add2(heel, mul2(v, 0.5)), mul2(up, -8))]
 			: // foreshortened (seen from front / back)
-				[add2(ankle, [-20, -4]), add2(ankle, [-22, 22]), add2(toe, [-18, 12]), add2(toe, [0, 18]), add2(toe, [18, 12]), add2(ankle, [22, 22]), add2(ankle, [20, -4])];
+				[add2(ankle, [-21, -4]), add2(ankle, [-26, 20]), add2(toe, [-25, 10]), add2(toe, [0, 20]), add2(toe, [25, 10]), add2(ankle, [26, 20]), add2(ankle, [21, -4])];
 	const d = smooth(pts, true, 0.45);
-	const soleLine = L > 26 ? [add2(heel, mul2(up, -4)), add2(add2(heel, mul2(v, 0.5)), mul2(up, -6)), add2(toe, mul2(up, -3))] : [add2(toe, [-18, 12]), add2(toe, [0, 17]), add2(toe, [18, 12])];
+	const soleLine = L > 26 ? [add2(heel, mul2(up, -4)), add2(add2(heel, mul2(v, 0.5)), mul2(up, -6)), add2(toe, mul2(up, -3))] : [add2(toe, [-24, 11]), add2(toe, [0, 19]), add2(toe, [24, 11])];
 	return (
 		<g>
 			<Cel d={d} color={color} light={light} outline={pts} k={6} outlineW={5}>

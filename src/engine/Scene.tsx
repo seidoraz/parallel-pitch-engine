@@ -71,7 +71,7 @@ export const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number;
 		else if (Math.abs(dxSum) > 1) autoFacing = dxSum > 0 ? 1 : -1;
 	}
 	let pose = getPose3(cur.pose!, poseT);
-	if (pi > 0) {
+	if (pi > 0 && !cur.snap) {
 		const pA = getPose3(prev.pose!, t - prev.t);
 		const k = ease('back', clamp((t - cur.t) / 0.34));
 		pose = lerpPose(pA, pose, k);
@@ -122,10 +122,13 @@ export const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number;
 	});
 	const isStatic = !STRIDE_POSES[cur.pose!] && !ACTION_POSES.has(cur.pose!);
 	const shift = isStatic ? Math.sin(t * 0.9 + hsh(3) * 6) : 0;
+	// a glance every 1.2-2 s: the head turns quickly, holds, and comes back
+	const gl = t * (0.55 + 0.25 * hsh(11)) + hsh(12) * 5;
+	const gk = isStatic && !lookTrack.length ? Math.min(1, Math.max(0, (gl % 1) * 9)) * (gl % 1 < 0.62 ? 1 : Math.max(0, 1 - ((gl % 1) - 0.62) * 7)) * (hsh(Math.floor(gl) + 21) - 0.5) : 0;
 	pose = {
 		...pose,
 		yaw: pose.yaw * facing + turn * 55,
-		headYaw: pose.headYaw + (lk.lx + sac[0]) * 18,
+		headYaw: pose.headYaw + (lk.lx + sac[0]) * 18 + gk * 40,
 		headPitch: pose.headPitch - (lk.ly + sac[1]) * 10 - nod,
 		side: pose.side + shift * 2.2,
 		headRoll: pose.headRoll - shift * 1.5,
@@ -155,15 +158,6 @@ export const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number;
 		if (t >= s0 && t <= e0) talk = Math.max(talk, 0.2 + 0.5 * Math.abs(Math.sin(t * 22 + noise1(id, t * 4) * 2)));
 	}
 
-	const trail = ACTION_POSES.has(cur.pose!) && t - cur.t < 0.7;
-	const ghost = (dt: number, op: number) => {
-		const gp = getPose3(cur.pose!, Math.max(0, poseT - dt));
-		return (
-			<g opacity={op}>
-				<Body ch={ch} kit={kit} pose={{...gp, yaw: gp.yaw * facing + turn * 55}} e={expr} look={[lk.lx, lk.ly]} talk={0} blink={0} t={t} light={light} />
-			</g>
-		);
-	};
 	// silhouette: one SVG filter per colour pair; the body shape is flooded with the fill, a shifted copy of the
 	// alpha cut out of itself leaves a rim crescent on the upper-right edge
 	const sil = a.silhouette ? {color: '#07080b', rim: '#cfe6ff', ...(typeof a.silhouette === 'object' ? a.silhouette : {})} : undefined;
@@ -186,8 +180,6 @@ export const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number;
 					</filter>
 				</defs>
 			)}
-			{trail && ghost(0.07, 0.07)}
-			{trail && ghost(0.035, 0.13)}
 			<Body
 				ch={ch}
 				kit={kit}

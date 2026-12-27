@@ -187,4 +187,8 @@ export type Light = {
 	shadow: string; // shadow tint multiplier colour
 	shadowAlpha: number;
 	ambient?: string;
+	/** thin cool edge on the shadow side (stadium lights from behind) */
+	rim2?: string;
+	/** long shadow on the ground: px of shadow per px of body height, to the right and towards the camera */
+	cast?: {dx: number; dy: number; a: number};
 };
