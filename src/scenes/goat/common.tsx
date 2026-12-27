@@ -58,12 +58,15 @@ export const Lift: React.FC<{T: number; t0: number; a: ActorSpec; k: 'WC' | 'EUR
 	const d = DIM(b);
 	const sc = a.scale ?? 1;
 	const up = seg(T, t0, t0 + 0.24, 'back');
-	const hy = (a.y ?? 0) - (d.thigh + d.shin + d.ankleH + d.torso + d.neck + 345 - 34) * RIG_SCALE * sc;
+	const hy = (a.y ?? 0) - (d.thigh + d.shin + d.ankleH + d.torso + d.neck + (a.silhouette ? 246 + 14 : 345 - 34)) * RIG_SCALE * sc;
+	// a silhouette lifts with one hand, away from the head, or arms, cup and head melt into one black block
+	const one = !!a.silhouette;
+	const px = one ? 142 * RIG_SCALE * sc : 0;
 	const size = {WC: 2.1, EURO: 2.1, CL: 2.3, BALL: 2.3}[k] * sc * ks;
 	return (
 		<g>
-			{T > t0 && <g transform={`translate(${a.x + Math.sin(T * 3) * 3},${hy + (1 - up) * 330 * sc + (k === 'BALL' ? 17 * size : 0)}) scale(${size * Math.min(1, up + 0.2)})`}><Icon k={k} /></g>}
-			<Actor a={{...a, acts: [...before, {t: t0, pose: 'lift', expr: 'joy'}]}} t={T} light={light} />
+			{T > t0 && <g transform={`translate(${a.x + px + Math.sin(T * 3) * 3},${hy + (1 - up) * 330 * sc + (k === 'BALL' ? 17 * size : 0)}) scale(${size * Math.min(1, up + 0.2)})`}><Icon k={k} /></g>}
+			<Actor a={{...a, acts: [...before, {t: t0, pose: one ? 'liftOne' : 'lift', expr: 'joy'}]}} t={T} light={light} />
 		</g>
 	);
 };
@@ -138,6 +141,7 @@ export const Dining: React.FC<React.PropsWithChildren<{T: number; front?: React.
 			<path d={`M${x - 94},840 V470 Q${x - 92},420 ${x},410 Q${x + 92},420 ${x + 94},470 V840Z`} fill="url(#dnC)" stroke="#4a0812" strokeWidth={5} />
 			{[[0, 470], [-48, 520], [48, 520], [0, 570], [-48, 620], [48, 620], [0, 670]].map(([a, b], i) => <g key={i}><path d={`M${x + a},${b} l-46,48 M${x + a},${b} l46,48`} stroke="#5d0a17" strokeWidth={3.4} opacity={0.6} /><circle cx={x + a} cy={b} r={6.5} fill="#f0747c" stroke="#5d0a17" strokeWidth={3} /></g>)}
 		</g>)}
+		{[262, 1658].map((x, i) => <circle key={x} cx={x} cy={610} r={210} fill="url(#dnL)" opacity={0.5 + 0.06 * Math.sin(T * 13 + i * 3)} />)}
 		{children}
 		{/* table: a closed cloth with folds */}
 		<path d="M-300,836 V1300 H2220 V836Z" fill="url(#dnD)" />
@@ -146,7 +150,7 @@ export const Dining: React.FC<React.PropsWithChildren<{T: number; front?: React.
 		<path d={`M-300,852 ${new Array(42).fill(0).map(() => 'q30,26 60,0').join(' ')}`} fill="none" stroke="#c9973a" strokeWidth={6} opacity={0.75} />
 		{chairs.map((x) => <ellipse key={x} cx={x} cy={800} rx={210} ry={26} fill="#6b4a30" opacity={0.16} />)}
 		{/* candles */}
-		{[262, 1658].map((x, i) => { const fl = 1 + 0.12 * Math.sin(T * 13 + i * 3) + 0.06 * Math.sin(T * 29 + i); return <g key={x} transform={`translate(${x},806)`}><circle cy={-196} r={210} fill="url(#dnL)" opacity={0.5 * fl} /><ellipse cy={6} rx={52} ry={12} fill="#6b4a30" opacity={0.35} /><path d="M-40,4 Q0,-16 40,4 L30,12 H-30Z" fill="url(#dnG)" stroke={INK} strokeWidth={5} /><rect x={-7} y={-64} width={14} height={64} fill="url(#dnG)" stroke={INK} strokeWidth={5} /><rect x={-13} y={-160} width={26} height={100} rx={4} fill="#fff6e0" stroke={INK} strokeWidth={5} /><path d={`M0,${-160 - 46 * fl} Q17,-184 0,-164 Q-17,-184 0,${-160 - 46 * fl}Z`} fill="#ffb02e" /><path d={`M0,${-160 - 28 * fl} Q8,-176 0,-165 Q-8,-176 0,${-160 - 28 * fl}Z`} fill="#fffbe0" /></g>; })}
+		{[262, 1658].map((x, i) => { const fl = 1 + 0.12 * Math.sin(T * 13 + i * 3) + 0.06 * Math.sin(T * 29 + i); return <g key={x} transform={`translate(${x},806)`}><ellipse cy={6} rx={52} ry={12} fill="#6b4a30" opacity={0.35} /><path d="M-40,4 Q0,-16 40,4 L30,12 H-30Z" fill="url(#dnG)" stroke={INK} strokeWidth={5} /><rect x={-7} y={-64} width={14} height={64} fill="url(#dnG)" stroke={INK} strokeWidth={5} /><rect x={-13} y={-160} width={26} height={100} rx={4} fill="#fff6e0" stroke={INK} strokeWidth={5} /><path d={`M0,${-160 - 46 * fl} Q17,-184 0,-164 Q-17,-184 0,${-160 - 46 * fl}Z`} fill="#ffb02e" /><path d={`M0,${-160 - 28 * fl} Q8,-176 0,-165 Q-8,-176 0,${-160 - 28 * fl}Z`} fill="#fffbe0" /></g>; })}
 		{front}
 		<rect x={-300} y={-200} width={2520} height={1480} fill="url(#dnV)" />
 		{dark > 0 && <rect x={-300} y={-200} width={2520} height={1480} fill="#070914" opacity={dark} />}

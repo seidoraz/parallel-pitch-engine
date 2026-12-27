@@ -98,8 +98,8 @@ export const C2: React.FC<SceneProps> = ({T, W, H}) => {
 	const keys = [{t: A - 0.01, x: 0, y: 625, z: 1.08}, {t: tT + 0.8, x: 40, y: 625, z: 1.1, e: 'linear' as const}, ...tc.slice(1, 5).map((t, i) => ({t: t + 0.12, x: (i + 1) * SP, y: 625, z: 1.04, e: 'inOut' as const})), ...tc.slice(5).filter((_, i) => i % 2 === 1).map((t, i) => ({t, x: (6 + i * 2) * SP, y: 630, z: 0.95, e: 'linear' as const})), {t: tAll + 0.05, x: 12 * SP, y: 660, z: 0.9, e: 'linear' as const}, {t: tAll + 0.7, x: 6 * SP, y: 510, z: 0.305, e: 'inOut' as const}, {t: t9 + 0.1, x: 6 * SP, y: 510, z: 0.32, e: 'linear' as const}, {t: t9 + 2, x: 6 * SP, y: 510, z: 0.33, e: 'linear' as const}];
 	const n2 = [1, 2, 3, 4, 7, 9];
 	const dim = T > w(8, 'more') - 0.2;
-	const tilt = seg(T, t9 + 0.2, t9 + 1.3, 'in');
 	const tM = w(9, 'matches') - 0.15;
+	const tilt = seg(T, t9 + 0.2, tM, 'in');
 	if (T > tM) {
 		// "the matches can": the stadium lights come on
 		const k = seg(T, tM, tM + 0.35, 'out');
@@ -127,7 +127,7 @@ export const C2: React.FC<SceneProps> = ({T, W, H}) => {
 						const lit = !dim || two;
 						const k = pop(T, tAll + 0.02 + i * 0.035, 0.2);
 						return (
-							<g key={i} opacity={lit ? 1 : 0.28} transform={tilt > 0 ? `translate(0,${tilt * tilt * 1000 * (0.4 + random(`tl${i}`))}) rotate(${tilt * 50 * (random(`tr${i}`) - 0.5)} ${x} ${fy})` : undefined}>
+							<g key={i} opacity={lit ? 1 : 0.28} transform={tilt > 0 ? `translate(0,${tilt * tilt * 2000 * (0.5 + random(`tl${i}`))}) rotate(${tilt * 50 * (random(`tr${i}`) - 0.5)} ${x} ${fy})` : undefined}>
 								<g transform={`translate(${x},${fy}) scale(${k}) translate(${-x},${-fy})`}>
 									{lit && <path d={`M${x - 24},${fy - 380} L${x - 112},${fy} H${x + 112} L${x + 24},${fy - 380}Z`} fill="url(#pCone)" opacity={two && dim ? 1 : 0.6} />}
 									<Actor a={{who, kit: i === 8 ? 'suit' : kit, x, y: fy - 28, scale: 0.4, silhouette: i === 8 ? SIL : undefined, acts: [{t: 0, pose: (['armsUp', 'pump', 'crossed', 'clapOver'] as const)[i % 4], expr: 'happy'}, ...(dim && !two ? [{t: w(8, 'more') - 0.2, pose: 'slump' as const, expr: 'sad' as const}] : [])]}} t={T} light={LIGHT} />
@@ -204,7 +204,7 @@ export const C3: React.FC<SceneProps> = ({T, W, H}) => {
 		const goals = T > shot + 0.4 ? 2 : 1;
 		return (
 			<g transform={`translate(${960 + sh},${540 + sh}) scale(${1 + Math.abs(sh) * 0.0022 + 0.002}) translate(-960,-540)`}>
-				<World3D stadium="bernabeu" time="night" crowd={0.95} crowdColors={['#ffffff', '#f2f2f7', '#cfd4e4', '#ffffff', '#6a4ca0', '#2c3350']} cam={cam} W={W} H={H} t={T} players={er >= 0.55 ? pl.slice(1).map((p) => ({...p, pose: 'shrug', expr: 'confused', poseT: q15})) : pl} ball={er >= 0.55 ? undefined : ball} minZ={2.4} />
+				<World3D stadium="bernabeu" time="night" crowd={0.95} crowdColors={['#ffffff', '#f2f2f7', '#cfd4e4', '#ffffff', '#6a4ca0', '#2c3350']} cam={cam} W={W} H={H} t={T} players={er >= 0.55 ? pl.slice(1).map((p) => (p.who === 'casillas' ? {...p, expr: 'confused' as const} : {...p, pose: 'shrug', expr: 'confused' as const, poseT: q15})) : pl} ball={er >= 0.55 ? undefined : ball} minZ={2.4} />
 				{er > 0 && er < 1 && <Rubber x={lerp(380, 1150, er)} y={620 + Math.sin(er * 17) * 190} a={-24 + Math.sin(er * 17) * 16} s={1.5} />}
 				{er > 0 && er < 1 && <rect width={W} height={H} fill="#fff" opacity={0.35 * Math.sin(er * 3.14)} />}
 				<Score T={T} x={960} y={130} a="REAL" b="BARÇA" ca="#e8ecf6" cb="#a50044" s={[0, goals]} to={T > tE ? [0, 0] : undefined} t0={tE + 0.55} s0={0.82} inkA="#1b2a6b" label="SEMI-FINAL 2011 · 1ST LEG" />
@@ -293,7 +293,7 @@ export const C4: React.FC<SceneProps> = ({T, W, H}) => {
 				{!gone && T > tR - 0.2 && <Actor a={{who: 'ronaldo@2009', kit: 'real', number: 7, x: 1670, y: 880, scale: 0.72, acts: [{t: 0, pose: 'idle', expr: 'smug'}, {t: tR, pose: 'siu', expr: 'shout'}, {t: tR + 1.6, pose: 'crossed', expr: 'smug'}]}} t={T} light={LIGHT} />}
 				<Tower T={T} x={560} n={50} t0={tM} tFall={tFall} side={-1} /><Tower T={T} x={1360} n={46} t0={tR} tFall={tFall + 0.08} side={1} />
 				{T > tM && !gone && <Txt x={560} y={170} s={150} fill="#ffd23f">{cnt(50, tM)}</Txt>}{T > tR && !gone && <Txt x={1360} y={210} s={150} fill="#ffd23f">{cnt(46, tR)}</Txt>}
-				{T > tF - 0.5 && <><Tower T={T} x={1120} n={24} t0={tF - 0.2} /><Actor a={{who: 'falcao', kit: 'atletico2014', number: 9, x: 860, y: 890, scale: 0.72, moves: [{t: 0, x: 700}, {t: tF - 0.4, x: 700}, {t: tF + 0.2, x: 860, ease: 'out'}], acts: [{t: 0, pose: 'run', expr: 'confused', turn: 0}, {t: tF + 0.2, pose: 'shrug', expr: 'shock', look: [0.6, -0.3]}, {t: w(16, 'twenty-four'), pose: 'pump', expr: 'joy'}]}} t={T} light={LIGHT} /><g transform={`translate(1120,480) scale(${pop(T, w(16, 'twenty-four') - 0.05)})`}><Txt x={0} y={0} s={150} fill="#ffd23f">24</Txt></g></>}
+				{T > tFall + 0.4 && <><Tower T={T} x={1120} n={24} t0={tF - 0.2} /><Actor a={{who: 'falcao', kit: 'atletico2014', number: 9, x: 860, y: 890, scale: 0.72, moves: [{t: 0, x: 40}, {t: tFall + 0.4, x: 40}, {t: tF + 0.2, x: 860, ease: 'out'}], acts: [{t: 0, pose: 'run', expr: 'confused', turn: 0}, {t: tF + 0.2, pose: 'shrug', expr: 'shock', look: [0.6, -0.3]}, {t: w(16, 'twenty-four'), pose: 'pump', expr: 'joy'}]}} t={T} light={LIGHT} /><g transform={`translate(1120,480) scale(${pop(T, w(16, 'twenty-four') - 0.05)})`}><Txt x={0} y={0} s={150} fill="#ffd23f">24</Txt></g></>}
 			</g>
 		);
 	}
@@ -351,11 +351,18 @@ export const C4b: React.FC<SceneProps> = ({T, W, H}) => {
 			</g>
 		);
 	}
+	if (T < t1 + 1.4)
+		return (
+			<g>
+				<GoalShot T={T} t0={t1 + 0.66} from={t1 - 0.05} who="neymar" kit="barca" number={11} light={NIGHT} at={[0.82, 0.3]} keeper={{who: 'given', kit: 'gkGreen'}} after={[{t: t1 + 1.14, pose: 'pump', expr: 'shout'}]} colors={['#a50044', '#004d98', '#edbb00']} board="#6fd0ff" />
+				<Throne T={T} rows={rows} />
+			</g>
+		);
 	if (T < t3)
 		return (
 			<g>
 				<CrowdW T={T} y={300} colors={['#a50044', '#004d98', '#edbb00']} hop={T > t2 ? 0.2 : 2.6} dim={T > t2 ? 0.7 : 0.3} /><Pitch y={740} />
-				{T < t2 ? <Lift T={T} t0={w(21, 'Champions') - 0.25} k={T > w(21, 'ball') - 0.25 ? 'BALL' : 'CL'} a={{who: 'neymar', kit: 'barca', number: 11, x: 1120, y: 1200, scale: 1.24}} before={[{t: 0, pose: 'pump', expr: 'shout'}, {t: t1 + 0.9, pose: 'roar', expr: 'shout'}]} /> : <Actor a={{who: 'neymar', kit: 'psg', number: 10, x: 1120, y: 1200, scale: 1.24, acts: [{t: 0, pose: 'hips', expr: 'worried'}, {t: w(22, 'Champions') + 0.2, pose: 'protest', expr: 'sad'}, {t: w(22, 'World') + 0.1, pose: 'sink', expr: 'cry'}]}} t={T} light={NIGHT} />}
+				{T < t2 ? <Lift T={T} t0={w(21, 'Champions') - 0.25} k={T > w(21, 'ball') - 0.25 ? 'BALL' : 'CL'} a={{who: 'neymar', kit: 'barca', number: 11, x: 1120, y: 1200, scale: 1.24}} before={[{t: 0, pose: 'roar', expr: 'shout'}]} /> : <Actor a={{who: 'neymar', kit: 'psg', number: 10, x: 1120, y: 1200, scale: 1.24, acts: [{t: 0, pose: 'hips', expr: 'worried'}, {t: w(22, 'Champions') + 0.2, pose: 'protest', expr: 'sad'}, {t: w(22, 'World') + 0.1, pose: 'sink', expr: 'cry'}]}} t={T} light={NIGHT} />}
 				{T > t2 && [[1480, 'CL', w(22, 'Champions')], [1720, 'WC', w(22, 'World')]].map(([x, k, t0]) => T > (t0 as number) - 0.2 && <g key={k as string} transform={`translate(${x},660)`}><g transform={`scale(${pop(T, (t0 as number) - 0.2) * 2.3})`} opacity={0.35}><Icon k={k as 'CL'} /></g><path d="M-90,-190 L90,0 M90,-190 L-90,0" stroke="#ff3b2f" strokeWidth={24} strokeLinecap="round" transform={`translate(0,-95) scale(${pop(T, (t0 as number) + 0.15)}) translate(0,95)`} /></g>)}
 				<Throne T={T} rows={rows} />
 			</g>

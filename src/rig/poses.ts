@@ -63,6 +63,8 @@ export const POSES3 = {
 	kick: p({yaw: 60, rl: {swing: 70, knee: 20, ankle: -25, spread: 6}, ll: {swing: -12, knee: 12}, lean: -10, l: {raise: 55, swing: -20, bend: 30, inward: 0}, r: {raise: 40, swing: 30, bend: 25, inward: 0}, spineYaw: -12, lh: 'open', rh: 'open'}),
 	gk: p({l: {raise: 48, swing: 30, bend: 40, inward: 0}, r: {raise: 48, swing: 30, bend: 40, inward: 0}, lh: 'spread', rh: 'spread', ll: {spread: 18, knee: 30, swing: 14}, rl: {spread: 18, knee: 30, swing: 14}, lean: 14, bob: 0}),
 	lift: p({reach: 1.12, l: {raise: 175, swing: 6, bend: 8, inward: 0, ik: [-52, -345, 12]}, r: {raise: 175, swing: 6, bend: 8, inward: 0, ik: [52, -345, 12]}, lh: 'grip', rh: 'grip', headPitch: 16, ll: {spread: 8}, rl: {spread: 8}}),
+	/** cup in the right hand, held high to the side; the left fist up: the head stays clear (works as a silhouette) */
+	liftOne: p({reach: 1.12, r: {raise: 160, bend: 8, inward: 0, ik: [142, -246, 14]}, rh: 'grip', l: {raise: 126, bend: 42, inward: -0.5}, lh: 'fist', headPitch: 14, spineRoll: -3, ll: {spread: 11}, rl: {spread: 11}}),
 	presenting: p({r: {swing: 45, raise: 30, bend: 50, inward: 0}, rh: 'open', l: {raise: 10, bend: 20}}),
 	thumbsUp: p({r: {swing: 35, raise: 10, bend: 100, inward: 0.1}, rh: 'thumbsUp', headRoll: 5}),
 	kneel: p({ll: {swing: 90, knee: 90, spread: 5}, rl: {swing: -5, knee: 115, spread: 5, ankle: 20}, l: {raise: 140, bend: 20, inward: 0}, r: {raise: 140, bend: 20, inward: 0}, lh: 'fist', rh: 'fist', headPitch: 30, lean: -8}),
@@ -320,6 +322,20 @@ DYN3.sink = (t) => {
 		rl: {swing: 26 * k, knee: 6 + 122 * k, spread: 9, ankle: -40 * k},
 		spinePitch: 8 + 20 * k + w,
 		headPitch: -8 - 16 * k,
+	});
+};
+/** down on both knees, arms hanging, head low: readable as a silhouette too */
+DYN3.beaten = (t) => {
+	const k = sm(t, 0.05, 0.5);
+	const w = t > 0.6 ? S(t * 3) * 1.5 : 0;
+	return p({
+		l: {raise: 20 + 8 * k, swing: 8 * k, bend: 18 + 10 * k, inward: 0.1},
+		r: {raise: 20 + 8 * k, swing: 8 * k, bend: 18 + 10 * k, inward: 0.1},
+		ll: {swing: 26 * k, knee: 6 + 122 * k, spread: 14, ankle: -40 * k},
+		rl: {swing: 26 * k, knee: 6 + 122 * k, spread: 14, ankle: -40 * k},
+		spinePitch: 6 + 10 * k + w,
+		headPitch: -10 - 20 * k,
+		headRoll: 9 * k,
 	});
 };
 /** arms thrown out at the referee / a team-mate: "what was that?" */

@@ -86,7 +86,7 @@ export const GoalShot: React.FC<GoalShotProps> = (p) => {
 	const far = 42 * 0.6 * (gh / 370);
 	if (T < t0) {
 		const d = t0 - T;
-		if (header) { bx = cx + dir * 900 * d; by = cy - 46 * Math.sin(Math.min(1, d / 0.7) * Math.PI) + 40 * d; } else if (!wait) bx = cx - dir * 150 * d;
+		if (header) { bx = cx - dir * 860 * d; by = cy - (d < 0.38 ? 720 * d - 940 * d * d : 138 + 60 * (d - 0.38)); } else if (!wait) bx = cx - dir * 150 * d;
 	} else if (f < 1) {
 		bx = lerp(cx, tx, f);
 		by = lerp(cy, ty, f) - Math.sin(f * Math.PI) * (header ? 0 : 46);
