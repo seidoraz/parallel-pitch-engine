@@ -9,7 +9,7 @@
  */
 import {RIG_SCALE, resolveChar} from '../rig/adapter';
 import {solve, type Pose3} from '../rig/body/skeleton';
-import {ACTION_POSES, STRIDE_LEN, STRIDE_POSES, crouch, getPose3, layerPose, lerpPose, type BlendK} from '../rig/poses';
+import {ACTION_POSES, STRIDE_LEN, STRIKE, STRIDE_POSES, crouch, getPose3, layerPose, lerpPose, type BlendK} from '../rig/poses';
 import {actorPos} from './sceneMath';
 import type {Act, ActorSpec} from './types';
 import {clamp, lerp, sampleTrack} from './util';
@@ -26,6 +26,10 @@ export const spring = (t: number, w: number, z: number) => {
 };
 /** poses that are not a man on his feet: no weight shift, no walking when he is moved */
 const GROUNDED = new Set(['kneel', 'sit', 'slide', 'kneeSlide', 'fall', 'fallBack', 'sink', 'beaten', 'dive', 'diveL', 'diveR', 'siu', 'signContract', 'bicycle', 'kick', 'twirl', 'plane', 'jump']);
+
+/** celebrations that are in the action list but have no wind-up of their own: they blend like any other pose */
+const SOFT = new Set(['jump', 'pump', 'sink']);
+const isAction = (n: string) => ACTION_POSES.has(n) && !SOFT.has(n);
 
 /** size of a pose change, 0 (almost the same) .. 1 (arms from the hips to the sky) */
 const change = (a: Pose3, b: Pose3) => {
@@ -185,7 +189,7 @@ export const actorMotion = (a: ActorSpec, t: number, W = ENV.W, H = ENV.H, floor
 	let pose = poseOf(start, t);
 	for (let i = start + 1; i <= pi; i++) {
 		const b = poseOf(i, t);
-		const action = ACTION_POSES.has(pa[i].pose);
+		const action = isAction(pa[i].pose);
 		const from = pose;
 		pose = layerPose(pose, b, blendK(t - pa[i].t, change(pose, b), action));
 		// a rising or falling arm folds at the elbow and travels in front of the body, it does not swing out like a railway signal
@@ -201,7 +205,7 @@ export const actorMotion = (a: ActorSpec, t: number, W = ENV.W, H = ENV.H, floor
 	}
 	/* anticipation: just before the next act he dips the other way */
 	const nx = pa[pi + 1];
-	if (nx && !nx.snap && !ACTION_POSES.has(nx.pose) && nx.t - t < 0.14 && pa[pi].pose !== nx.pose && !GROUNDED.has(pa[pi].pose)) {
+	if (nx && !nx.snap && !isAction(nx.pose) && nx.t - t < 0.14 && pa[pi].pose !== nx.pose && !GROUNDED.has(pa[pi].pose)) {
 		const b = poseOf(pi + 1, nx.t);
 		const u = (t - (nx.t - 0.14)) / 0.2;
 		const A = Math.sin(clamp(u) * Math.PI);
@@ -210,7 +214,7 @@ export const actorMotion = (a: ActorSpec, t: number, W = ENV.W, H = ENV.H, floor
 		pose = crouch(layerPose(pose, b, {hips: -0.07 * A, legs: 0, arm: -0.1 * A, fore: -0.08 * A, ik: 0, head: -0.1 * A, hand: 0}), (4 * big + 9 * up) * A);
 	}
 	const last = pa[pi];
-	if (pi > start && !last.snap && !ACTION_POSES.has(last.pose) && t - last.t < 0.06) {
+	if (pi > start && !last.snap && !isAction(last.pose) && t - last.t < 0.06) {
 		// the tail of that dip
 		const prev = pa[pi - 1];
 		if (prev.pose !== last.pose && !GROUNDED.has(prev.pose)) {
@@ -224,7 +228,7 @@ export const actorMotion = (a: ActorSpec, t: number, W = ENV.W, H = ENV.H, floor
 
 	/* moved without a gait (slid in by the director): he walks or runs there */
 	let gait = STRIDE_POSES[last.pose] ? 1 : 0;
-	if (travels && !a.glide && !gait && !ACTION_POSES.has(last.pose) && !GROUNDED.has(last.pose)) {
+	if (travels && !a.glide && !gait && last.pose !== 'gk' && !isAction(last.pose) && !GROUNDED.has(last.pose)) {
 		const v = velAt(a, t, env);
 		const g = smooth(130, 420, Math.abs(v));
 		if (g > 0) {
@@ -242,7 +246,7 @@ export const actorMotion = (a: ActorSpec, t: number, W = ENV.W, H = ENV.H, floor
 	/* standing: weight on one leg, the other knee soft, hips across, shoulders and head level it out */
 	let dx = 0;
 	if (!GROUNDED.has(last.pose) && gait < 1 && Math.abs(pose.yaw) < 60) {
-		const settle = ACTION_POSES.has(last.pose) ? 0 : clamp((t - last.t) / 0.5);
+		const settle = isAction(last.pose) ? 0 : clamp((t - last.t) / 0.5);
 		const k = settle * (1 - gait) * clamp(1 - (pose.air ?? 0) / 30) * clamp(1 - Math.max(Math.abs(pose.ll.swing), Math.abs(pose.rl.swing)) / 34);
 		if (k > 0) {
 			const seed = seedOf(a);
@@ -263,6 +267,21 @@ export const actorMotion = (a: ActorSpec, t: number, W = ENV.W, H = ENV.H, floor
 				headRoll: pose.headRoll + 2.2 * w,
 			};
 			dx = before - feet(pose);
+		}
+	}
+
+	/* the standing leg of a kick does not slide while the other one swings */
+	if (last.pose === 'shoot') {
+		const s0 = last.t + 0.2;
+		const s1 = last.t + STRIKE + 0.05;
+		if (t > s0) {
+			const body = resolveChar(a.who).body;
+			const foot = (s: number, q: Pose3) => {
+				const p = actorPos(a, s, W, H, floor);
+				return p.x / (Math.max(0.05, p.scale) * RIG_SCALE) + solve(q, body).an.l[0];
+			};
+			const s = Math.min(t, s1);
+			dx = (foot(s0, poseOf(pi, s0)) - foot(s, s === t ? pose : poseOf(pi, s))) * (1 - smooth(s1, s1 + 0.3, t));
 		}
 	}
 

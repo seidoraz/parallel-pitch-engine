@@ -403,7 +403,7 @@ export const Erase: React.FC<React.PropsWithChildren<{id: string; T: number; t0:
 	const ey = y + h / 2 + Math.sin(k * Math.PI * 5) * h * 0.42;
 	return (
 		<g>
-			{k < 1 && <><clipPath id={`er${id}`}><path d={`M${ex + 40},${y - 900} L${ex - 30},${y + h * 0.3} L${ex + 50},${y + h * 0.6} L${ex - 10},${y + h + 900} H${x + ww + 2400} V${y - 900} Z`} /></clipPath><g clipPath={`url(#er${id})`}>{children}</g></>}
+			{k < 1 && <><clipPath id={`er${id}`}><path d={`M${ex + 40},${y - 900} L${ex - 30},${y + h * 0.3} L${ex + 50},${y + h * 0.6} L${ex - 10},${y + h + 900} H${x + ww + 2400} V${y - 900} Z`} /></clipPath><g clipPath={`url(#er${id})`} opacity={k > 0.62 ? 1 - clamp((k - 0.62) / 0.24) : 1}>{children}</g></>}
 			{k < 1 && <Rubber x={ex} y={ey} a={-24 + Math.sin(k * 16) * 14} />}
 			{T < t0 + d + 0.6 && new Array(16).fill(0).map((_, i) => { const q = clamp((T - t0 - random(`eq${id}${i}`) * d) / 0.6); return q > 0 && q < 1 ? <rect key={i} x={-9} y={-4} width={18} height={8} rx={4} fill="#ff9db0" opacity={1 - q} transform={`translate(${x + ww * random(`ex${id}${i}`) + q * 30},${y + h * (0.3 + 0.6 * random(`ey${id}${i}`)) + q * q * 190}) rotate(${i * 40 + q * 200})`} /> : null; })}
 		</g>

@@ -58,6 +58,7 @@ const cyc = (keys: [number, number][]) => (ph0: number): number => {
 	const u3 = u2 * u;
 	return (2 * u3 - 3 * u2 + 1) * p1[1] + (u3 - 2 * u2 + u) * m1 + (-2 * u3 + 3 * u2) * p2[1] + (u3 - u2) * m2;
 };
+const jumpArms = cyc([[0, 0.5], [0.14, 0.12], [0.27, 0.42], [0.42, 0.95], [0.62, 1], [0.84, 0.78]]);
 /* Gaits are driven by the foot, not by the joints: during contact the foot moves back under the hips at exactly the
    speed of the ground (so it stays planted), in the air it follows a path; hip and knee come from two-bone IK.
    Units: rig px for a leg of 454 + 22; phase 0 = foot strike; `len` = distance covered per cycle. */
@@ -142,7 +143,7 @@ export const POSES3 = {
 	gk: p({l: {raise: 48, swing: 30, bend: 40, inward: 0}, r: {raise: 48, swing: 30, bend: 40, inward: 0}, lh: 'spread', rh: 'spread', ll: {spread: 18, knee: 30, swing: 14}, rl: {spread: 18, knee: 30, swing: 14}, lean: 14, bob: 0}),
 	lift: p({reach: 1.12, l: {raise: 175, swing: 6, bend: 8, inward: 0, ik: [-52, -345, 12]}, r: {raise: 175, swing: 6, bend: 8, inward: 0, ik: [52, -345, 12]}, lh: 'grip', rh: 'grip', headPitch: 16, ll: {spread: 8}, rl: {spread: 8}}),
 	/** cup in the right hand, held high to the side; the left fist up: the head stays clear (works as a silhouette) */
-	liftOne: p({reach: 1.12, r: {raise: 160, bend: 8, inward: 0, ik: [142, -246, 14]}, rh: 'grip', l: {raise: 126, bend: 42, inward: -0.5}, lh: 'fist', headPitch: 14, spineRoll: -3, ll: {spread: 11}, rl: {spread: 11}}),
+	liftOne: p({reach: 1.12, r: {raise: 160, bend: 8, inward: 0, ik: [166, -262, 14]}, rh: 'grip', l: {raise: 38, bend: 100, inward: 0.85, swing: -10, ik: [-114, 284, 4]}, lh: 'fist', headPitch: 14, spineRoll: -3, ll: {spread: 11}, rl: {spread: 11}}),
 	presenting: p({r: {swing: 45, raise: 30, bend: 50, inward: 0}, rh: 'open', l: {raise: 10, bend: 20}}),
 	thumbsUp: p({r: {swing: 35, raise: 10, bend: 100, inward: 0.1}, rh: 'thumbsUp', headRoll: 5}),
 	kneel: p({ll: {swing: 90, knee: 90, spread: 5}, rl: {swing: -5, knee: 115, spread: 5, ankle: 20}, l: {raise: 140, bend: 20, inward: 0}, r: {raise: 140, bend: 20, inward: 0}, lh: 'fist', rh: 'fist', headPitch: 30, lean: -8}),
@@ -219,7 +220,7 @@ export const DYN3: Record<string, Dyn> = {
 		const h = 4 * u * (1 - u);
 		const up = ph > 0.24 && ph < 0.8;
 		const c = up ? 0 : ph <= 0.24 ? S((ph / 0.24) * Math.PI) * 0.75 + (1 - ph / 0.24) * 0.35 : S(((ph - 0.8) / 0.2) * Math.PI * 0.5) * 0.35;
-		const arms = 1 - (ph <= 0.24 ? S((ph / 0.24) * Math.PI) : 0);
+		const arms = jumpArms(ph);
 		const q = p({
 			l: {raise: 44 + 110 * arms, bend: 92 - 78 * arms + 14 * h, inward: 0.45 - 0.45 * arms},
 			r: {raise: 44 + 110 * arms, bend: 92 - 78 * arms + 14 * h, inward: 0.45 - 0.45 * arms},
@@ -254,7 +255,22 @@ export const DYN3: Record<string, Dyn> = {
 			headPitch: -4 + 3 * a,
 		});
 	},
-	laugh: (t) => p({l: {swing: 20, raise: 15, bend: 90, inward: 1}, r: {swing: 20, raise: 15, bend: 90, inward: 1}, headPitch: 12 + 4 * S(t * 14), bob: 4 * S(t * 14), spinePitch: -4 + 3 * S(t * 7)}),
+	laugh: (t) => {
+		// the shoulders shake in bursts, he folds over the belly and throws the head back
+		const h = S(t * TAU * 4.4) * (0.55 + 0.45 * S(t * 2.6));
+		const w = S(t * TAU * 0.55);
+		return p({
+			l: {swing: 26, raise: 17 + 6 * h, bend: 96, inward: 1},
+			r: {swing: 30 + 26 * Math.max(0, w), raise: 17 + 6 * h, bend: 100 - 20 * Math.max(0, w), inward: 1 - 0.5 * Math.max(0, w)},
+			lh: 'open',
+			rh: 'open',
+			spinePitch: 5 + 13 * w + 3 * h,
+			spineRoll: 4 * S(t * 1.9),
+			headPitch: 12 - 16 * w + 5 * h,
+			headRoll: 6 * S(t * 1.9 - 0.6),
+			lean: 2 * w,
+		});
+	},
 	cry: (t) => p({...POSES3.slump, r: {swing: 40, raise: 28, bend: 140, inward: 0.85}, rh: 'open', headRoll: 3 * S(t * 9), bob: 8 + 3 * S(t * 9)}),
 	breathe: (t) => p({bob: 2 * S(t * 2.4)}),
 	celebrate: (t) => {
@@ -818,7 +834,7 @@ const LIVE: Record<string, (q: Pose3, t: number) => Pose3> = {
 	handsOnHead: (q, t) => ({...q, spineYaw: q.spineYaw + 9 * S(t * 1.9), spineRoll: q.spineRoll + 4 * S(t * 1.35 + 1), spinePitch: q.spinePitch + 5 * S(t * 1.1), headYaw: q.headYaw + 8 * S(t * 2.7), headPitch: q.headPitch - 6 * S(t * 1.1)}),
 	facepalm: (q, t) => ({...q, headYaw: q.headYaw + 8 * S(t * 4.6) * (0.4 + 0.6 * Math.max(0, S(t * 1.5))), spinePitch: q.spinePitch + 3 * S(t * 1.8)}),
 	slump: (q, t) => both({...q, spinePitch: q.spinePitch + 4 * S(t * 2.1), headYaw: q.headYaw + 9 * S(t * 1.9), headPitch: q.headPitch - 4 * S(t * 2.1 - 0.6)}, (a, k) => ({...a, swing: a.swing + 6 * S(t * 1.6 + k), bend: a.bend + 5})),
-	crossed: (q, t) => ({...q, spineYaw: q.spineYaw + 4 * S(t * 0.9), headPitch: q.headPitch + 3 * S(t * 1.4)}),
+	crossed: (q, t) => ({...q, spineYaw: q.spineYaw + 7 * S(t * 1.05), spineRoll: q.spineRoll + 2.5 * S(t * 0.8 + 1), headRoll: q.headRoll + 6 * S(t * 0.95), headPitch: q.headPitch + 4 * S(t * 1.6)}),
 	hips: (q, t) => ({...q, spineYaw: q.spineYaw + 6 * S(t * 0.85), headPitch: q.headPitch + 3.5 * S(t * 1.25)}),
 	confident: (q, t) => both({...q, spineYaw: q.spineYaw + 5 * S(t * 1.05)}, (a, k) => ({...a, swing: a.swing + 5 * S(t * 1.05 + k * 0.8)})),
 	idle: (q, t) => both(q, (a, k) => ({...a, swing: a.swing + 4 * S(t * 1.2 + k * 0.9)})),
@@ -838,7 +854,7 @@ const LIVE: Record<string, (q: Pose3, t: number) => Pose3> = {
 	},
 	liftOne: (q, t) => {
 		const b = beat(t, 1.25);
-		return crouch({...q, r: {...q.r, ik: q.r.ik && [q.r.ik[0] - 8 * b, q.r.ik[1] + 78 * b, q.r.ik[2]]}, l: {...q.l, raise: q.l.raise - 24 * b, bend: q.l.bend + 40 * b}}, 9 * b);
+		return crouch({...q, r: {...q.r, ik: q.r.ik && [q.r.ik[0] - 8 * b, q.r.ik[1] + 58 * b, q.r.ik[2]]}, spineRoll: q.spineRoll - 4 * b}, 9 * b);
 	},
 };
 
@@ -875,7 +891,8 @@ const layArm = (a: ArmPose, b: ArmPose, k: BlendK): ArmPose => ({
 	twist: lerp(a.twist ?? 0, b.twist ?? 0, k.fore),
 });
 export const layerPose = (a: Pose3, b: Pose3, k: BlendK): Pose3 => ({
-	yaw: lerp(a.yaw, b.yaw, k.hips),
+	// after a full turn he does not unwind
+	yaw: lerp(a.yaw - 360 * Math.round((a.yaw - b.yaw) / 360), b.yaw, k.hips),
 	lean: lerp(a.lean, b.lean, k.hips),
 	side: lerp(a.side, b.side, k.hips),
 	bob: lerp(a.bob, b.bob, k.hips),

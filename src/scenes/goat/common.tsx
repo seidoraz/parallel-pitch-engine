@@ -52,7 +52,8 @@ export const Icon: React.FC<{k: 'WC' | 'EURO' | 'CL' | 'BALL'; s?: number}> = ({
 );
 
 /** a player holding a trophy over his head: the cup sits exactly in his hands */
-export const Lift: React.FC<{T: number; t0: number; a: ActorSpec; k: 'WC' | 'EURO' | 'CL' | 'BALL'; before?: ActorSpec['acts']; light?: typeof LIGHT; s?: number}> = ({T, t0, a, k, before = [], light = NIGHT, s: ks = 1}) => {
+export const Lift: React.FC<{T: number; t0: number; a: ActorSpec; k: 'WC' | 'EURO' | 'CL' | 'BALL'; before?: ActorSpec['acts']; light?: typeof LIGHT; s?: number; k2?: 'WC' | 'EURO' | 'CL' | 'BALL'; t2?: number}> = ({T, t0, a, k: k1, before = [], light = NIGHT, s: ks = 1, k2, t2 = 1e9}) => {
+	const k = k2 && T >= t2 ? k2 : k1;
 	const sc = a.scale ?? 1;
 	// a silhouette lifts with one hand, away from the head, or arms, cup and head melt into one black block
 	const one = !!a.silhouette;
@@ -64,10 +65,13 @@ export const Lift: React.FC<{T: number; t0: number; a: ActorSpec; k: 'WC' | 'EUR
 	// the cup sits in the hands wherever they go; it tilts with them
 	const tilt = one ? (R[0] - a.x) / (sc * RIG_SCALE) * 0.05 - 5 : (Math.atan2(R[1] - L[1], Math.max(20, R[0] - L[0])) * 180) / Math.PI * 0.6;
 	const cy = (L[1] + R[1]) / 2 + (one ? -14 : 34) * RIG_SCALE * sc + (k === 'BALL' ? 17 * size : 0);
-	const up = seg(T, t0, t0 + 0.2, 'out');
+	// one prize goes, the next one pops into the same hands
+	const up = k2 ? (T < t2 ? seg(T, t0, t0 + 0.2, 'out') - 1.5 * seg(T, t2 - 0.13, t2, 'in') : 0.1 + 0.9 * seg(T, t2, t2 + 0.26, 'back')) : seg(T, t0, t0 + 0.2, 'out');
+	const q2 = T - t2;
 	return (
 		<g>
-			{T > t0 && <g transform={`translate(${(L[0] + R[0]) / 2},${cy}) rotate(${tilt}) scale(${size * (0.35 + 0.65 * up)})`}><Icon k={k} /></g>}
+			{T > t0 && <g transform={`translate(${(L[0] + R[0]) / 2},${cy}) rotate(${tilt}) scale(${Math.max(0, size * (0.35 + 0.65 * up))})`}><Icon k={k} /></g>}
+			{q2 > -0.03 && q2 < 0.32 && <g transform={`translate(${(L[0] + R[0]) / 2},${cy - 90 * sc})`} opacity={1 - clamp(q2 / 0.32)}><circle r={70 * sc + q2 * 620} fill="none" stroke="#fff3c9" strokeWidth={16} /><circle r={Math.max(0, 120 * sc * (1 - q2 * 5))} fill="#fff8e0" />{new Array(12).fill(0).map((_, i) => <path key={i} d="M0,-70 V-128" stroke="#ffd23f" strokeWidth={13} strokeLinecap="round" transform={`rotate(${i * 30}) translate(0,${-q2 * 520})`} />)}</g>}
 			<Actor a={act} t={T} light={light} />
 		</g>
 	);

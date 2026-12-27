@@ -4,10 +4,11 @@ import {random} from 'remotion';
 import {ActorView} from './Scene';
 import type {Act, ActorSpec, Move} from './types';
 import type {Light} from '../rig/types';
-import {STRIKE} from '../rig/poses';
 import {Erase, Football, GoalNet, Grass, Stand} from './stage';
 import {clamp, ease, lerp} from './util';
 
+/** the boot reaches the ball this long after the shoot pose began (a touch before full extension) */
+const CONTACT = 0.335;
 const A: React.FC<{a: ActorSpec; t: number; light: Light}> = ({a, t, light}) => <ActorView a={a} t={t} W={1080} H={1920} floor={1640} words={[]} light={light} twos />;
 
 /** celebrations and other moods as act lists: nobody holds one pose for long, nobody does what his neighbour does */
@@ -83,9 +84,11 @@ export type GoalShotProps = {
 	wait?: Act['pose'];
 	/** run-up speed, px per second */
 	pace?: number;
+	/** white flash when the net shakes (off for quick series) */
+	flash?: boolean;
 };
 export const GoalShot: React.FC<GoalShotProps> = (p) => {
-	const {T, t0, from, who, kit, number, x = 560, dir = 1, header, y = header ? 905 : 892, s = header ? 0.95 : 1, at = [0.8, 0.45], keeper, gx = 1300, gy = 700, gw = 740, gh = 370, after = [], runOff = 90, colors, bg, dim = 0.3, grass, board, standY = 205, pitchY = 580, light, flight = 0.26, silhouette, children, home = true, zoom = 1, noScorer, erase = 1e9, wait, pace = 760} = p;
+	const {T, t0, from, who, kit, number, x = 560, dir = 1, header, y = header ? 905 : 892, s = header ? 0.95 : 1, at = [0.8, 0.45], keeper, gx = 1300, gy = 700, gw = 740, gh = 370, after = [], runOff = 90, colors, bg, dim = 0.3, grass, board, standY = 205, pitchY = 580, light, flight = 0.26, silhouette, children, home = true, zoom = 1, noScorer, erase = 1e9, wait, flash = true, pace = 760} = p;
 	const mx = (v: number) => (dir > 0 ? v : 1920 - v);
 	const f = clamp((T - t0) / flight);
 	const hit = t0 + flight;
@@ -129,19 +132,19 @@ export const GoalShot: React.FC<GoalShotProps> = (p) => {
 	const goal = T > hit + 0.05;
 	const acts: Act[] = header
 		? [{t: from - 2, pose: wait ?? 'run', expr: 'determined'}, {t: wait ? from : from - 1.9, pose: 'run', expr: 'determined', turn: 0}, {t: t0 - 0.34, pose: 'header', expr: 'determined', turn: 0}, {t: t0 + 0.06, expr: 'shout'}, ...after]
-		: [{t: from - 2, pose: wait ?? 'run', expr: 'determined'}, {t: wait ? from : from - 1.9, pose: 'run', expr: 'determined', turn: 0}, {t: t0 - STRIKE, pose: 'shoot', expr: 'determined', turn: 0, snap: t0 - STRIKE < from}, {t: t0 + 0.05, expr: 'shout'}, ...after];
+		: [{t: from - 2, pose: wait ?? 'run', expr: 'determined'}, {t: wait ? from : from - 1.9, pose: 'run', expr: 'determined', turn: 0}, {t: t0 - CONTACT, pose: 'shoot', expr: 'determined', turn: 0, snap: t0 - CONTACT < from}, {t: t0 + 0.05, expr: 'shout'}, ...after];
 	const scorer = (
-		<A a={{who, kit, number, x: X, y, scale: s, facing: dir, silhouette, moves: [{t: from - 0.02, x: Math.abs(xs - X) > 40 ? xs : X, y, scale: s}, ...(!header && t0 - STRIKE > from + 0.05 ? [{t: t0 - STRIKE, x: X - dir * pace * 0.17, y, scale: s, ease: 'linear' as const}] : []), {t: t0 - 0.08, x: X, y, scale: s, ease: header ? 'linear' : 'out'}, {t: t0 + 0.5, x: X + dir * runOff, y, scale: s, ease: 'out'}], acts}} t={T} light={light} />
+		<A a={{who, kit, number, x: X, y, scale: s, facing: dir, silhouette, moves: [{t: from - 0.02, x: Math.abs(xs - X) > 40 ? xs : X, y, scale: s}, ...(!header && t0 - CONTACT > from + 0.05 ? [{t: t0 - CONTACT, x: X - dir * pace * 0.17, y, scale: s, ease: 'linear' as const}] : []), {t: t0 - 0.08, x: X, y, scale: s, ease: header ? 'linear' : 'out'}, {t: t0 + 0.5, x: X + dir * runOff, y, scale: s, ease: 'out'}], acts}} t={T} light={light} />
 	);
 	const q = T - t0;
 	return (
 		<g transform={`translate(${960 + jx},${540 + jy}) scale(${punch}) translate(-960,-540)`}>
-			<g transform={`translate(${-pan * 0.4},0)`}><Stand T={T} colors={colors} y={standY} bg={bg} dim={dim} hop={goal ? (home ? 2.7 : 0.4) : 0.9} since={hit + 0.05} /></g>
+			<g transform={`translate(${-pan * 0.4},0)`}><Stand T={T} colors={colors} y={standY} bg={bg} dim={dim} hop={goal && T < erase + 0.35 ? (home ? 2.7 : 0.4) : T > erase ? 0.35 : 0.9} since={hit + 0.05} /></g>
 			<g transform={`translate(${-pan},0)`}>
 				<Grass y={pitchY} c={grass} T={T} lines="box" gx={mx(gx)} gy={gy} gw={gw} board={board} />
 				<GoalNet x={mx(gx)} y={gy} w={gw} h={gh} bulge={T > hit ? Math.exp(-(T - hit) * 5) * Math.cos((T - hit) * 13) * 1.5 : 0} bx={tx - mx(gx)} by={ty - gy} />
 				{f >= 1 && <Erase id="gsb" T={T} t0={erase + 0.35} d={0.35} r={[bx - 70, by - 70, 140, 140]}><g transform={`translate(${bx},${by})`}><Football r={br} rot={T < hit + 0.6 ? T * 420 : (hit + 0.6) * 420} /></g></Erase>}
-				<A a={{who: keeper.who, kit: keeper.kit, number: keeper.number ?? 1, x: kx, y: gy + 14, scale: ks, moves: [{t: t0, x: kx, y: gy + 14, scale: ks}, {t: t0 + 0.5, x: lerp(kx, tx, 0.2), y: gy + 14, scale: ks, ease: 'out'}], acts: [{t: from - 2, pose: 'gk', expr: 'focused'}, {t: from - 1.9, pose: 'gk', expr: 'focused'}, {t: t0 + 0.02, pose: kd > 0 ? 'diveR' : 'diveL', expr: 'shock'}, {t: hit + 0.9, expr: 'dread'}]}} t={T} light={light} />
+				<A a={{who: keeper.who, kit: keeper.kit, number: keeper.number ?? 1, x: kx, y: gy + 14, scale: ks, moves: [{t: t0 - 0.03, x: kx, y: gy + 14, scale: ks}, {t: t0 + 0.42, x: lerp(kx, tx, 0.1), y: gy + 14, scale: ks, ease: 'out'}], acts: [{t: from - 2, pose: 'gk', expr: 'focused'}, {t: from - 1.9, pose: 'gk', expr: 'focused'}, {t: t0 - 0.09, pose: kd > 0 ? 'diveR' : 'diveL', expr: 'shock'}, {t: hit + 0.9, expr: 'dread'}]}} t={T} light={light} />
 				{!header && <ellipse cx={bx} cy={f > 0 && f < 1 ? lerp(y, gy + 20, f) : y - 4} rx={br * 1.1} ry={br * 0.28} fill="#04110a" opacity={f < 1 ? 0.32 : 0} />}
 				{!noScorer && <Erase id="gss" T={T} t0={erase} d={0.55} r={[X + dir * runOff - 260 * s, y - 680 * s, 520 * s, 700 * s]}>{scorer}</Erase>}
 				{children}
@@ -149,7 +152,7 @@ export const GoalShot: React.FC<GoalShotProps> = (p) => {
 				{/* contact: ring, turf */}
 				{q > -0.01 && q < 0.34 && <g>{q < 0.13 && <g transform={`translate(${cx},${cy}) scale(${0.5 + q * 9})`} opacity={1 - q / 0.13}>{new Array(8).fill(0).map((_, i) => <path key={i} d="M0,-38 L5,-66 L0,-82 L-5,-66Z" fill="#fff6c8" transform={`rotate(${i * 45 + 20})`} />)}</g>}{!header && new Array(12).fill(0).map((_, i) => { const vx = dir * (120 + 380 * random(`tv${i}`)); const vy = -260 - 420 * random(`tw${i}`); return <path key={i} d="M-7,4 L0,-12 L7,4Z" fill={i % 3 ? '#2f7a34' : '#6b4a2a'} transform={`translate(${cx + vx * q},${y - 8 + vy * q + 1900 * q * q}) rotate(${q * 900 + i * 40}) scale(${s})`} opacity={1 - q / 0.36} />; })}</g>}
 			</g>
-			{T > hit && T < hit + 0.1 && <rect x={-400} y={-400} width={2800} height={1900} fill="#fff" opacity={0.35 * (1 - (T - hit) / 0.1)} />}
+			{flash && T > hit && T < hit + 0.1 && <rect x={-400} y={-400} width={2800} height={1900} fill="#fff" opacity={0.35 * (1 - (T - hit) / 0.1)} />}
 		</g>
 	);
 };
