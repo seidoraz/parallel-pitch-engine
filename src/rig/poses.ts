@@ -43,7 +43,7 @@ export const POSES3 = {
 	idle: p({}),
 	confident: p({l: {raise: 14, bend: 8}, r: {raise: 14, bend: 8}, ll: {spread: 9}, rl: {spread: 9}, headPitch: 4}),
 	armsUp: p({l: {raise: 160, bend: 12, inward: 0}, r: {raise: 160, bend: 12, inward: 0}, lh: 'fist', rh: 'fist', headPitch: 12, ll: {spread: 7}, rl: {spread: 7}}),
-	armsOut: p({l: {raise: 82, bend: 8, inward: 0}, r: {raise: 82, bend: 8, inward: 0}, lh: 'open', rh: 'open', ll: {spread: 12}, rl: {spread: 12}, headPitch: 10}),
+	armsOut: p({l: {raise: 72, bend: 40, inward: -0.75}, r: {raise: 72, bend: 40, inward: -0.75}, lh: 'open', rh: 'open', ll: {spread: 12}, rl: {spread: 12}, headPitch: 10}),
 	fistPump: p({r: {raise: 150, bend: 25, inward: 0}, rh: 'fist', l: {swing: 10, raise: 12, bend: 95, inward: 0.6}, lh: 'fist', spineRoll: -4, headPitch: 6}),
 	point: p({r: {swing: 80, raise: 25, bend: 4, inward: 0}, rh: 'point', spineYaw: 10}),
 	pointViewer: p({r: {swing: 70, raise: 8, bend: 15, inward: 0}, rh: 'point', lean: 3}),
@@ -55,7 +55,7 @@ export const POSES3 = {
 	hips: p({l: {raise: 38, bend: 100, inward: 0.85, swing: -10, ik: [-112, 286, 4]}, r: {raise: 38, bend: 100, inward: 0.85, swing: -10, ik: [112, 286, 4]}, lh: 'fist', rh: 'fist', ll: {spread: 10}, rl: {spread: 10}, headPitch: 4}),
 	handsOnHead: p({l: {raise: 140, bend: 90, inward: 1, ik: [-78, -205, 18]}, r: {raise: 140, bend: 90, inward: 1, ik: [78, -205, 18]}, lh: 'open', rh: 'open', headPitch: 8}),
 	facepalm: p({r: {swing: 60, raise: 25, bend: 120, inward: 0.6, ik: [12, -112, 118]}, rh: 'open', headPitch: -14, headRoll: -6, spinePitch: 6}),
-	thinking: p({r: {swing: 30, raise: 10, bend: 145, inward: 0.55, ik: [18, -30, 105]}, rh: 'fist', l: {swing: 15, raise: 10, bend: 100, inward: 1}, lh: 'relaxed', headRoll: -6, headYaw: -8}),
+	thinking: p({r: {swing: 30, raise: 10, bend: 145, inward: 0.55, ik: [12, 20, 100]}, rh: 'fist', l: {swing: 15, raise: 10, bend: 100, inward: 1}, lh: 'relaxed', headRoll: -6, headYaw: -8}),
 	// referee listening to the VAR: right hand flat at the side of the head over the earpiece, elbow out, face clear
 	earpiece: p({r: {raise: 120, bend: 120, inward: 0.2, ik: [150, -62, 8]}, rh: 'open', l: {raise: 12, bend: 18}, headRoll: 5, headYaw: -6}),
 	heart: p({r: {swing: 30, raise: 8, bend: 120, inward: 1}, rh: 'open', headPitch: 6}),
@@ -245,7 +245,7 @@ const siuPose = (t: number) => {
 	const jolt = t > 0.62 ? Math.exp(-(t - 0.62) * 7) * S((t - 0.62) * 34) : 0;
 	return p({
 		yaw: -360 * sm(t, 0.16, 0.58),
-		air: 230 * Math.sin(a * Math.PI),
+		air: 120 * Math.sin(a * Math.PI),
 		bob: 34 * c + 16 * Math.max(0, jolt),
 		lean: 14 * c - 8 * h,
 		l: {raise: 16 + 130 * u + 32 * h + 6 * jolt, swing: -34 * h, bend: 14 + 10 * u - 8 * h, inward: 0},
@@ -342,7 +342,7 @@ DYN3.protest = (t) => {
 DYN3.nerves = (t) => {
 	const a = S(t * TAU * 0.8);
 	return p({
-		r: {swing: 30, raise: 10, bend: 145, inward: 0.55, ik: [16, -26, 108]},
+		r: {swing: 30, raise: 10, bend: 145, inward: 0.55, ik: [10, 26, 98]},
 		rh: 'fist',
 		l: {swing: 15, raise: 12, bend: 104, inward: 1},
 		side: 3.4 * a,
@@ -358,7 +358,7 @@ DYN3.header = (t) => {
 	const nod = seg(t, 0.28, 0.4);
 	return p({
 		yaw: 30,
-		air: 150 * up,
+		air: 110 * up,
 		lean: 6 - 14 * nod,
 		headPitch: 18 - 40 * nod,
 		l: {raise: 60, swing: 30, bend: 70, inward: 0},

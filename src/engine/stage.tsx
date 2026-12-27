@@ -54,7 +54,7 @@ export const Stand: React.FC<{T: number; colors: string[]; y: number; rows?: num
 				<radialGradient id={`${id}glow`}><stop offset="0" stopColor="#ffffff" stopOpacity="0.95" /><stop offset="0.22" stopColor="#dbe9ff" stopOpacity="0.5" /><stop offset="0.55" stopColor="#9fc2ff" stopOpacity="0.15" /><stop offset="1" stopColor="#9fc2ff" stopOpacity="0" /></radialGradient>
 				<linearGradient id={`${id}cone`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e6f0ff" stopOpacity="0.34" /><stop offset="1" stopColor="#e6f0ff" stopOpacity="0" /></linearGradient>
 				<linearGradient id={`${id}far`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={top} stopOpacity="0.9" /><stop offset="1" stopColor={bg} stopOpacity="0.45" /></linearGradient>
-				<linearGradient id={`${id}near`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={mixHex(bg, '#04060f', 0.3)} stopOpacity={Math.min(0.9, dim + 0.3)} /><stop offset="1" stopColor={mixHex(bg, '#04060f', 0.3)} stopOpacity={Math.max(0.02, dim - 0.16)} /></linearGradient>
+				<linearGradient id={`${id}near`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={mixHex(bg, '#04060f', 0.3)} stopOpacity="0" /><stop offset="0.2" stopColor={mixHex(bg, '#04060f', 0.3)} stopOpacity={Math.min(0.9, dim + 0.22)} /><stop offset="1" stopColor={mixHex(bg, '#04060f', 0.3)} stopOpacity={Math.max(0.02, dim - 0.16)} /></linearGradient>
 			</defs>
 			<rect x={-400} y={-400} width={2720} height={1900} fill={`url(#${id}sky)`} />
 			{/* upper tier */}
@@ -96,7 +96,7 @@ export const Stand: React.FC<{T: number; colors: string[]; y: number; rows?: num
 				if (k <= 0) return null;
 				const x = random(`fx${i}${n}`) * 1960 - 20;
 				const yy = y - 80 + random(`fy${i}${n}`) * 380;
-				return <g key={i} transform={`translate(${x},${yy}) scale(${0.5 + 0.7 * random(`fs${i}${n}`)})`} opacity={k}><circle r={34} fill="#dff0ff" opacity={0.25} /><path d="M0,-30 L4,-4 L30,0 L4,4 L0,30 L-4,4 L-30,0 L-4,-4Z" fill="#fff" /></g>;
+				return <g key={i} transform={`translate(${x},${yy}) scale(${0.5 + 0.7 * random(`fs${i}${n}`)})`} opacity={k}><circle r={40} fill="#dff0ff" opacity={0.22} /><circle r={19} fill="#eef7ff" opacity={0.5} /><circle r={7} fill="#fff" /></g>;
 			})}
 		</g>
 	);
@@ -141,7 +141,7 @@ export const Grass: React.FC<{y: number; c?: string; T?: number; lines?: 'box' |
 			{/* LED boards */}
 			<rect x={-400} y={y - 50} width={2720} height={54} fill="#0a0f20" />
 			<rect x={-400} y={y - 46} width={2720} height={44} fill={mixHex(board, '#0a0f20', 0.82)} />
-			<g opacity={0.8}>{new Array(7).fill(0).map((_, i) => <text key={i} x={-460 + i * 470 - ((T * 46) % 470)} y={y - 12} fontFamily={F} fontSize={33} letterSpacing={5} fill={i % 2 ? '#ffffff' : board} opacity={0.72}>{i % 2 ? 'WHAT IF…?' : 'PARALLEL PITCH'}</text>)}</g>
+			<g opacity={0.8}>{new Array(7).fill(0).map((_, i) => <text key={i} x={-460 + i * 470 - ((T * 46) % 470)} y={y - 12} fontFamily={F} fontSize={33} letterSpacing={5} fill={i % 2 ? '#ffffff' : board} opacity={0.4}>{i % 2 ? 'WHAT IF…?' : 'PARALLEL PITCH'}</text>)}</g>
 			<rect x={-400} y={y - 50} width={2720} height={5} fill="#5d6a8c" /><rect x={-400} y={y + 1} width={2720} height={5} fill="#050a14" />
 			<rect x={-400} y={y + 6} width={2720} height={46} fill={`url(#${id}s)`} />
 			{night && <rect x={-400} y={y} width={2720} height={h} fill="#0a1440" opacity={0.07} />}

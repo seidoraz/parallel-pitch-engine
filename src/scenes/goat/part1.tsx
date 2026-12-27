@@ -5,7 +5,7 @@ import {World3D, type ArenaPlayer} from '../../world/World3D';
 import type {V} from '../../world/math3d';
 import {KITS} from '../../cast';
 import {World, camAt, type SceneProps} from '../kit';
-import {Actor, Ball, CrowdW, Dining, Erase, GBall, GoalShot, INK, Icon, L, LIGHT, NIGHT, OurCall, Pitch, Plate, Rays, Rubber, SIL, Score, Gallery, Paint, Sky, Throne, ThroneRoom, Trophy, Txt, clamp, inside, lerp, mood, pop, seg, shake, w} from './common';
+import {Actor, Ball, CrowdW, Dining, Erase, GBall, GoalShot, INK, Icon, L, LIGHT, Lift, NIGHT, OurCall, Pitch, Plate, Rays, Rubber, SIL, Score, Gallery, Paint, Sky, Throne, ThroneRoom, Trophy, Txt, clamp, inside, lerp, mood, pop, seg, shake, w} from './common';
 
 const SEAT = 1075;
 
@@ -77,7 +77,7 @@ export const C1: React.FC<SceneProps> = ({T}) => {
 		);
 	return (
 		<g>
-			<GoalShot T={T} t0={kick} from={L(4) - 0.05} who="messi@2009" kit="barca" number={10} light={NIGHT} at={[0.62, 0.62]} keeper={{who: 'keeper', kit: 'gkGreen'}} erase={tE} after={[{t: kick + 0.72, pose: 'pointSky', expr: 'joy', turn: 0.2}, ...mood('joy', 1, kick + 1.7)]} colors={['#a50044', '#004d98', '#edbb00']} board="#ffd23f" />
+			<GoalShot T={T} t0={kick} from={L(4) - 0.05} who="messi@2009" kit="barca" number={10} light={NIGHT} at={[0.84, 0.55]} keeper={{who: 'keeper', kit: 'gkGreen'}} erase={tE} after={[{t: kick + 0.72, pose: 'pointSky', expr: 'joy', turn: 0.2}, ...mood('joy', 1, kick + 1.7)]} colors={['#a50044', '#004d98', '#edbb00']} board="#ffd23f" />
 			<Score T={T} x={960} y={130} a="HOME" b="AWAY" ca="#a50044" cb="#3a4a78" s={[T > kick + 0.32 ? 1 : 0, 0]} to={T > tE + 0.8 ? [0, 0] : undefined} t0={tE + 0.95} s0={0.8} />
 		</g>
 	);
@@ -107,16 +107,46 @@ export const C2: React.FC<SceneProps> = ({T, W, H}) => {
 		return (
 			<g transform={`translate(960,540) scale(${lerp(1.2, 1, k)}) translate(-960,-540)`}>
 				<CrowdW T={T} y={300} colors={['#a50044', '#004d98', '#edbb00']} hop={T > hurt ? 0.2 : 2} dim={T > hurt ? 0.6 : 0.3} /><Pitch y={700} />
-				{([['iniesta', 8, 700, 1010, 0.95], ['extra5', 2, 1230, 1010, 0.95], ['xavi', 6, 330, 1290, 1.4], ['pique', 3, 1590, 1300, 1.4]] as const).map(([who, n, x, y, sc], i) => <Actor key={who} a={{who, kit: 'barca', number: n, x, y, scale: sc, acts: [...mood('joy', i * 2 + 1, tM - 1, hurt - 0.1, 0.7), {t: hurt - 0.05 + i * 0.06, pose: 'handsOnHead', expr: 'shock', look: [0, -0.7]}, {t: hurt + 0.8 + i * 0.1, pose: i % 2 ? 'slump' : 'facepalm', expr: 'dread'}]}} t={T} light={NIGHT} />)}
+				{([['iniesta', 8, 700, 935, 0.86], ['extra5', 2, 1230, 935, 0.86], ['xavi', 6, 330, 1290, 1.4], ['pique', 3, 1590, 1300, 1.4]] as const).map(([who, n, x, y, sc], i) => <Actor key={who} a={{who, kit: 'barca', number: n, x, y, scale: sc, acts: [...mood('joy', i * 2 + 1, tM - 1, hurt - 0.1, 0.7), {t: hurt - 0.05 + i * 0.06, pose: 'handsOnHead', expr: 'shock', look: [0, -0.7]}, {t: hurt + 0.8 + i * 0.1, pose: i % 2 ? 'slump' : 'facepalm', expr: 'dread'}]}} t={T} light={NIGHT} />)}
 				<rect width={W} height={H} fill="#fff" opacity={0.8 * (1 - k)} />
+			</g>
+		);
+	}
+	if (T > tAll) {
+		const z = 1 + 0.009 * (T - tAll);
+		return (
+			<g>
+				<Paint /><defs><linearGradient id="c2b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#191344" /><stop offset="1" stopColor="#4a2a7a" /></linearGradient></defs>
+				<rect width={W} height={H} fill="url(#c2b)" />{new Array(14).fill(0).map((_, i) => <g key={i}><rect x={i * 150 - 40} width={78} height={H} fill="#0b0626" opacity={0.34} /><rect x={i * 150 + 42} width={20} height={H} fill="#b9a2ff" opacity={0.12} /></g>)}
+				<g transform={`translate(960,560) scale(${z}) translate(-960,-560)`}>
+					{HEIRS.map(([y, who, kit, name], i) => {
+						const row = i < 7 ? 0 : 1;
+						const x = row ? 960 + (i - 9.5) * 266 : 960 + (i - 3) * 256;
+						const fy = row ? 900 : 540;
+						const two = n2.includes(i);
+						const lit = !dim || two;
+						const k = pop(T, tAll + 0.02 + i * 0.035, 0.2);
+						return (
+							<g key={i} opacity={lit ? 1 : 0.28} transform={tilt > 0 ? `translate(0,${tilt * tilt * 1000 * (0.4 + random(`tl${i}`))}) rotate(${tilt * 50 * (random(`tr${i}`) - 0.5)} ${x} ${fy})` : undefined}>
+								<g transform={`translate(${x},${fy}) scale(${k}) translate(${-x},${-fy})`}>
+									{lit && <path d={`M${x - 24},${fy - 380} L${x - 112},${fy} H${x + 112} L${x + 24},${fy - 380}Z`} fill="url(#pCone)" opacity={two && dim ? 1 : 0.6} />}
+									<Actor a={{who, kit: i === 8 ? 'suit' : kit, x, y: fy - 28, scale: 0.4, silhouette: i === 8 ? SIL : undefined, acts: [{t: 0, pose: (['armsUp', 'pump', 'crossed', 'clapOver'] as const)[i % 4], expr: 'happy'}, ...(dim && !two ? [{t: w(8, 'more') - 0.2, pose: 'slump' as const, expr: 'sad' as const}] : [])]}} t={T} light={LIGHT} />
+									<path d={`M${x - 104},${fy + 24} L${x - 92},${fy - 34} H${x + 92} L${x + 104},${fy + 24}Z`} fill={two && dim ? '#6a4a08' : '#33287a'} stroke={INK} strokeWidth={5} /><Txt x={x} y={fy + 8} s={name.length > 8 ? 29 : 36} sw={0} fill={two && dim ? '#ffd23f' : '#fff'}>{i === 8 ? '???' : name}</Txt>
+									<g transform={`translate(${x + 84},${fy - 44}) scale(0.62)`}><Icon k="BALL" /></g><Txt x={x - 84} y={fy - 52} s={30} fill="#c9bfff">{y}</Txt>
+								</g>
+							</g>
+						);
+					})}
+				</g>
+				{T < t9 + 0.9 && <g><g transform={`translate(520,130) scale(${0.72 * pop(T, w(8, 'Thirteen') - 0.05)})`}><Txt x={0} y={0} s={150} fill="#ffd23f">13 TROPHIES</Txt></g><g transform={`translate(1410,130) scale(${0.72 * pop(T, w(8, 'ten') - 0.05)})`}><Txt x={0} y={0} s={150}>10 WINNERS</Txt></g><g transform={`translate(960,226) rotate(-2) scale(${0.72 * pop(T, w(8, 'two') - 0.1)})`}><rect x={-330} y={-74} width={660} height={112} rx={20} fill="#d3202f" stroke={INK} strokeWidth={9} /><Txt x={0} y={14} s={86} sw={0}>MAX: 2 EACH</Txt></g></g>}
 			</g>
 		);
 	}
 	return (
 		<g>
 			<defs><linearGradient id="c2b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#191344" /><stop offset="1" stopColor="#4a2a7a" /></linearGradient><radialGradient id="c2s"><stop offset="0" stopColor="#ffe9a8" stopOpacity="0.55" /><stop offset="1" stopColor="#ffe9a8" stopOpacity="0" /></radialGradient></defs>
-			<rect width={W} height={H} fill="url(#c2b)" />
-			<World T={T} W={W} H={H} cam={(t) => camAt(keys, t)} depth={0.3} blur={false} cy={0.5}>{new Array(30).fill(0).map((_, i) => <path key={i} d={`M${i * 160 - 900},-900 l-160,2600 h110 l110,-2600z`} fill="#fff" opacity={0.03} />)}</World>
+			<Paint /><rect width={W} height={H} fill="url(#c2b)" />
+			<World T={T} W={W} H={H} cam={(t) => camAt(keys, t)} depth={0.3} blur={false} cy={0.5}>{new Array(30).fill(0).map((_, i) => <g key={i}><rect x={i * 160 - 1200} y={-900} width={84} height={2600} fill="#0b0626" opacity={0.34} /><rect x={i * 160 - 1112} y={-900} width={22} height={2600} fill="#b9a2ff" opacity={0.12} /></g>)}</World>
 			<World T={T} W={W} H={H} cam={(t) => camAt(keys, t)} cy={0.5}>
 				<rect x={-3000} y={860} width={12000} height={1400} fill="#120d33" /><rect x={-3000} y={860} width={12000} height={14} fill="#ffd23f" opacity={0.7} />
 				{HEIRS.map(([y, who, kit, name], i) => {
@@ -128,8 +158,9 @@ export const C2: React.FC<SceneProps> = ({T, W, H}) => {
 					const u = clamp((T - (tc[i] - 0.28)) / 0.28);
 					return (
 						<g key={i} opacity={lit ? 1 : 0.35} transform={tilt > 0 ? `translate(0,${tilt * tilt * 900 * (0.4 + random(`tl${i}`))}) rotate(${tilt * 40 * (random(`tr${i}`) - 0.5)} ${x} 800)` : undefined}>
-							{lit && got && <ellipse cx={x} cy={560} rx={250} ry={430} fill="url(#c2s)" />}
-							<path d={`M${x - 150},860 L${x - 128},780 H${x + 128} L${x + 150},860Z`} fill="#2b2166" stroke={INK} strokeWidth={9} />
+							{lit && got && <><path d={`M${x - 60},-420 L${x - 250},880 H${x + 250} L${x + 60},-420Z`} fill="url(#pCone)" opacity={0.8} /><ellipse cx={x} cy={560} rx={250} ry={430} fill="url(#c2s)" /></>}
+							<ellipse cx={x} cy={905} rx={210} ry={26} fill="#8f7bff" opacity={0.2} />
+							<path d={`M${x - 150},860 L${x - 128},780 H${x + 128} L${x + 150},860Z`} fill="#33287a" stroke={INK} strokeWidth={6} /><path d={`M${x - 128},780 H${x + 128}`} stroke="#ffd23f" strokeWidth={7} opacity={got ? 0.95 : 0.35} />
 							<Actor a={{who, kit: i === 8 ? 'suit' : kit, x, y: 786, scale: 0.82, silhouette: i === 8 ? SIL : undefined, acts: [{t: 0, pose: 'idle', expr: 'neutral', look: [-0.6, -0.4]}, {t: tc[i] - 0.05, pose: 'armsUp', expr: 'joy', look: [0, -0.8]}, {t: tc[i] + 0.7, pose: 'confident', expr: 'happy'}]}} t={T} light={LIGHT} />
 							<Txt x={x} y={842} s={name.length > 9 ? 42 : 52} fill={two && dim ? '#ffd23f' : '#fff'}>{i === 8 ? '???' : name}</Txt><Txt x={x} y={920} s={62} fill="#9f93e0">{y}</Txt>
 							{u > 0 && <g transform={`translate(${lerp(prev.x, x, u)},${lerp(prev.y, 306, u) - Math.sin(u * 3.14) * 170}) rotate(${(1 - u) * -300}) scale(0.95)`}><Icon k="BALL" s={1.9} /></g>}
@@ -138,7 +169,7 @@ export const C2: React.FC<SceneProps> = ({T, W, H}) => {
 				})}
 			</World>
 			{T > w(8, 'Thirteen') - 0.05 && T < t9 + 0.9 && <g><g transform={`translate(500,200) scale(${0.85*pop(T, w(8, 'Thirteen') - 0.05)})`}><Txt x={0} y={0} s={150} fill="#ffd23f">13 TROPHIES</Txt></g><g transform={`translate(1430,200) scale(${0.85*pop(T, w(8, 'ten') - 0.05)})`}><Txt x={0} y={0} s={150}>10 WINNERS</Txt></g><g transform={`translate(960,880) scale(${pop(T, w(8, 'two') - 0.1)})`}><Txt x={0} y={-60} s={120} fill="#ff5a4e">MAX: 2 EACH</Txt></g></g>}
-			{T < tEnd6 && <g transform={`translate(330,120) scale(${pop(T, A + 0.1)})`}><rect x={-270} y={-66} width={540} height={104} rx={24} fill="#0b1022" stroke="#ffd23f" strokeWidth={7} /><Txt x={0} y={8} s={46} sw={0} fill="#ffd23f">NEXT IN THE REAL VOTE</Txt></g>}
+			{T < tEnd6 && <g transform={`translate(262,1004) scale(${0.84 * pop(T, A + 0.1)})`}><rect x={-270} y={-66} width={540} height={104} rx={24} fill="#0b1022" stroke="#ffd23f" strokeWidth={7} /><Txt x={0} y={8} s={46} sw={0} fill="#ffd23f">NEXT IN THE REAL VOTE</Txt></g>}
 		</g>
 	);
 };
@@ -190,8 +221,8 @@ export const C3: React.FC<SceneProps> = ({T, W, H}) => {
 				<Score T={T} x={960} y={170} a="REAL" b="BARÇA" ca="#e8ecf6" cb="#a50044" s={[0, 0]} s0={0.86} inkA="#1b2a6b" label="1ST LEG · MADRID" />
 				<Score T={T} x={960} y={400} a="REAL" b="BARÇA" ca="#e8ecf6" cb="#a50044" s={[1, 1]} s0={0.86} k={pop(T, t2 + 0.15)} inkA="#1b2a6b" label="2ND LEG · BARCELONA" />
 				{T > tAway && <g transform={`translate(892,398) scale(${pop(T, tAway)})`}><circle r={66} fill="none" stroke="#ffd23f" strokeWidth={14} strokeDasharray="34 18" strokeDashoffset={-T * 70} /><g transform="translate(-560,16)"><Txt x={0} y={0} s={62} fill="#ffd23f">AWAY GOAL</Txt><path d="M178,-20 h74 m-28,-26 l30,26 l-30,26" stroke="#ffd23f" strokeWidth={14} fill="none" strokeLinecap="round" /></g></g>}
-				{([['casillas', 'gkYellow', 650, 1060, 0.92, 1], ['iniesta', 'barca', 1290, 1060, 0.92, 8], ['ramos', 'real', 285, 1300, 1.36, 4], ['pique', 'barca', 1640, 1310, 1.36, 3]] as const).map(([who, kit, x, y, sc, n], i) => { const real = i % 2 === 0; return <Actor key={who} a={{who, kit, number: n, x, y, scale: sc, turn: real ? 0.25 : -0.25, acts: [...mood('tense', i + 1, t2 - 0.6, tGo - 0.1, 1.05), ...(real ? mood('joy', i + 3, tGo, tGo + 3, 0.6) : [{t: tGo + 0.08 * i, pose: 'handsOnHead' as const, expr: 'shock' as const}, {t: tGo + 0.8, pose: 'sink' as const, expr: 'cry' as const}])]}} t={T} light={NIGHT} />; })}
-				{T > tGo && <g transform={`translate(960,700) scale(${1.05 * pop(T, tGo)}) rotate(-4)`}><rect x={-290} y={-70} width={580} height={110} rx={20} fill="#1f9d55" stroke={INK} strokeWidth={11} /><Txt x={0} y={14} s={80} sw={0}>REAL THROUGH</Txt></g>}
+				{([['casillas', 'gkYellow', 650, 940, 0.82, 1], ['iniesta', 'barca', 1290, 940, 0.82, 8], ['ramos', 'real', 285, 1300, 1.36, 4], ['pique', 'barca', 1640, 1310, 1.36, 3]] as const).map(([who, kit, x, y, sc, n], i) => { const real = i % 2 === 0; return <Actor key={who} a={{who, kit, number: n, x, y, scale: sc, turn: real ? 0.25 : -0.25, acts: [...(real ? [{t: 0, pose: 'hips' as const, expr: 'worried' as const}, {t: t2 + 1 + i * 0.2, pose: 'crossed' as const, expr: 'worried' as const}, {t: tAway + 0.15 + i * 0.1, pose: 'clapOver' as const, expr: 'grin' as const}] : [{t: 0, pose: 'confident' as const, expr: 'calm' as const}, {t: t2 + 1.2 + i * 0.1, pose: 'hips' as const, expr: 'neutral' as const}, {t: tAway + 0.2 + i * 0.1, pose: 'protest' as const, expr: 'worried' as const}]), ...(real ? mood('joy', i + 3, tGo, tGo + 3, 0.6) : [{t: tGo + 0.08 * i, pose: 'handsOnHead' as const, expr: 'shock' as const}, {t: tGo + 0.8, pose: 'sink' as const, expr: 'cry' as const}])]}} t={T} light={NIGHT} />; })}
+				{T > tGo && <g transform={`translate(960,836) scale(${1.05 * pop(T, tGo)}) rotate(-3)`}><rect x={-290} y={-70} width={580} height={110} rx={20} fill="#1f9d55" stroke={INK} strokeWidth={11} /><Txt x={0} y={14} s={80} sw={0}>REAL THROUGH</Txt></g>}
 			</g>
 		);
 	}
@@ -274,6 +305,7 @@ export const C4: React.FC<SceneProps> = ({T, W, H}) => {
 		<g transform={`translate(960,560) scale(${kz}) translate(-960,-560)`}>
 			<ThroneRoom T={T} />
 			<Actor a={{who: 'iniesta', kit: 'spain', number: 6, x: 960, y: 1150, scale: 1.32, acts: [{t: 0, pose: 'idle', expr: 'calm'}, {t: its[0][1], pose: 'presenting', expr: 'happy'}, {t: tK - 0.1, pose: 'crossed', expr: 'smug'}, {t: w(18, 'now') - 0.1, pose: 'crossed', expr: 'worried', look: [0.9, 0]}]}} t={T} light={LIGHT} />
+			{its.map(([k, t0, dx], i) => T > t0 - 0.12 && <g key={`p${i}`} transform={`translate(${960 + dx * 2},${lerp(420, 0, seg(T, t0 - 0.12, t0 + 0.08, 'out'))})`}><rect x={-62} y={836} width={124} height={26} rx={5} fill="url(#pStone)" stroke={INK} strokeWidth={6} /><rect x={-48} y={862} width={96} height={330} fill="url(#pStone)" stroke={INK} strokeWidth={6} /></g>)}
 			{its.map(([k, t0, dx], i) => <g key={i} transform={`translate(${960 + dx * 2},${838 - (1 - pop(T, t0)) * 500}) scale(${pop(T, t0) * 2.1})`}><Icon k={k} /></g>)}
 			{T > w(17, 'over') - 0.15 && T < w(17, 'over') + 0.5 && new Array(14).fill(0).map((_, i) => <path key={i} d="M0,-300 V-520" stroke="#ffd23f" strokeWidth={16} strokeLinecap="round" opacity={1 - (T - w(17, 'over') + 0.15) / 0.65} transform={`translate(960,640) rotate(${i * 25.7}) translate(0,${-(T - w(17, 'over') + 0.15) * 700})`} />)}
 			{[-1, 1].map((q) => <g key={q} transform={`translate(${960 + q * (480 + cur * 920)},0)`}><rect x={-500} width={1000} height={H + 200} y={-100} fill="#8a1a2a" />{new Array(11).fill(0).map((_, i) => <g key={i}><rect x={-500 + i * 92} y={-100} width={46} height={H + 200} fill="#4d0a18" opacity={0.6} /><rect x={-448 + i * 92} y={-100} width={12} height={H + 200} fill="#e25a68" opacity={0.35} /></g>)}<rect x={-q * 500 - 12} y={-100} width={24} height={H + 200} fill="#e2ab3c" /></g>)}
@@ -298,7 +330,7 @@ export const C4b: React.FC<SceneProps> = ({T, W, H}) => {
 		const i = T < k[0] + span * 0.24 ? 0 : 1;
 		return (
 			<g>
-				<GoalShot key={i} T={T} t0={k[i]} from={i ? k[0] + span * 0.24 : L(20) - 0.05} dir={i ? -1 : 1} who="messi" kit="barca" number={10} light={NIGHT} at={i ? [0.55, 0.9] : [0.72, 0.2]} keeper={{who: 'neuer', kit: 'gkGrey'}} after={[{t: k[i] + 0.66, pose: 'pump', expr: 'shout'}]} colors={['#a50044', '#004d98', '#edbb00', '#dc052d']} zoom={i ? 1.08 : 1} />
+				<GoalShot key={i} T={T} t0={k[i]} from={i ? k[0] + span * 0.24 : L(20) - 0.05} dir={i ? -1 : 1} who="messi" kit="barca" number={10} light={NIGHT} at={i ? [0.8, 0.9] : [0.86, 0.16]} keeper={{who: 'neuer', kit: 'gkGrey'}} after={[{t: k[i] + 0.5, pose: i ? 'roar' : 'pump', expr: 'shout'}]} colors={['#a50044', '#004d98', '#edbb00', '#dc052d']} zoom={i ? 1.08 : 1} />
 				<Score T={T} x={960} y={130} a="BARÇA" b="BAYERN" ca="#a50044" cb="#dc052d" s={[T > k[1] + 0.24 ? 5 : T > k[0] + 0.24 ? 4 : 3, 3]} s0={0.95} label="AGGREGATE 2015" />
 			</g>
 		);
@@ -308,12 +340,12 @@ export const C4b: React.FC<SceneProps> = ({T, W, H}) => {
 		return (
 			<g>
 				<CrowdW T={T} y={330} colors={['#a50044', '#004d98', '#edbb00', '#dc052d']} hop={1.3} dim={0.45} /><Pitch y={740} />
-				<Actor a={{who: 'neymar', kit: 'barca', number: 11, x: 760, y: 1060, scale: 0.95, acts: [...mood('joy', 5, A - 1, tE + 0.2, 0.8), {t: tE + 0.3, pose: 'handsOnHead', expr: 'shock', look: [-0.8, 0]}, {t: tE + 1.3, pose: 'nerves', expr: 'worried'}, ...mood('joy', 0, tS + 0.1)]}} t={T} light={NIGHT} />
-				<Actor a={{who: 'neuer', kit: 'gkGrey', number: 1, x: 1230, y: 1060, scale: 0.95, acts: [...mood('gloom', 1, A - 1, tE + 0.4), ...mood('proud', 3, tE + 0.5, tS), {t: tS + 0.1, pose: 'handsOnHead', expr: 'shock'}, {t: tS + 0.9, pose: 'sink', expr: 'cry'}]}} t={T} light={NIGHT} />
+				<Actor a={{who: 'neymar', kit: 'barca', number: 11, x: 760, y: 935, scale: 0.86, acts: [...mood('joy', 5, A - 1, tE + 0.2, 0.8), {t: tE + 0.3, pose: 'handsOnHead', expr: 'shock', look: [-0.8, 0]}, {t: tE + 1.3, pose: 'nerves', expr: 'worried'}, ...mood('joy', 0, tS + 0.1)]}} t={T} light={NIGHT} />
+				<Actor a={{who: 'neuer', kit: 'gkGrey', number: 1, x: 1230, y: 935, scale: 0.86, acts: [...mood('gloom', 1, A - 1, tE + 0.4), ...mood('proud', 3, tE + 0.5, tS), {t: tS + 0.1, pose: 'handsOnHead', expr: 'shock'}, {t: tS + 0.9, pose: 'sink', expr: 'cry'}]}} t={T} light={NIGHT} />
 				<Erase id="nm" T={T} t0={tE} d={0.5} r={[90, 400, 520, 700]}><Actor a={{who: 'messi', kit: 'barca', number: 10, x: 340, y: 1300, scale: 1.34, acts: [{t: 0, pose: 'pointSky', expr: 'joy'}, ...mood('joy', 1, A + 0.5, tE)]}} t={T} light={NIGHT} /></Erase>
 				<Actor a={{who: 'lewandowski', kit: 'bayern', number: 9, x: 1640, y: 1310, scale: 1.34, turn: -0.2, acts: [...mood('gloom', 2, A - 1, tE + 0.4), ...mood('proud', 1, tE + 0.6, tS), {t: tS + 0.1, pose: 'handsOnHead', expr: 'shock'}, {t: tS + 1, pose: 'slump', expr: 'sad'}]}} t={T} light={NIGHT} />
 				{T >= tCut && <Score T={T} x={1250} y={160} a="BARÇA" b="BAYERN" ca="#a50044" cb="#dc052d" s={[5, 3]} to={erased ? [3, 3] : undefined} t0={tE + 0.4} s0={0.86} label="AGGREGATE 2015" />}
-				{T > tS && <g transform={`translate(960,640) rotate(-4) scale(${1.1 * pop(T, tS)})`}><rect x={-400} y={-74} width={800} height={118} rx={22} fill="#1f9d55" stroke={INK} strokeWidth={12} /><Txt x={0} y={14} s={76} sw={0}>AWAY GOALS: BARÇA</Txt></g>}
+				{T > tS && <g transform={`translate(960,836) rotate(-3) scale(${1.05 * pop(T, tS)})`}><rect x={-400} y={-74} width={800} height={118} rx={22} fill="#1f9d55" stroke={INK} strokeWidth={12} /><Txt x={0} y={14} s={76} sw={0}>AWAY GOALS: BARÇA</Txt></g>}
 				<Throne T={T} rows={rows} />
 				{inside(T, A, L(20) - 0.2) && <g transform={`translate(1330,230) scale(${pop(T, A + 0.05)})`}><Txt x={0} y={0} s={230} fill="#6fd0ff">2015</Txt></g>}
 			</g>
@@ -323,8 +355,7 @@ export const C4b: React.FC<SceneProps> = ({T, W, H}) => {
 		return (
 			<g>
 				<CrowdW T={T} y={300} colors={['#a50044', '#004d98', '#edbb00']} hop={T > t2 ? 0.2 : 2.6} dim={T > t2 ? 0.7 : 0.3} /><Pitch y={740} />
-				<Actor a={{who: 'neymar', kit: T > t2 ? 'psg' : 'barca', number: T > t2 ? 10 : 11, x: 1120, y: 1090, scale: 1.12, acts: [{t: 0, pose: 'kneeSlide', expr: 'shout'}, {t: t1 + 0.7, pose: 'roar', expr: 'shout'}, {t: w(21, 'Champions') - 0.2, pose: 'armsUp', expr: 'joy'}, {t: t2, pose: 'hips', expr: 'worried'}, {t: w(22, 'World') - 0.1, pose: 'sink', expr: 'cry'}]}} t={T} light={NIGHT} />
-				{T > w(21, 'Champions') - 0.25 && T < t2 && <g transform={`translate(1120,${lerp(1150, 400, seg(T, w(21, 'Champions') - 0.25, w(21, 'Champions'), 'back'))}) scale(1.55)`}><Trophy color="#dfe6f0" /></g>}
+				{T < t2 ? <Lift T={T} t0={w(21, 'Champions') - 0.25} k={T > w(21, 'ball') - 0.25 ? 'BALL' : 'CL'} a={{who: 'neymar', kit: 'barca', number: 11, x: 1120, y: 1200, scale: 1.24}} before={[{t: 0, pose: 'pump', expr: 'shout'}, {t: t1 + 0.9, pose: 'roar', expr: 'shout'}]} /> : <Actor a={{who: 'neymar', kit: 'psg', number: 10, x: 1120, y: 1200, scale: 1.24, acts: [{t: 0, pose: 'hips', expr: 'worried'}, {t: w(22, 'Champions') + 0.2, pose: 'protest', expr: 'sad'}, {t: w(22, 'World') + 0.1, pose: 'sink', expr: 'cry'}]}} t={T} light={NIGHT} />}
 				{T > t2 && [[1480, 'CL', w(22, 'Champions')], [1720, 'WC', w(22, 'World')]].map(([x, k, t0]) => T > (t0 as number) - 0.2 && <g key={k as string} transform={`translate(${x},660)`}><g transform={`scale(${pop(T, (t0 as number) - 0.2) * 2.3})`} opacity={0.35}><Icon k={k as 'CL'} /></g><path d="M-90,-190 L90,0 M90,-190 L-90,0" stroke="#ff3b2f" strokeWidth={24} strokeLinecap="round" transform={`translate(0,-95) scale(${pop(T, (t0 as number) + 0.15)}) translate(0,95)`} /></g>)}
 				<Throne T={T} rows={rows} />
 			</g>

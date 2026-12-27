@@ -5,6 +5,10 @@ import {GoalShot, mood} from '../../engine/action';
 import {STYLE} from '../../engine/style';
 import {clamp, lerp} from '../../engine/util';
 import {Cup as Trophy, EuroCup, Football as Ball, GoalNet, GoldBall as GoldenBall, Erase, Gallery, Grass, Paint, Rays, Rubber, Sky, ThroneRoom, Stand, WorldCup} from '../../engine/stage';
+import {RIG_SCALE} from '../../rig/adapter';
+import {resolveChar} from '../../rig/adapter';
+import {DIM} from '../../rig/body/skeleton';
+import type {ActorSpec} from '../../engine/types';
 import {Actor, Txt, inside, pop, seg} from '../kit';
 
 export * from './words';
@@ -30,7 +34,7 @@ export const Score: React.FC<{T: number; x: number; y: number; a: string; b: str
 	return (
 		<g transform={`translate(${x},${y}) scale(${s0 * k})`}>
 			<rect x={-430} y={-90} width={430} height={156} fill={ca} stroke={INK} strokeWidth={12} /><rect x={0} y={-90} width={430} height={156} fill={cb} stroke={INK} strokeWidth={12} />
-			<Txt x={a.length > 7 ? -285 : -265} y={16} s={a.length > 7 ? 48 : a.length > 4 ? 66 : 84} fill={inkA} stroke={inkA === '#fff' ? INK : '#fff'} sw={12}>{a}</Txt><Txt x={b.length > 7 ? 285 : 265} y={16} s={b.length > 7 ? 48 : b.length > 4 ? 66 : 84} fill={inkB} sw={12}>{b}</Txt>
+			<Txt x={a.length > 6 ? -292 : -265} y={16} s={a.length > 7 ? 48 : a.length > 6 ? 54 : a.length > 4 ? 66 : 84} fill={inkA} stroke={inkA === '#fff' ? INK : '#fff'} sw={12}>{a}</Txt><Txt x={b.length > 7 ? 285 : 265} y={16} s={b.length > 7 ? 48 : b.length > 4 ? 66 : 84} fill={inkB} sw={12}>{b}</Txt>
 			{dig(s[0], to?.[0], -78, 'sa', inkA)}{dig(s[1], to?.[1], 78, 'sb', inkB)}
 			{label && <g><rect x={-label.length * 15 - 26} y={62} width={label.length * 30 + 52} height={56} rx={14} fill="#0b1022" stroke={INK} strokeWidth={8} /><Txt x={0} y={104} s={42} sw={0} fill="#ffd23f">{label}</Txt></g>}
 		</g>
@@ -48,6 +52,21 @@ export const Icon: React.FC<{k: 'WC' | 'EURO' | 'CL' | 'BALL'; s?: number}> = ({
 	</g>
 );
 
+/** a player holding a trophy over his head: the cup sits exactly in his hands */
+export const Lift: React.FC<{T: number; t0: number; a: ActorSpec; k: 'WC' | 'EURO' | 'CL' | 'BALL'; before?: ActorSpec['acts']; light?: typeof LIGHT; s?: number}> = ({T, t0, a, k, before = [], light = NIGHT, s: ks = 1}) => {
+	const b = resolveChar(a.who).body;
+	const d = DIM(b);
+	const sc = a.scale ?? 1;
+	const up = seg(T, t0, t0 + 0.24, 'back');
+	const hy = (a.y ?? 0) - (d.thigh + d.shin + d.ankleH + d.torso + d.neck + 345 - 34) * RIG_SCALE * sc;
+	const size = {WC: 2.1, EURO: 2.1, CL: 2.3, BALL: 2.3}[k] * sc * ks;
+	return (
+		<g>
+			{T > t0 && <g transform={`translate(${a.x + Math.sin(T * 3) * 3},${hy + (1 - up) * 330 * sc + (k === 'BALL' ? 17 * size : 0)}) scale(${size * Math.min(1, up + 0.2)})`}><Icon k={k} /></g>}
+			<Actor a={{...a, acts: [...before, {t: t0, pose: 'lift', expr: 'joy'}]}} t={T} light={light} />
+		</g>
+	);
+};
 export type Haul = {k: 'WC' | 'EURO' | 'CL' | 'BALL'; t: number; call?: boolean; off?: number}[];
 /** the running table of contenders, top left */
 export const Throne: React.FC<{T: number; rows: {name: string; color: string; haul: Haul; t0?: number; out?: number}[]; x?: number; y?: number}> = ({T, rows, x = 44, y = 36}) => (
@@ -79,7 +98,7 @@ const Frame: React.FC<{x: number; y: number; k: number}> = ({x, y, k}) => (
 		<g clipPath={`url(#dnF${k})`}>{k === 0 ? <><rect x={-70} y={20} width={140} height={80} fill="#3c7a3f" /><path d="M-52,20 V-26 H52 V20" fill="none" stroke="#e9e2cf" strokeWidth={6} /><circle cx={10} cy={44} r={11} fill="#efe9da" /></> : k === 1 ? <><circle cy={-24} r={24} fill="#caa27e" /><path d="M-46,90 Q-44,10 0,8 Q44,10 46,90Z" fill="#8e2a35" /><path d="M-24,-30 Q0,-62 24,-30 Q10,-40 -24,-30Z" fill="#2b1a12" /></> : <g transform="translate(0,66) scale(0.62)"><Trophy color="#dfe6f0" /></g>}<path d="M-64,-84 L10,-84 L-64,30Z" fill="#fff" opacity={0.10} /></g>
 	</g>
 );
-export const Dining: React.FC<React.PropsWithChildren<{T: number; front?: React.ReactNode; dark?: number; chairs?: number[]}>> = ({T, children, front, dark = 0, chairs = [560, 960, 1360]}) => (
+export const Dining: React.FC<React.PropsWithChildren<{T: number; front?: React.ReactNode; dark?: number; chairs?: number[]}>> = ({T, children, front, dark = 0, chairs = [480, 960, 1440]}) => (
 	<g>
 		<defs>
 			<linearGradient id="dnW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#35101f" /><stop offset="0.5" stopColor="#6d2431" /><stop offset="1" stopColor="#8a3a34" /></linearGradient>
@@ -97,12 +116,12 @@ export const Dining: React.FC<React.PropsWithChildren<{T: number; front?: React.
 		{/* wood panelling behind the table */}
 		<rect x={-300} y={560} width={2520} height={260} fill="url(#dnP)" /><rect x={-300} y={548} width={2520} height={20} fill="#8a5a34" /><rect x={-300} y={548} width={2520} height={5} fill="#e0a868" opacity={0.7} />
 		{new Array(14).fill(0).map((_, i) => <g key={i} transform={`translate(${-270 + i * 182},590)`}><rect width={150} height={190} rx={4} fill="#4a2818" stroke="#1d0d08" strokeWidth={5} /><path d="M6,184 V6 H144" stroke="#a86c40" strokeWidth={4} fill="none" opacity={0.6} /></g>)}
-		<Frame x={330} y={300} k={0} /><Frame x={1590} y={300} k={1} /><Frame x={60} y={330} k={2} /><Frame x={1860} y={330} k={2} />
+		<Frame x={262} y={310} k={0} /><Frame x={1658} y={310} k={1} /><Frame x={-60} y={330} k={2} /><Frame x={1980} y={330} k={2} />
 		{/* window: a floodlit stadium outside */}
 		<g transform="translate(960,250)">
 			<rect x={-300} y={-210} width={600} height={360} fill="url(#dnN)" />
 			{new Array(20).fill(0).map((_, i) => <circle key={i} cx={-280 + random(`sx${i}`) * 560} cy={-200 + random(`sy${i}`) * 110} r={1.6 + 1.6 * random(`sr${i}`)} fill="#fff" opacity={0.35 + 0.5 * Math.abs(Math.sin(T * 1.4 + i))} />)}
-			<ellipse cy={70} rx={330} ry={150} fill="#cfe2ff" opacity={0.28} />
+			<rect x={-300} y={-60} width={600} height={210} fill="#cfe2ff" opacity={0.2} />
 			<path d="M-264,150 V62 Q-240,6 -160,-6 Q0,-34 160,-6 Q240,6 264,62 V150Z" fill="#3a4f92" stroke="#0a1230" strokeWidth={6} /><path d="M-160,-6 Q0,-34 160,-6 Q0,34 -160,-6Z" fill="#9fc2ff" opacity={0.75} />{new Array(11).fill(0).map((_, i) => <path key={i} d={`M${-230 + i * 46},${20 - 22 * Math.sin((i / 10) * 3.14)} V150`} stroke="#22346e" strokeWidth={5} />)}
 			{[-236, -96, 96, 236].map((x, i) => <g key={x}><path d={`M${x},40 V-88`} stroke="#0c1536" strokeWidth={8} /><ellipse cx={x} cy={-98} rx={92} ry={70} fill="url(#dnL)" opacity={0.8} /><rect x={x - 30} y={-114} width={60} height={30} rx={4} fill="#fffbe6" />{[0, 1, 2].map((q) => <circle key={q} cx={x - 18 + q * 18} cy={-99} r={6} fill="#ffffff" />)}<path d={`M${x},-90 L${x - 90 + i * 50},150 L${x + 70 - i * 30},150Z`} fill="#fff8dc" opacity={0.10} /></g>)}
 			<path d="M-300,-210 H-40 L-190,150 H-300Z" fill="#fff" opacity={0.06} />
@@ -112,7 +131,7 @@ export const Dining: React.FC<React.PropsWithChildren<{T: number; front?: React.
 			<rect x={-480} y={-262} width={960} height={26} rx={13} fill="url(#dnG)" stroke={INK} strokeWidth={6} />
 		</g>
 		{/* wall lamps */}
-		{[190, 1730].map((x) => <g key={x}><circle cx={x} cy={236} r={360} fill="url(#dnL)" opacity={0.62 + 0.05 * Math.sin(T * 7 + x)} /><path d={`M${x},330 V286`} stroke="#c98d2e" strokeWidth={9} /><path d={`M${x - 50},262 L${x - 30},186 H${x + 30} L${x + 50},262Z`} fill="#fff1c4" stroke={INK} strokeWidth={6} /><path d={`M${x - 34},254 L${x - 18},194 H${x - 6} L${x - 12},254Z`} fill="#fff" opacity={0.7} /><circle cx={x} cy={334} r={11} fill="#e7b552" stroke={INK} strokeWidth={5} /></g>)}
+		{[96, 1824].map((x) => <g key={x}><circle cx={x} cy={236} r={360} fill="url(#dnL)" opacity={0.62 + 0.05 * Math.sin(T * 7 + x)} /><path d={`M${x},330 V286`} stroke="#c98d2e" strokeWidth={9} /><path d={`M${x - 50},262 L${x - 30},186 H${x + 30} L${x + 50},262Z`} fill="#fff1c4" stroke={INK} strokeWidth={6} /><path d={`M${x - 34},254 L${x - 18},194 H${x - 6} L${x - 12},254Z`} fill="#fff" opacity={0.7} /><circle cx={x} cy={334} r={11} fill="#e7b552" stroke={INK} strokeWidth={5} /></g>)}
 		{chairs.map((x) => <g key={x}>
 			<path d={`M${x - 124},840 V452 Q${x - 124},392 ${x - 66},386 Q${x},352 ${x + 66},386 Q${x + 124},392 ${x + 124},452 V840Z`} fill="#000" opacity={0.28} transform="translate(16,12)" />
 			<path d={`M${x - 118},840 V452 Q${x - 118},396 ${x - 64},388 Q${x},356 ${x + 64},388 Q${x + 118},396 ${x + 118},452 V840Z`} fill="url(#dnG)" stroke={INK} strokeWidth={7} />

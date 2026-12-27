@@ -158,7 +158,7 @@ export const KITS: Record<string, Kit> = {
 	wolfsburg2016: {shirt: '#65b32e', shorts: '#ffffff', socks: '#65b32e', trim: '#ffffff', numberColor: '#ffffff'},
 	atletico2016: {shirt: '#cb3524', shirt2: '#ffffff', pattern: 'stripes', shorts: '#1b2a6b', socks: '#cb3524', trim: '#1b2a6b', numberColor: '#1b2a6b'},
 	france2018: {shirt: '#22347a', shorts: '#ffffff', socks: '#d0202c', trim: '#c8a24a', numberColor: '#ffffff'},
-	hungary2016: {shirt: '#cd2a3e', shorts: '#ffffff', socks: '#1c7a45', trim: '#ffffff', numberColor: '#ffffff'},
+	hungary2016: {shirt: '#f6f6f2', shorts: '#f6f6f2', socks: '#1c7a45', trim: '#cd2a3e', numberColor: '#cd2a3e'},
 	barca2019away: {shirt: '#f4e02a', shorts: '#f4e02a', socks: '#f4e02a', trim: '#1b2a6b', numberColor: '#1b2a6b'},
 	sheffield1978: {shirt: '#d8202c', shirt2: '#ffffff', pattern: 'stripes', shorts: '#15151a', socks: '#15151a', trim: '#15151a', numberColor: '#15151a'},
 	argentinos1978: {shirt: '#d8202c', shorts: '#ffffff', socks: '#d8202c', trim: '#ffffff', numberColor: '#ffffff'},

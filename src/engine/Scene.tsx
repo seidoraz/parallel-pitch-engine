@@ -128,7 +128,8 @@ export const ActorView: React.FC<{a: ActorSpec; t: number; W: number; H: number;
 	pose = {
 		...pose,
 		yaw: pose.yaw * facing + turn * 55,
-		headYaw: pose.headYaw + (lk.lx + sac[0]) * 18 + gk * 40,
+		// in profile the head turns three-quarters to the viewer: that is where the likeness is
+		headYaw: pose.headYaw + (lk.lx + sac[0]) * 18 + gk * 40 - (cur.pose === 'siu' ? 0 : 30 * facing * clamp((Math.abs(pose.yaw) - 30) / 40)),
 		headPitch: pose.headPitch - (lk.ly + sac[1]) * 10 - nod,
 		side: pose.side + shift * 2.2,
 		headRoll: pose.headRoll - shift * 1.5,

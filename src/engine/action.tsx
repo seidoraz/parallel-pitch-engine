@@ -69,13 +69,13 @@ export type GoalShotProps = {
 	pace?: number;
 };
 export const GoalShot: React.FC<GoalShotProps> = (p) => {
-	const {T, t0, from, who, kit, number, x = 560, y = 922, s = 1.04, dir = 1, header, at = [0.6, 0.45], keeper, gx = 1300, gy = 720, gw = 740, gh = 370, after = [], runOff = 90, colors, bg, dim = 0.3, grass, board, standY = 220, pitchY = 600, light, flight = 0.26, silhouette, children, home = true, zoom = 1, noScorer, erase = 1e9, wait, pace = 760} = p;
+	const {T, t0, from, who, kit, number, x = 560, dir = 1, header, y = header ? 905 : 892, s = header ? 0.95 : 1, at = [0.8, 0.45], keeper, gx = 1300, gy = 700, gw = 740, gh = 370, after = [], runOff = 90, colors, bg, dim = 0.3, grass, board, standY = 205, pitchY = 580, light, flight = 0.26, silhouette, children, home = true, zoom = 1, noScorer, erase = 1e9, wait, pace = 760} = p;
 	const mx = (v: number) => (dir > 0 ? v : 1920 - v);
 	const f = clamp((T - t0) / flight);
 	const hit = t0 + flight;
 	const X = mx(x);
 	const cx = X + dir * (header ? 84 : 112) * s; // ball at contact
-	const cy = header ? y - 598 * s : y - 30 * s;
+	const cy = header ? y - 572 * s : y - 30 * s;
 	const tx = mx(gx) + dir * at[0] * (gw / 2 - 40);
 	const ty = gy - 34 - at[1] * (gh - 66);
 	// before contact the ball rolls ahead of him / drops in from the wing; after it, flight, net, bounce
@@ -86,7 +86,7 @@ export const GoalShot: React.FC<GoalShotProps> = (p) => {
 	const far = 42 * 0.6 * (gh / 370);
 	if (T < t0) {
 		const d = t0 - T;
-		if (header) { bx = cx + dir * 760 * d; by = cy - 420 * d + 520 * d * d; } else bx = cx - dir * 150 * d;
+		if (header) { bx = cx + dir * 900 * d; by = cy - 46 * Math.sin(Math.min(1, d / 0.7) * Math.PI) + 40 * d; } else if (!wait) bx = cx - dir * 150 * d;
 	} else if (f < 1) {
 		bx = lerp(cx, tx, f);
 		by = lerp(cy, ty, f) - Math.sin(f * Math.PI) * (header ? 0 : 46);
@@ -109,10 +109,10 @@ export const GoalShot: React.FC<GoalShotProps> = (p) => {
 	const jy = Math.cos(T * 113) * j;
 	const kd = Math.sign((tx - mx(gx)) || 1);
 	const ks = keeper.s ?? 0.56 * (gh / 370);
-	const kx = mx(gx) - kd * 14;
+	const kx = mx(gx) - kd * 120 * (gw / 740); // wrong-footed: he starts from the far side and stays short
 	const goal = T > hit + 0.05;
 	const acts: Act[] = header
-		? [{t: from - 2, pose: wait ?? 'run', expr: 'determined'}, {t: wait ? from : from - 1.9, pose: 'run', expr: 'determined', turn: 0}, {t: t0 - 0.34, pose: 'header', expr: 'determined', turn: 0}, ...after]
+		? [{t: from - 2, pose: wait ?? 'run', expr: 'determined'}, {t: wait ? from : from - 1.9, pose: 'run', expr: 'determined', turn: 0}, {t: t0 - 0.34, pose: 'header', expr: 'determined', turn: 0}, {t: t0 + 0.06, expr: 'shout'}, ...after]
 		: [{t: from - 2, pose: wait ?? 'run', expr: 'determined'}, {t: wait ? from : from - 1.9, pose: 'run', expr: 'determined', turn: 0}, {t: t0 - STRIKE, pose: 'shoot', expr: 'determined', turn: 0, snap: t0 - STRIKE < from}, {t: t0 + 0.05, expr: 'shout'}, ...after];
 	const scorer = (
 		<A a={{who, kit, number, x: X, y, scale: s, facing: dir, silhouette, moves: [{t: from - 0.02, x: Math.abs(xs - X) > 40 ? xs : X, y, scale: s}, {t: t0 - 0.1, x: X, y, scale: s, ease: 'out'}, {t: t0 + 0.5, x: X + dir * runOff, y, scale: s, ease: 'out'}], acts}} t={T} light={light} />
@@ -125,7 +125,7 @@ export const GoalShot: React.FC<GoalShotProps> = (p) => {
 				<Grass y={pitchY} c={grass} T={T} lines="box" gx={mx(gx)} gy={gy} gw={gw} board={board} />
 				<GoalNet x={mx(gx)} y={gy} w={gw} h={gh} bulge={T > hit ? Math.exp(-(T - hit) * 5) * Math.cos((T - hit) * 13) * 1.5 : 0} bx={tx - mx(gx)} by={ty - gy} />
 				{f >= 1 && <Erase id="gsb" T={T} t0={erase + 0.35} d={0.35} r={[bx - 70, by - 70, 140, 140]}><g transform={`translate(${bx},${by})`}><Football r={br} rot={T < hit + 0.6 ? T * 420 : (hit + 0.6) * 420} /></g></Erase>}
-				<A a={{who: keeper.who, kit: keeper.kit, number: keeper.number ?? 1, x: kx, y: gy + 14, scale: ks, moves: [{t: t0, x: kx, y: gy + 14, scale: ks}, {t: t0 + 0.5, x: lerp(kx, tx, 0.42), y: gy + 14, scale: ks, ease: 'out'}], acts: [{t: from - 2, pose: 'gk', expr: 'focused'}, {t: from - 1.9, pose: 'gk', expr: 'focused'}, {t: t0 + 0.02, pose: kd > 0 ? 'diveR' : 'diveL', expr: 'shock'}, {t: hit + 0.9, expr: 'dread'}]}} t={T} light={light} />
+				<A a={{who: keeper.who, kit: keeper.kit, number: keeper.number ?? 1, x: kx, y: gy + 14, scale: ks, moves: [{t: t0, x: kx, y: gy + 14, scale: ks}, {t: t0 + 0.5, x: lerp(kx, tx, 0.2), y: gy + 14, scale: ks, ease: 'out'}], acts: [{t: from - 2, pose: 'gk', expr: 'focused'}, {t: from - 1.9, pose: 'gk', expr: 'focused'}, {t: t0 + 0.02, pose: kd > 0 ? 'diveR' : 'diveL', expr: 'shock'}, {t: hit + 0.9, expr: 'dread'}]}} t={T} light={light} />
 				{!header && <ellipse cx={bx} cy={f > 0 && f < 1 ? lerp(y, gy + 20, f) : y - 4} rx={br * 1.1} ry={br * 0.28} fill="#04110a" opacity={f < 1 ? 0.32 : 0} />}
 				{!noScorer && <Erase id="gss" T={T} t0={erase} d={0.55} r={[X + dir * runOff - 260 * s, y - 680 * s, 520 * s, 700 * s]}>{scorer}</Erase>}
 				{children}
