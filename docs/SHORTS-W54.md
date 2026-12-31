@@ -2,6 +2,10 @@
 
 Views on 31 Dec (public counters): SwapCountries 31.6k, NoOffside 11.1k, Anfield 2.2k, Fergie 2.0k, Maradona/Sheffield 1.3k, Truce 1.1k, Ronaldo Euro 2016 1.0k.
 
+Retention (YouTube Analytics, 31 Dec): Truce 112 %, Anfield 103 %, NoOffside 101 %, Swap 98 %, Fergie 85 %, Maradona 68 %. The 40-45 s Shorts of week 52 sat at 51-78 %.
+So 25-30 s holds people, and good retention alone does not bring views: Truce and Anfield kept viewers but fewer stopped to watch (engaged share 44-49 % against 52-55 % for the winners). The topic and the first picture decide.
+Maradona fell from 118 % to 79 % between 15 % and 25 % of its length: a block of history told in stills.
+
 Rules taken from it
 - The premise must be readable in one second without knowing history: a superstar in the wrong place, or a rule that is gone. Stories about one old match, a coach or a rumour stop at 1-2k.
 - The title is always "What if ...". Titles that state a fact ("Maradona nearly signed", "The injury that won ...") did worst.
