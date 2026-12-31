@@ -840,6 +840,42 @@ P('wolfkeeper', 'KEEPER', {
 	face: {skin: SKIN2.light, faceLen: 1.05}, hair: {color: HAIR2.light, hairline: -72, top: 7, front: 6, sides: 2, back: 3, length: 30, texture: 'smooth'}, beard: {style: 'none'}, body: {height: 1.08, build: 1.02},
 });
 
+/* ===================== Week 54 Shorts (31 Dec 2026 - 5 Jan 2027) ===================== */
+// Brahim Díaz: small, dark curly top with faded sides, short beard, big dark eyes
+P('brahim', 'BRAHIM DÍAZ', {
+	face: {skin: SKIN2.tan, cheekW: 0.96, jawW: 0.92, chinW: 0.94, faceLen: 1.0, eyeW: 17, eyeH: 11.5, eyeColor: '#2a1a10', browW: 7, browArch: 2, noseLen: 35, noseW: 1.05, noseProj: 25, mouthW: 0.98, lipUpper: 0.4, lipLower: 0.5},
+	hair: {color: HAIR2.black, hairline: -74, top: 15, front: 11, sides: 2, back: 4, length: 34, texture: 'curly', fade: true},
+	beard: {style: 'short', color: HAIR2.black, thick: 2, top: 18, moustache: 0.5},
+	body: {height: 0.92, build: 0.92},
+});
+// Édouard Mendy: very tall, dark skin, buzz cut, trimmed beard
+P('mendy', 'MENDY', {
+	face: {skin: SKIN2.dark, cheekW: 1.0, jawW: 1.0, faceLen: 1.06, eyeW: 15, eyeH: 9.5, hooded: 0.4, browW: 6, noseLen: 35, noseW: 1.35, noseProj: 23, mouthW: 1.05, lipUpper: 0.6, lipLower: 0.7},
+	hair: {style: 'buzz', color: HAIR2.black, texture: 'tight'},
+	beard: {style: 'short', color: HAIR2.black, thick: 2, top: 18, moustache: 0.4},
+	body: {height: 1.14, build: 1.04},
+});
+// Martin Ødegaard: slim, pale, blond hair swept to the side, clean-shaven
+P('odegaard', 'ODEGAARD', {
+	face: {skin: SKIN2.pale, cheekW: 0.92, jawW: 0.92, chinW: 0.94, faceLen: 1.06, eyeW: 15.5, eyeH: 10, eyeColor: '#6f8aa0', browW: 5, noseLen: 36, noseW: 0.98, noseProj: 24, mouthW: 0.96, flush: 0.2},
+	hair: {color: HAIR2.blond, hairline: -74, top: 11, front: 10, sides: 4, back: 5, length: 42, texture: 'smooth', part: -0.5},
+	beard: {style: 'none', color: HAIR2.blond, thick: 0, top: 20, moustache: 0},
+	body: {height: 0.98, build: 0.9},
+});
+// Walid Regragui: shaved head, short dark-grey beard, coach's jacket
+P('regragui', 'REGRAGUI', {
+	face: {skin: SKIN2.tan, age: 0.35, cheekW: 0.98, jawW: 1.0, faceLen: 1.05, eyeW: 15, eyeH: 9.5, hooded: 0.4, browW: 7, browAngle: -3, noseLen: 38, noseW: 1.1, noseProj: 27, mouthW: 1.0},
+	hair: {style: 'bald', color: HAIR2.dark},
+	beard: {style: 'short', color: '#4a423e', thick: 2.4, top: 16, moustache: 0.6},
+	acc: {outfit: 'suitNavy'}, body: {height: 1.0, build: 1.02},
+});
+// the 1994 final, 32 years later
+add(variant(M.baggio, 'baggio@old', {face: {age: 1, bags: 1, nasolabial: 0.9, cheekW: 0.88}, hair: {color: HAIR2.white, recede: 0.5}, beard: {style: 'full', color: HAIR2.white, thick: 16, top: 16, moustache: 1}}));
+add(variant(M.romario, 'romario@old', {face: {age: 1, bags: 1, nasolabial: 0.9}, hair: {color: HAIR2.white, recede: 0.5}, beard: {style: 'full', color: HAIR2.white, thick: 14, top: 16, moustache: 1}}));
+// a Messi who is 1.87 m
+add(variant(C.messi, 'messi@tall', {body: {height: 1.12, build: 1.0}}));
+add(variant(C.messi, 'messi@tall9', {hair: M['messi@2009']?.hair, beard: {style: 'none', thick: 0}, body: {height: 1.12, build: 1.0}} as never));
+
 export const ROSTER: Record<string, Character> = {...CAST2, ...M};
 
 /** Groups for model sheets / docs. */

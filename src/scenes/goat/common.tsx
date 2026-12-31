@@ -45,20 +45,20 @@ export const OurCall: React.FC<{T: number; t0: number; x: number; y: number; s?:
 	);
 
 /** trophy icons for the running shelf */
-export const Icon: React.FC<{k: 'WC' | 'EURO' | 'CL' | 'BALL'; s?: number}> = ({k, s = 1}) => (
+export const Icon: React.FC<{k: 'WC' | 'EURO' | 'CL' | 'BALL' | 'CUP'; s?: number}> = ({k, s = 1}) => (
 	<g transform={`scale(${s})`}>
-		{k === 'BALL' ? <g transform="translate(0,-34) scale(0.6)"><GoldenBall /></g> : k === 'CL' ? <g transform="scale(0.4)"><Trophy color="#dfe6f0" /></g> : k === 'EURO' ? <EuroCup /> : <WorldCup />}
+		{k === 'BALL' ? <g transform="translate(0,-34) scale(0.6)"><GoldenBall /></g> : k === 'CL' || k === 'CUP' ? <g transform="scale(0.4)"><Trophy color={k === 'CUP' ? '#ffc531' : '#dfe6f0'} /></g> : k === 'EURO' ? <EuroCup /> : <WorldCup />}
 	</g>
 );
 
 /** a player holding a trophy over his head: the cup sits exactly in his hands */
-export const Lift: React.FC<{T: number; t0: number; a: ActorSpec; k: 'WC' | 'EURO' | 'CL' | 'BALL'; before?: ActorSpec['acts']; light?: typeof LIGHT; s?: number; k2?: 'WC' | 'EURO' | 'CL' | 'BALL'; t2?: number}> = ({T, t0, a, k: k1, before = [], light = NIGHT, s: ks = 1, k2, t2 = 1e9}) => {
+export const Lift: React.FC<{T: number; t0: number; a: ActorSpec; k: 'WC' | 'EURO' | 'CL' | 'BALL' | 'CUP'; before?: ActorSpec['acts']; light?: typeof LIGHT; s?: number; k2?: 'WC' | 'EURO' | 'CL' | 'BALL'; t2?: number}> = ({T, t0, a, k: k1, before = [], light = NIGHT, s: ks = 1, k2, t2 = 1e9}) => {
 	const k = k2 && T >= t2 ? k2 : k1;
 	const sc = a.scale ?? 1;
 	// a silhouette lifts with one hand, away from the head, or arms, cup and head melt into one black block
 	const one = !!a.silhouette;
 	const act: ActorSpec = {...a, acts: [...before, {t: t0, pose: one ? 'liftOne' : 'lift', expr: 'joy'}]};
-	const size = {WC: 2.1, EURO: 2.1, CL: 2.3, BALL: 2.3}[k] * sc * ks;
+	const size = {WC: 2.1, EURO: 2.1, CL: 2.3, CUP: 2.3, BALL: 2.3}[k] * sc * ks;
 	const hand = (j: 'handL' | 'handR') => actorJoint(act, j, T, 1080, 1920, 1640);
 	const R = hand('handR');
 	const L = one ? R : hand('handL');

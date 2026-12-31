@@ -11,7 +11,7 @@ import VO_EUR from './vo/RonaldoEuro2016.json';
 
 type ShotX = Partial<Shot>;
 /** one continuous director scene, cut into per-line shots only for captions, music beats and cues */
-const sceneEp = (id: string, title: string, scene: string, vo: Vo, per: ShotX[]): Episode => {
+export const sceneEp = (id: string, title: string, scene: string, vo: Vo, per: ShotX[]): Episode => {
 	let f = 0;
 	return {
 		id, title,
@@ -43,7 +43,7 @@ export const fergieStays = sceneEp('FergieStays', 'What if Ferguson never retire
 ]);
 
 /** cue at an absolute second of the voice-over: per-line cue lists stay relative to their shot */
-const clockOf = (vo: Vo) => {
+export const clockOf = (vo: Vo) => {
 	const at = wordClock(vo);
 	const q = (i: number, w: string, id: string, gain: number, n = 1, d = 0) => ({t: Math.max(0, at(w, n) + d - lineStart(vo, i)), id: id as 'impact', gain});
 	return q;

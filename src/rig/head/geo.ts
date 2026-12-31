@@ -35,10 +35,11 @@ export const skullSections = (f: FaceDNA, e?: Expr): Section[] => {
 		{y: 26 * fl, a: 75 * chk, b: 88, bb: 52, c: -4},
 		// lower face: keep the front profile, but walk the BACK edge forward so the jaw line runs diagonally
 		// from under the ear to the chin (no vertical "box" jaw + flat underside in profile views).
-		fb((my - 6) * fl + drop * 0.1, 70 * L(chk, jaw, 0.6), 84 + lp, -30, -2), // upper lip
-		fb((my + 6) * fl + drop * 0.5, 64 * L(chk, jaw, 0.8), 81 + ll - drop * 0.08, -20, -1), // lower lip
-		fb((my + 16) * fl + drop * 0.7, 58 * jaw, 74, -8, 0), // fold under lip
-		fb((my + 30) * fl + f.chinLen * 0.6 + drop * 0.9, 44 * L(jaw, chin, 0.5), 73 + cf * 10, 10, 1), // chin bump
+		// a strong jaw is square, never wider than the cheekbones: a bulge there reads as a double chin (viewers' comments, Dec 2026)
+		fb((my - 6) * fl + drop * 0.1, Math.min(71 * chk, 70 * L(chk, jaw, 0.6)), 84 + lp, -30, -2), // upper lip
+		fb((my + 6) * fl + drop * 0.5, Math.min(65.5 * chk, 64 * L(chk, jaw, 0.8)), 81 + ll - drop * 0.08, -20, -1), // lower lip
+		fb((my + 16) * fl + drop * 0.7, Math.min(58.5 * chk, 58 * jaw), 74, -8, 0), // fold under lip
+		fb((my + 30) * fl + f.chinLen * 0.6 + drop * 0.9, Math.min(48 * chk, 44 * L(jaw, chin, 0.5)), 73 + cf * 10, 10, 1), // chin bump
 		fb(92 * fl + f.chinLen + drop, 26 * chin, 62 + cf * 12, 26, 2),
 		fb(99 * fl + f.chinLen + drop, 11 * chin, 52 + cf * 12, 36, 2),
 	];

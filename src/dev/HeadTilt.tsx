@@ -6,8 +6,8 @@ import {Head} from '../rig/head/Head';
 import {DEFAULT_LIGHT} from '../rig/ink';
 
 /** Heads at awkward angles (looking down/up, from behind) — catches hair/skull holes. */
-export const HeadTilt: React.FC<{keys: string[]}> = ({keys}) => {
-	const poses = [
+export const HeadTilt: React.FC<{keys: string[]; at?: {yaw: number; pitch: number; roll: number}[]; exprs?: string[]}> = ({keys, at, exprs = ['neutral']}) => {
+	const poses = at ?? [
 		{yaw: 0, pitch: -30, roll: 0},
 		{yaw: 25, pitch: -40, roll: 5},
 		{yaw: 160, pitch: -25, roll: 0},
@@ -19,7 +19,7 @@ export const HeadTilt: React.FC<{keys: string[]}> = ({keys}) => {
 				{keys.map((k, j) =>
 					poses.map((p, i) => (
 						<g key={`${k}${i}`} transform={`translate(${180 + i * 360},${170 + j * 270}) scale(0.85)`}>
-							<Head ch={resolveChar(k)} pose={p} e={getExpr('neutral')} look={[0, 0]} talk={0} blink={0} t={0} light={DEFAULT_LIGHT} />
+							<Head ch={resolveChar(k)} pose={p} e={getExpr(exprs[i % exprs.length] as 'neutral')} look={[0, 0]} talk={0} blink={0} t={0} light={DEFAULT_LIGHT} />
 						</g>
 					)),
 				)}
