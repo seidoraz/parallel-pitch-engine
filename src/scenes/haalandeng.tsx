@@ -19,7 +19,7 @@ const tBot = L(4);
 const tPass = L(5);
 const tH = at('Haaland', 2);
 const tNil = at('nil');
-const tFinal = L(6);
+const tFinal = L(6) + 0.3; // the second goal gets its moment
 const tCross = L(7);
 const tHead = at('head') + 0.1;
 const tCh = L(8);
@@ -80,7 +80,7 @@ const Semi: React.FC<{T: number}> = ({T}) => {
 				<Stadium T={T} colors={real ? CR.argentina : CR.england} hop={real && T > tTwice ? 2.5 : 1.3} since={tTwice} bg="#1a2158" lines="mid" />
 				{real && [[140, 'extra2'], [950, 'extra7']].map(([x, w], i) => <P key={i} T={T} a={{who: w as string, kit: 'argentina2022', number: 5 + i, x: x as number, y: 1430, scale: 0.98, acts: [{t: 0, pose: 'clap', expr: 'determined'}, {t: tTwice + i * 0.15, pose: i ? 'roar' : 'armsUp', expr: 'shout'}]}} />)}
 				<P T={T} a={{who: 'bellingham', kit: 'england', number: 10, x: 300, y: 1690, scale: 1.55, turn: 0.4, enter: {from: 'left', at: tSemi + 0.2, dur: 0.6}, acts: [{t: tSemi + 0.8, pose: 'clap', expr: 'determined', look: [0.6, 0]}, {t: at('minutes') - 0.2, pose: 'hips', expr: 'smug', look: [0.6, 0]}, {t: tTwice + 0.1, pose: 'handsOnHead', expr: 'shock'}, {t: tTwice + 0.8, pose: 'sink', expr: 'cry'}]}} />
-				<P T={T} a={{who: 'messi@2022', kit: 'argentina2022', number: 10, x: 790, y: 1690, scale: 1.55, turn: -0.4, enter: {from: 'right', at: at('Argentina') - 0.3, dur: 0.55}, acts: [{t: at('Argentina') + 0.2, pose: 'hips', expr: 'worried', look: [-0.6, 0]}, {t: tTwice, pose: 'pump', expr: 'shout'}, {t: tTwice + 0.62, pose: 'armsUp', expr: 'joy'}]}} />
+				<P T={T} a={{who: 'messi@2022', kit: 'argentina2022', number: 10, x: 790, y: 1690, scale: 1.55, turn: -0.4, enter: {from: 'right', at: at('Semi-final') - 0.4, dur: 0.55}, acts: [{t: at('Semi-final') + 0.2, pose: 'hips', expr: 'worried', look: [-0.6, 0]}, {t: tTwice, pose: 'pump', expr: 'shout'}, {t: tTwice + 0.62, pose: 'armsUp', expr: 'joy'}]}} />
 			</Cam>
 			<Plate T={T} t0={tSemi + 0.05} a="ENGLAND" b="ARG" ca="#ffffff" ia="#12275a" cb="#6fbff0" ib={INK} s={[1, s2]} label={real ? "90+2'" : 'SEMI-FINAL 2026'} y={real ? 440 : 210} />
 			{!real && <Slam T={T} t0={at('five') - 0.05} y={460} s={200}>85'</Slam>}
@@ -213,7 +213,7 @@ export const HaalandEnglandScene: React.FC<SceneProps> = ({T}) => {
 			{inside(T, tSemi, tBot) && <Semi T={T} />}
 			{inside(T, tBot, tPass) && <Robot T={T} />}
 			{inside(T, tPass, tH - 0.12) && <Pass T={T} />}
-			{inside(T, tH - 0.12, tFinal) && <Strike T={T} from={tH - 0.12} t0={tH + 0.42} run={0.3} who="haaland" kit="england" number={9} colors={CR.england} bg="#1a2158" keeper={{who: 'emimartinez', kit: 'gkPurple', number: 23, s: 0.78}} at={[0.8, 0.5]} dive="diveL" flight={0.24} fire><Slam T={T} t0={tNil - 0.05} y={330} s={330}>2 - 0</Slam></Strike>}
+			{inside(T, tH - 0.12, tFinal) && <Strike T={T} from={tH - 0.12} t0={tH + 0.42} run={0.3} who="haaland" kit="england" number={9} colors={CR.england} bg="#1a2158" keeper={{who: 'emimartinez', kit: 'gkPurple', number: 23, s: 0.78}} at={[0.8, 0.5]} dive="diveL" flight={0.24} fire><Slam T={T} t0={tH + 0.72} y={330} s={330}>2 - 0</Slam></Strike>}
 			{inside(T, tFinal, tCross) && <Face T={T} />}
 			{inside(T, tCross, tPost) && <Giant T={T} />}
 			{inside(T, tPost, tCh) && <Net T={T} t0={tPost} />}

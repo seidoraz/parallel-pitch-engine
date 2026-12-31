@@ -47,8 +47,8 @@ export const yamalMorocco = sceneEp('YamalMorocco', 'What if Lamine Yamal played
 	{beat: 'question', cues: [{t: 0, id: 'glitch', gain: -8}, y(2, 'yes', 'impact', -4), y(2, 'yes', 'crowd_swell', -6)]},
 	{beat: 'tension', cues: [{t: 0, id: 'crowd_chant', gain: -9, dur: 3.6}, y(3, 'Last-minute', 'whistle_short', -7), y(3, 'penalty', 'heartbeat', -7, 1, -0.2)]},
 	{beat: 'review', cues: [{t: 0, id: 'glitch', gain: -7}, y(4, 'chipped', 'kick', -6, 1, 0.05), y(4, 'straight', 'crowd_despair', -4, 1, 0.1)]},
-	{beat: 'action', cues: [{t: 0, id: 'heartbeat', gain: -7, dur: 1.2}, y(5, 'smashes', 'kick', 0, 1, 0.12), y(5, 'smashes', 'whoosh', -5, 1, 0.16), y(5, 'smashes', 'net', -1, 1, 0.48), y(5, 'smashes', 'crowd_swell', -3, 1, 0.48)]},
-	{beat: 'triumph', cues: [{t: 0, id: 'impact', gain: -5}, {t: 0, id: 'crowd_swell', gain: -4}]},
+	{beat: 'action', cues: [{t: 0, id: 'heartbeat', gain: -7, dur: 1.2}, y(5, 'smashes', 'kick', 0, 1, -0.05), y(5, 'smashes', 'whoosh', -5, 1, 0), y(5, 'smashes', 'net', -1, 1, 0.25), y(5, 'smashes', 'crowd_swell', -3, 1, 0.25)]},
+	{beat: 'triumph', cues: [{t: 0.32, id: 'impact', gain: -5}, {t: 0.3, id: 'crowd_swell', gain: -5}]},
 	{beat: 'tension', cues: [{t: 0, id: 'whoosh', gain: -8}, y(7, 'against', 'whoosh', -10), y(7, 'But', 'glitch', -8)]},
 	{beat: 'triumph', cues: [{t: 0.1, id: 'crowd_swell', gain: -3}, y(8, 'again', 'stamp', -3)]},
 	{beat: 'drop', cues: [{t: 0, id: 'shutter', gain: -3}, y(9, 'just', 'whoosh', -6, 1, -0.1), y(9, 'World', 'stamp', -7, 2)]},
@@ -58,7 +58,7 @@ const M = VO_T as unknown as Vo;
 const m = clockOf(M);
 export const tallMessi = sceneEp('TallMessi', 'What if Messi was as tall as Ronaldo?', 'tallmessi', M, [
 	{beat: 'hook', cues: [{t: 0.02, id: 'tick', gain: -8}, m(0, 'tall', 'whoosh', -3), m(0, 'tall', 'impact', -6, 1, 0.12)]},
-	{beat: 'calm', cues: [{t: 0, id: 'whoosh', gain: -10}, m(1, 'wouldnt', 'stamp', -3), m(1, 'Barcelona', 'whoosh', -7, 1, -0.2), m(1, 'would', 'stamp', -7)]},
+	{beat: 'calm', cues: [{t: 0, id: 'whoosh', gain: -10}, m(1, 'growth', 'paper', -4, 1, -0.1), m(1, 'wouldnt', 'stamp', -3), m(1, 'Barcelona', 'whoosh', -7, 1, -0.2), m(1, 'would', 'stamp', -7)]},
 	{beat: 'calm', cues: [{t: 0, id: 'paper', gain: -5}, {t: 0.3, id: 'paper', gain: -11}, {t: 0.8, id: 'paper', gain: -11}, m(2, 'thirteen', 'stamp', -5)]},
 	{beat: 'question', cues: [{t: 0, id: 'glitch', gain: -8}, {t: 0.45, id: 'riser', gain: -11}, m(3, 'never', 'paper', -3)]},
 	{beat: 'groove', cues: [{t: 0, id: 'whoosh', gain: -10}, m(4, 'look', 'riser', -11, 1, -0.2)]},
@@ -74,11 +74,11 @@ const h = clockOf(H);
 export const haalandEngland = sceneEp('HaalandEngland', 'What if Haaland played for England?', 'haalandeng', H, [
 	{beat: 'hook', cues: [{t: 0.02, id: 'paper', gain: -5}, h(0, 'England', 'paper', -4, 1, -0.3), h(0, 'England', 'stamp', 0)]},
 	{beat: 'groove', cues: [{t: 0, id: 'paper', gain: -5}, h(1, 'Leeds', 'stamp', -1)]},
-	{beat: 'tension', cues: [{t: 0, id: 'crowd_chant', gain: -9, dur: 4.4}, h(2, 'Argentina', 'whoosh', -9), h(2, 'five', 'stamp', -7)]},
+	{beat: 'tension', cues: [{t: 0, id: 'crowd_chant', gain: -9, dur: 4.4}, h(2, 'Semi-final', 'whoosh', -9, 1, -0.3), h(2, 'five', 'stamp', -7)]},
 	{beat: 'review', cues: [{t: 0, id: 'glitch', gain: -7}, h(3, 'twice', 'net', -4, 1, -0.35), h(3, 'twice', 'crowd_swell', -6, 1, -0.3), h(3, 'twice', 'net', -3, 1, 0.27), h(3, 'twice', 'impact', -6, 1, 0.27)]},
 	{beat: 'build', cues: [{t: 0, id: 'glitch', gain: -5}, {t: 0.2, id: 'var_beep', gain: -8}, {t: 0.6, id: 'var_beep', gain: -8}, h(4, 'robot', 'impact', -2), h(4, 'robot', 'riser', -9)]},
 	{beat: 'action', cues: [h(5, 'finds', 'kick', -3, 1, 0.1), h(5, 'Haaland', 'whoosh', -8), h(5, 'Haaland', 'kick', 0, 1, 0.42), h(5, 'Haaland', 'net', -1, 1, 0.76), h(5, 'nil', 'crowd_swell', -3, 1, -0.3)]},
-	{beat: 'tension', cues: [{t: 0, id: 'whoosh', gain: -8}, h(6, 'Extra', 'heartbeat', -7)]},
+	{beat: 'tension', cues: [{t: 0.3, id: 'whoosh', gain: -8}, h(6, 'Extra', 'heartbeat', -7)]},
 	{beat: 'action', cues: [{t: 0.1, id: 'whoosh', gain: -8}, h(7, 'giant', 'riser', -7, 1, -0.2), h(7, 'head', 'header', 0, 1, 0.1), h(7, 'head', 'impact', -2, 1, 0.1), h(7, 'head', 'net', -1, 1, 0.75)]},
 	{beat: 'triumph', cues: [{t: 0, id: 'crowd_swell', gain: -2}, h(8, 'sixty', 'stamp', -5)]},
 	{beat: 'calm', cues: [{t: 0, id: 'glitch', gain: -8}, {t: 0, id: 'room_tone', gain: -6, dur: 1.7}]},
@@ -89,7 +89,7 @@ const K = VO_K as unknown as Vo;
 const k = clockOf(K);
 export const ronaldoKeeper = sceneEp('RonaldoKeeper', 'What if Ronaldo was a goalkeeper?', 'ronaldogk', K, [
 	{beat: 'hook', cues: [{t: 0.02, id: 'kick', gain: -5}, {t: 0.34, id: 'impact', gain: -2}, {t: 0.36, id: 'crowd_swell', gain: -5}, k(0, 'goalkeeper', 'stamp', -6)]},
-	{beat: 'build', cues: [{t: 0.6, id: 'whoosh', gain: -6}, {t: 1.2, id: 'header', gain: -3}, k(1, '256', 'stamp', -7), k(1, '244', 'stamp', -6)]},
+	{beat: 'build', cues: [{t: 0.6, id: 'whoosh', gain: -6}, {t: 1.2, id: 'header', gain: -3}, k(1, '256', 'stamp', -7), k(1, '256', 'whoosh', -10, 1, 0.6), k(1, 'crossbar', 'paper', -11, 1, -0.4), k(1, '244', 'stamp', -6)]},
 	{beat: 'groove', cues: [{t: 0, id: 'kick', gain: -7}, {t: 0.62, id: 'impact', gain: -5}]},
 	{beat: 'groove', cues: [{t: 0.05, id: 'kick', gain: -5}, {t: 0.62, id: 'impact', gain: -4}, k(3, 'Siuuu', 'impact', -4, 1, 0.05), k(3, 'Siuuu', 'crowd_swell', -6)]},
 	{beat: 'groove', cues: [{t: 0.05, id: 'whoosh', gain: -8}, k(4, 'cross', 'impact', -6, 1, 0.05), k(4, 'Siuuu', 'impact', -3, 2, 0.05), k(4, 'Siuuu', 'crowd_swell', -4, 2)]},

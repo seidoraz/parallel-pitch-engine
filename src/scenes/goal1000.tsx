@@ -4,7 +4,7 @@ import VO from '../episodes/vo/GoalThousand.json';
 import {GoalNet} from '../engine/stage';
 import {RIG_SCALE} from '../rig/adapter';
 import {Confetti, Actor, camAt, lineStart, wordClock, type SceneProps, type Vo} from './kit';
-import {Ball, CR, Cam, F, Flash, INK, NIGHT, Odo, P, Plate, Slam, Stadium, Txt, VRays, Wide, clamp, inside, lerp, pop, seg} from './v';
+import {Ball, CR, Cam, F, Flash, INK, NIGHT, Odo, P, Pigeon, Plate, Slam, Stadium, Txt, VRays, Wide, clamp, inside, lerp, pop, seg} from './v';
 
 const vo = VO as unknown as Vo;
 const at = wordClock(vo);
@@ -96,7 +96,7 @@ const Stairs: React.FC<{T: number}> = ({T}) => {
 				<g transform={`translate(${step(1000)[0]},${step(1000)[1]})`}>
 					<rect x={-9} y={-420} width={18} height={420} fill="#c9d2ea" stroke={INK} strokeWidth={8} />
 					<path d={`M8,-414 Q90,${-430 + Math.sin(T * 6) * 14} 190,${-396 + Math.sin(T * 6 + 1) * 16} L190,${-282 + Math.sin(T * 6 + 1) * 16} Q90,${-316 + Math.sin(T * 6) * 14} 8,-296 Z`} fill="#fff" stroke={INK} strokeWidth={8} />
-					{T > tNobody + 0.9 && (() => { const k = seg(T, tNobody + 0.9, tNobody + 1.7, 'out'); const fly = k < 1; const x = lerp(620, 0, k); const y = -432 - 260 * (1 - k); const w = Math.sin(T * 38); return <g transform={`translate(${x},${y}) scale(-1,1)`}><path d="M-60,-34 Q-20,-84 40,-60 Q66,-54 62,-30 Q40,4 -10,0 Q-70,2 -112,-14Z" fill="#aab4c8" stroke={INK} strokeWidth={8} /><circle cx={56} cy={-70} r={27} fill="#8d98b0" stroke={INK} strokeWidth={8} /><path d="M80,-74 L108,-64 L80,-56Z" fill="#ffb13b" stroke={INK} strokeWidth={6} /><circle cx={62} cy={-76} r={6} fill={INK} />{fly ? <path d={`M-10,-44 Q${-30},${-130 * w - 40} ${-70},${-170 * w - 40} Q-60,-60 -50,-30Z`} fill="#c6cede" stroke={INK} strokeWidth={8} /> : <path d="M-46,-34 Q0,-62 30,-34 Q-10,-4 -76,-14Z" fill="#c6cede" stroke={INK} strokeWidth={7} />}{!fly && T > at('reached') && <text x={-120} y={-120} textAnchor="middle" fontFamily={F} fontSize={62} fill="#fff" stroke={INK} strokeWidth={14} paintOrder="stroke" transform="scale(-1,1)">COO?</text>}</g>; })()}
+					<Pigeon T={T} t0={tNobody + 0.9} x={0} y={-432} say="COO?" at={at('reached')} />
 					<text x={98} y={-316} textAnchor="middle" fontFamily={F} fontSize={104} fill="#d3202f">?</text>
 				</g>
 				<P T={T} a={{who: 'ronaldo', kit: 'nassr', number: 7, x: px, y: py, scale: 0.86, glide: true, facing: 1, turn: on ? 0.2 : 0.9, acts: [{t: 0, pose: 'walk', expr: 'determined', look: [0.4, -0.4]}, {t: at('992') + 0.05, pose: 'kneesRest', expr: 'worried', look: [0.6, -0.8]}, {t: tNobody - 0.1, pose: 'hips', expr: 'determined', look: [0.8, -0.9]}]}} />

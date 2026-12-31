@@ -16,7 +16,7 @@ const tYes = L(2);
 const tFin = L(3);
 const tReal = L(4);
 const tSm = L(5);
-const tCh = L(6);
+const tCh = L(6) + 0.32; // the net gets its moment before the cup
 const tWc = L(7);
 const tGap = at('But', 2) - 0.05;
 const tMe = L(8);
@@ -81,9 +81,9 @@ const Yes: React.FC<{T: number}> = ({T}) => (
 
 const Penalty: React.FC<{T: number}> = ({T}) => (
 	<g>
-		<Cam T={T} z={1 + 0.03 * (T - tFin)}>
+		<Cam T={T} z={1 + 0.02 * (T - tFin) + 0.12 * seg(T, at('Last-minute') - 0.1, at('Last-minute') + 0.4)} y={lerp(960, 1040, seg(T, at('Last-minute') - 0.1, at('Last-minute') + 0.4))}>
 			<Stadium T={T} colors={CR.morocco} hop={1.4} k={1.35} oy={200} lines="box" gx={960} gy={690} gw={700} bg="#3a1018" board="#7dff8a" />
-			<P T={T} a={{who: 'mendy', kit: 'gkGreen', number: 16, x: 540, y: 1150, scale: 0.86, acts: [{t: 0, pose: 'gk', expr: 'focused'}]}} />
+			<P T={T} a={{who: 'mendy', kit: 'gkGreen', number: 16, x: 540, y: 1150, scale: 0.86, moves: [{t: 0, x: 540}, {t: tFin + 1.0, x: 540}, {t: tFin + 1.5, x: 400}, {t: tFin + 2.2, x: 680}, {t: tFin + 2.8, x: 540}], acts: [{t: 0, pose: 'gk', expr: 'focused'}, {t: tFin + 0.9, pose: 'clapOver', expr: 'shout'}, {t: tFin + 1.6, pose: 'armsOut', expr: 'laugh'}, {t: tFin + 2.7, pose: 'gk', expr: 'determined'}]}} />
 			<g transform="translate(540,1131)"><path d="M-472,6 V-540 H472 V6" fill="none" stroke={INK} strokeWidth={32} strokeLinejoin="round" /><path d="M-472,6 V-540 H472 V6" fill="none" stroke="#fff" strokeWidth={20} strokeLinejoin="round" /></g>
 			<P T={T} a={{who: 'yamal', kit: 'morocco', number: 10, x: 540, y: 1840, scale: 1.7, turn: 3.27, enter: {from: 'left', at: tFin + 0.7, dur: 0.8}, acts: [{t: 0, pose: 'hips', expr: 'determined'}]}} />
 		</Cam>
@@ -111,7 +111,7 @@ const Gap: React.FC<{T: number}> = ({T}) => {
 		<g>
 			<Cam T={T} z={g ? lerp(1.0, 1.16, seg(T, tGap, tGap + 0.5)) : 1 + 0.02 * (T - tWc)} x={g ? 480 : 540} y={g ? 1080 : 960}>
 				<Stadium T={T} colors={g ? CR.spain : CR.argentina} hop={1.2} bg="#1a1a4a" />
-				{!g && <><P T={T} a={{who: 'messi@2022', kit: 'argentina2022', number: 10, x: 300, y: 1700, scale: 1.62, turn: 0.4, enter: {from: 'left', at: tWc - 0.1, dur: 0.5}, acts: [{t: tWc + 0.4, pose: 'hips', expr: 'determined', look: [0.7, 0]}]}} /><P T={T} a={{who: 'pedri', kit: 'spain2026', number: 20, x: 790, y: 1700, scale: 1.62, turn: -0.4, enter: {from: 'right', at: at('against') - 0.1, dur: 0.5}, acts: [{t: at('against') + 0.4, pose: 'hips', expr: 'worried', look: [-0.7, 0]}]}} /></>}
+				{!g && <><P T={T} a={{who: 'messi@2022', kit: 'argentina2022', number: 10, x: 300, y: 1700, scale: 1.62, turn: 0.4, enter: {from: 'left', at: tWc - 0.1, dur: 0.5}, acts: [{t: tWc + 0.4, pose: 'hips', expr: 'determined', look: [0.7, 0]}]}} /><P T={T} a={{who: 'pedri', kit: 'spain2026', number: 20, x: 790, y: 1700, scale: 1.62, turn: -0.4, enter: {from: 'right', at: tWc + 0.75, dur: 0.5}, acts: [{t: tWc + 1.3, pose: 'hips', expr: 'worried', look: [-0.7, 0]}]}} /></>}
 				{g && X.map(([x, w, n], i) => <P key={i} T={T} a={{who: w, kit: 'spain2026', number: n, x, y: 1640, scale: 1.42, acts: [{t: 0, pose: i === 0 ? 'shrug' : 'nerves', expr: 'worried', look: [i === 0 ? 0.8 : -0.8, 0]}, {t: tGap + 0.9, pose: i === 1 ? 'facepalm' : 'hips', expr: 'sad', look: [i === 0 ? 0.8 : -0.8, 0]}]}} />)}
 				{g && <g opacity={0.72 + 0.28 * Math.sin(T * 8)}><P T={0} a={{who: 'yamal', kit: 'spain2026', x: 445, y: 1650, scale: 1.45, silhouette: {color: '#1c2458', rim: '#9fc4ff'}, acts: [{t: 0, pose: 'hips'}]}} /></g>}
 				{g && <g transform={`translate(445,1120) scale(${pop(T, tGap + 0.15)})`}><text y={70} textAnchor="middle" fontFamily={F} fontSize={260} fill="#ffd23f" stroke={INK} strokeWidth={30} paintOrder="stroke">?</text></g>}
@@ -165,7 +165,7 @@ export const YamalMoroccoScene: React.FC<SceneProps> = ({T}) => (
 		{inside(T, tYes, tFin) && <Yes T={T} />}
 		{inside(T, tFin, tReal) && <Penalty T={T} />}
 		{inside(T, tReal, tSm) && <g><g><Strike T={T} from={tReal} t0={at('chipped') + 0.05} who="brahim" kit="morocco" number={11} colors={CR.morocco} bg="#3a1018" keeper={{who: 'mendy', kit: 'gkGreen', number: 16, s: 0.72}} at={[0, 0.52]} result="catch" flight={0.85} s={1.75} hold={0.16}><P T={T} a={{who: 'brahim', kit: 'morocco', number: 11, x: 300, y: 1800, scale: 1.5, turn: 3.27, acts: [{t: 0, pose: 'idle'}, {t: at('straight') + 0.2, pose: 'handsOnHead', expr: 'shock'}]}} /></Strike></g><rect width={1080} height={1920} fill="#16336e" opacity={0.24} /><RealTag T={T} t0={tReal + 0.05} /></g>}
-		{inside(T, tSm, tCh) && <Strike T={T} from={tSm} t0={at('smashes') + 0.12} who="yamal" kit="morocco" number={10} colors={CR.morocco} bg="#3a1018" keeper={{who: 'mendy', kit: 'gkGreen', number: 16, s: 0.72}} at={[0.82, 0.86]} dive="diveL" flight={0.26} fire><Slam T={T} t0={at('smashes') + 0.5} y={330} s={280}>GOAL!</Slam></Strike>}
+		{inside(T, tSm, tCh) && <Strike T={T} from={tSm} t0={at('smashes') - 0.05} hold={0.06} who="yamal" kit="morocco" number={10} colors={CR.morocco} bg="#3a1018" keeper={{who: 'mendy', kit: 'gkGreen', number: 16, s: 0.72}} at={[0.82, 0.86]} dive="diveL" flight={0.24} fire><Slam T={T} t0={at('smashes') + 0.24} y={330} s={280}>GOAL!</Slam></Strike>}
 		{inside(T, tCh, tWc) && <Champs T={T} />}
 		{inside(T, tWc, tMe) && <Gap T={T} />}
 		{inside(T, tMe, tPh) && <Again T={T} />}

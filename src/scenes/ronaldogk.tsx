@@ -3,7 +3,7 @@ import React from 'react';
 import VO from '../episodes/vo/RonaldoKeeper.json';
 import {GoalNet, GoldBall, Paint} from '../engine/stage';
 import {Actor, Confetti, lineStart, wordClock, type SceneProps, type Vo} from './kit';
-import {Ball, CR, Cam, F, Flash, INK, NIGHT, Odo, P, Plate, Slam, Stadium, Strike, VRays, Wide, clamp, inside, lerp, pop, seg} from './v';
+import {Ball, CR, Cam, F, Flash, INK, NIGHT, Odo, P, Pigeon, Plate, Slam, Stadium, Strike, VRays, Wide, clamp, inside, lerp, pop, seg} from './v';
 
 const vo = VO as unknown as Vo;
 const at = wordClock(vo);
@@ -66,15 +66,19 @@ const Jump: React.FC<{T: number}> = ({T}) => {
 	const line = (m: number, t0: number, c: string, txt: string, side: number) => {
 		const k = seg(T, t0, t0 + 0.3, 'out');
 		const yy = g - m * pp;
-		return k > 0 && <g><g transform={`translate(${side > 0 ? 330 : 770},${yy + (side > 0 ? -58 : 70)}) scale(${pop(T, t0 + 0.1)})`}><rect x={-140} y={-46} width={280} height={92} rx={22} fill={c} stroke={INK} strokeWidth={9} /><text y={26} textAnchor="middle" fontFamily={F} fontSize={70} fill="#fff">{txt}</text></g></g>;
+		return k > 0 && <g><g transform={`translate(${side > 0 ? 330 : 800},${yy + (side > 0 ? -58 : 70)}) scale(${pop(T, t0 + 0.1)})`}><rect x={-140} y={-46} width={280} height={92} rx={22} fill={c} stroke={INK} strokeWidth={9} /><text y={26} textAnchor="middle" fontFamily={F} fontSize={70} fill="#fff">{txt}</text></g></g>;
 	};
 	const z = lerp(1.02, 1.42, seg(T, tJump + 0.6, t256 + 0.3));
 	return (
 		<Cam T={T} z={z} y={lerp(960, 720, seg(T, tJump + 0.6, t256 + 0.3))} hits={[[tJump + 1.2, 16]]}>
 			<GoalSet T={T * 0.6} hop={1}>
+				{/* he hangs up there long enough for the airport */}
+				{T > t256 + 0.5 && <g transform={`translate(${lerp(-200, 1300, (T - t256 - 0.5) / 1.5)},${470 - 60 * ((T - t256 - 0.5) / 1.5)}) rotate(-4) scale(0.62)`}><path d="M-120,0 Q-120,-30 -60,-32 H70 Q124,-26 134,0 Q124,26 70,30 H-60 Q-120,28 -120,0Z" fill="#fff" stroke={INK} strokeWidth={10} /><path d="M20,10 L-50,120 H-90 L-50,10Z" fill="#c1272d" stroke={INK} strokeWidth={10} /><path d="M-90,-10 L-140,-76 H-104 L-60,-24Z" fill="#c1272d" stroke={INK} strokeWidth={9} />{[-30, 10, 50, 90].map((x) => <circle key={x} cx={x} cy={-8} r={9} fill="#3a6ea5" />)}</g>}
+				{[['extra2', 250, 4], ['extra6', 800, 6]].map(([w, x, n], i) => <P key={i} T={T} a={{who: w as string, kit: {shirt: '#2a62c4', shorts: '#ffffff', socks: '#2a62c4', trim: '#ffffff', numberColor: '#ffffff'}, number: n as number, x: x as number, y: 1140, scale: 0.7, acts: [{t: 0, pose: 'nerves', expr: 'worried', look: [i ? -0.6 : 0.6, -0.8]}, {t: tJump + 1.3, pose: 'handsOnHead', expr: 'shock', look: [i ? -0.7 : 0.7, -1]}, {t: tBar, pose: i ? 'clap' : 'shrug', expr: 'confused', look: [i ? -0.7 : 0.7, -1]}]}} />)}
 				{dash(2.56, t256, '#2fd077', 1)}{dash(2.44, tBar, '#ff4a3d', -1)}
 				<P T={T} a={{who: 'ronaldo', kit: 'juventus', number: 7, x: 540, y, scale: s, glide: true, acts: [{t: 0, pose: 'idle', expr: 'determined'}, {t: tJump + 0.55, pose: 'header', expr: 'shout'}]}} />
 				<Ball x={lerp(1200, 588, seg(T, tJump + 0.5, tJump + 1.2, 'linear'))} y={g - 2.56 * pp - 6 - 180 * (1 - seg(T, tJump + 0.5, tJump + 1.2))} r={30} rot={T * 200} />
+				<Pigeon T={T} t0={t256 + 1.15} d={0.7} x={760} y={g - 2.44 * pp - 14} s={0.62} say="?!" at={tBar + 0.2} />
 			</GoalSet>
 			{line(2.56, t256, '#1d8a4a', '2.56 m', 1)}{line(2.44, tBar, '#d3202f', '2.44 m', -1)}
 		</Cam>

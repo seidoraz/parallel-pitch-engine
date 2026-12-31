@@ -181,7 +181,7 @@ const England: React.FC<{T: number}> = ({T}) => {
 			{T > tLose && d < 0 && <Ball x={560} y={by} r={78} rot={T * 400} />}
 			{d >= 0 && d < 0.3 && <Ball x={lerp(560, 735, f)} y={lerp(560, 760, f) - Math.sin(f * Math.PI) * 170} r={lerp(78, 36, f)} rot={T * 900} />}
 			{d > 0 && d < 0.35 && <g transform="translate(560,640)" opacity={1 - d / 0.35}>{new Array(12).fill(0).map((_, i) => <path key={i} d={`M0,${-70 - d * 260} V${-140 - d * 520}`} stroke={i % 2 ? '#ffd23f' : '#fff'} strokeWidth={18} strokeLinecap="round" transform={`rotate(${i * 30})`} />)}</g>}
-			{T < tLose && <Slam T={T} t0={at('never', 2) - 0.05} y={250} s={118} fill="#fff">NO MORE SHOOTOUTS</Slam>}
+			{T < tLose && <Slam T={T} t0={at('never', 2) - 0.05} y={250} s={96} fill="#fff">NO MORE SHOOTOUTS</Slam>}
 			<Slam T={T} t0={tBonk + 0.36} y={260} s={165} fill="#ff4a3d">OWN GOAL</Slam>
 		</Cam>
 	);

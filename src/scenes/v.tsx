@@ -148,3 +148,17 @@ export const Strike: React.FC<{
 		</Cam>
 	);
 };
+
+/** the channel's pigeon: flies in from the right between t0 and t0 + d, then sits at (x, y); say = little speech from second `at` */
+export const Pigeon: React.FC<{T: number; t0: number; d?: number; x: number; y: number; s?: number; say?: string; at?: number}> = ({T, t0, d = 0.8, x, y, s = 1, say, at = 1e9}) => {
+	if (T < t0) return null;
+	const k = seg(T, t0, t0 + d, 'out');
+	const w = Math.sin(T * 38);
+	return (
+		<g transform={`translate(${x + 620 * (1 - k)},${y - 260 * (1 - k)}) scale(${-s},${s})`}>
+			<path d="M-60,-34 Q-20,-84 40,-60 Q66,-54 62,-30 Q40,4 -10,0 Q-70,2 -112,-14Z" fill="#aab4c8" stroke={INK} strokeWidth={8} /><circle cx={56} cy={-70} r={27} fill="#8d98b0" stroke={INK} strokeWidth={8} /><path d="M80,-74 L108,-64 L80,-56Z" fill="#ffb13b" stroke={INK} strokeWidth={6} /><circle cx={62} cy={-76} r={6} fill={INK} />
+			{k < 1 ? <path d={`M-10,-44 Q${-30},${-130 * w - 40} ${-70},${-170 * w - 40} Q-60,-60 -50,-30Z`} fill="#c6cede" stroke={INK} strokeWidth={8} /> : <path d="M-46,-34 Q0,-62 30,-34 Q-10,-4 -76,-14Z" fill="#c6cede" stroke={INK} strokeWidth={7} />}
+			{k >= 1 && say && T > at && <text x={0} y={-124} textAnchor="middle" fontFamily={F} fontSize={62} fill="#fff" stroke={INK} strokeWidth={14} paintOrder="stroke" transform="scale(-1,1)">{say}</text>}
+		</g>
+	);
+};
