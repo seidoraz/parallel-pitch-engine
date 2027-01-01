@@ -1,0 +1,25 @@
+# Long video candidates, round 5 (16:9, 6-8 min, animated 2.5D cartoon, English narrator, football)
+
+Channel: about 300 subscribers, football "what if". 77 % of long-video traffic comes from YouTube's recommended list, 20 % from the home feed. Viewers: football fans 13-30, worldwide, mostly on phones. Covers: docs/long3/img/cards-r5.png (card 1 belongs to X, card 3 to Z).
+
+Facts for Z, all checked (ESPN, RTE, Goal, CBS, realmadrid.com): 23 April 2017, Real Madrid 2-3 Barcelona at the Bernabeu. Ronaldo wanted a penalty in minute 2 after Umtiti touched his leg. Marcelo's elbow left Messi bleeding from the mouth. Casemiro fouled Messi again and again. Casemiro scored in minute 28, Messi equalised in minute 33, his first goal against Real in three years. Minute 66: Ronaldo missed a golden chance from a few metres, over the bar. Rakitic 73. Real's captain Ramos was sent off for a two-footed lunge at Messi, minute 77. James 85. Messi scored the winner with the last kick of the match, his 500th goal for Barcelona, took off his shirt and held the name up to the Bernabeu. Four weeks later Real Madrid won the league anyway, 93 points to 90.
+
+Z. "What If Messi & Ronaldo Swapped Bodies?" (39 characters)
+0:00 The last second of the most famous Clasico. Messi scores, pulls off his shirt and holds it up to eighty thousand silent people. Freeze. "You have seen this picture a thousand times. But look at his face. He isn't celebrating. He is trying to tell them something. Because that is not Messi."
+0:15 That morning, two hotel bathrooms, two screams. Ronaldo is 17 centimetres shorter and has a beard. Messi lifts his shirt and finds abs. The rule on the steamed mirror: it ends with the final whistle. Nobody will believe them, so each has to go out in the other's shirt. A small portrait of the soul always floats next to the body.
+0:50 And each has the same idea: I am playing for the enemy, so I will make the enemy lose. Messi, in white, will ruin Real Madrid. Ronaldo, in blue and red, will ruin Barcelona.
+1:10 From here every single event is real, only the reason is new. Minute 2: "Ronaldo" goes down in the box; it is Messi, kicked by his own defender. Then the night turns on Ronaldo: his best friend Marcelo splits his lip with an elbow. Casemiro, who passes to him every week, kicks him again and again. "It's ME!" he shouts, with a Spanish accent he cannot switch off. Nobody listens.
+2:20 0-1. Ronaldo is furious: with them, with the pain, with losing. The ball comes to his feet in the box. He came here to miss. But he has never in his life missed on purpose. 1-1. He is horrified.
+3:10 Minute 66, the open goal. The whole Bernabeu is already on its feet. Messi stands in front of it in Ronaldo's body, and does what he came to do: over the bar. It is the best miss of his career, and eighty thousand people whistle at Ronaldo's name. In the other shirt Ronaldo hears them whistle at him.
+4:00 Turn: that whistle changes him. He no longer wants Barcelona to lose. He wants to show them who he is. Ramos, his captain, flies at him with both feet: red card, for a foul on his own friend. 2-2 with five minutes left. Each of the two now has what he wanted, and neither is happy with it.
+5:00 The last attack. The ball rolls to the edge of the box. If he leaves it, Real Madrid keep their lead in the league. Nobody would ever know. Slow motion, the two souls look at each other across the pitch.
+5:30 He scores. Goal number 500 for Messi at Barcelona, by Cristiano Ronaldo. He tears off the shirt to show them who did it, holds it up to his own fans, and only then reads what it says: MESSI 10. Whistle. They swap back. Messi is suddenly standing in the middle of the silent Bernabeu with a shirt in his hands and no idea why.
+6:10 Four weeks later Real Madrid are champions anyway. "Barcelona won the match. Madrid won the league. And the most famous celebration in football belongs to a man who was trying to say: it's me." So whose goal is number 500? And was it the head or the body that scored it?
+
+X. "11 Messis vs 11 Ronaldos: Who Wins?" (35 characters)
+0:00 A corner. Eleven Ronaldos rise; under the bar stands one small Messi in gloves far too big for him. 0-1. Premier League players were asked who wins this (A Bola, 23 December: six said Ronaldo, five said Messi, Haaland said 100-100), so it was simulated ten thousand times with their real career numbers; this is match 4,127, and the win percentage stays on screen all the way.
+0:40 Ronaldos score from corners and headers, each with its real number. 0-3.
+2:15 The little goalkeeper sees that the Ronaldo who was named goalkeeper runs up for every corner and never goes back: empty net. He kicks it from his own box. 3-3 after ninety.
+3:30 One Ronaldo gives up scoring and puts the gloves on. Two goalkeepers, two heroes.
+5:00 120th minute, penalty for the Ronaldos. Their goalkeeper walks up and rolls it to a friend, the trick Messi played with Suarez in 2016. The little Messi knows it, he was the goalkeeper it was practised on. He saves it and looks up: the net is empty again.
+6:20 The result, then the real split of ten thousand matches.
