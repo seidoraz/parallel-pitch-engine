@@ -41,3 +41,34 @@ Still open on goal 1,000, not rated yet
 - Titles to test: "What If Ronaldo Needed Messi for Goal 1,000?" (44) / "What If Messi Had to Assist Ronaldo's 1,000th Goal?" (51).
 - Shelf life: about 5-8 weeks; the real goal 1,000 could come before 19 February. Say "on New Year's Day", check the count before the voice-over.
 - Facts to confirm before the script: Miami rumour, Suarez and De Paul still in the squad, national-team status.
+
+## Third search, 1-2 Jan 2027 (rounds 10-16): other formats, true stories
+
+Scale reminder: 7.5 on the click test means 6 % CTR or more. Our best film (VAR, real 4.7 %) is a 5 on it. Click / story / reach:
+
+| Topic | Scores | Average |
+|---|---|---|
+| R10 Maradona's $9.3M shirt | 5.8 / 8.3 / 7.8 | 7.3 |
+| R10 Goal keeps shrinking (good Short) | 7.1 / 5.9 / 6.8 | 6.6 |
+| R10 Messi's napkin | 6.2 / 6.4 / 6.9 | 6.5 |
+| R10 Stolen World Cup and the dog | 5.4 / 6.7 / 7.5 | 6.5 |
+| R10 Mwepu's free kick | 4.6 / 7.9 / 7.0 | 6.5 |
+| R11 shirt again, with cover | 4.8 / 6.6 / 6.1 | 5.8 |
+| R12 "Ronaldo Said He Scored. The Ball Said No." | 5.6 / 6.8 / 6.2 | 6.2 |
+| R13 "Did Ronaldo Lie About This Goal?" | 6.0 / 6.8 / 6.6 | 6.5 |
+| R14 same, answer in the last minute | 4.8 / 7.7 / 6.3 | 6.3 |
+| R15 "One Hair Cost Ronaldo a World Cup Goal" | 5.4 / 7.1 / 6.5 | 6.3 |
+| R16 "Did FIFA Get Ronaldo's Goal Wrong?" | 5.4 (6.6 with the hair title) / 6.6 / 6.4 | 6.1 (6.5) |
+
+None passed 7.5 on all three. Best candidate: the hair story. Raters expect 4.9-5.2 % CTR, a little above VAR.
+
+Rejected: Ronaldo's armband and the Serbian boy. The boy died in September 2025; "saved a life" would be false and cruel.
+
+If the hair film is made
+- Title: "Did One Hair Cost Ronaldo a World Cup Goal?" (question, not a claim).
+- Order of turns: 2022 flat line, Bruno; Croatia 2026, the line jumps; Matanovic "my hair"; Collina in July: the system does not detect hair; Collina in Dubai: Ronaldo's hair, same technology, flat graph. Put his two sentences side by side.
+- Not "both can not be true": Matanovic can feel hair while the ball felt his head.
+- Say it fairly: TV replays suggested no contact (ESPN); Ronaldo's message to Morgan said head, not hair; Bruno's name was on the screen before the sensor statement; the ball is a new one, Collina calls it the same technology; Matanovic was not sure.
+- Do not say that Collina brought Ronaldo up unasked; the reports do not show that.
+- Check before the script: Italian original of the July sentence, exact Dubai wording, whether the lightest touch makes it the header's goal, all 2022 camera angles.
+- Cover draft: img/cover-hair-draft.jpg (last version not rated).
