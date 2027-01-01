@@ -20,3 +20,24 @@ To do on "swapped bodies" before it is rated again
 - Goal 499 = the foot (the body dribbles against his will), goal 500 = the head (his own fans whistled him, he chooses to silence them).
 - Cover: Messi holds up RONALDO 7; Barcelona sleeves visible, a shocked Ronaldo behind, dark crowd, no rays.
 - Facts to correct: Ter Stegen was in goal for Ronaldo's miss (66' ESPN, 68' Sports Mole); full time came about a minute after the winner; at the Camp Nou Ronaldo was booked for the shirt and sent off soon after.
+
+## Second search, 1 Jan 2027 evening (rounds 7-9)
+
+Six new topics built from the channel's own numbers. Raters were told the real CTRs (4.7 % and 2.2 %) first. Click / story / sceptic:
+
+| Topic | R7 (text) | R8 (drawn cover) | R9 (new cover, new ending) |
+|---|---|---|---|
+| Ronaldo joins Messi in Miami, goal 1,000 | 7.1 / 7.3 / 7.7 = 7.4 | 6.0 / 7.8 / 6.9 = 6.9 | 6.7 / 7.2 / 6.4 = 6.8 |
+| Messi is Ronaldo's coach | 5.6 / 7.7 / 7.2 = 6.8 | 4.4 / 5.7 / 5.4 = 5.2 | |
+| Messi v Ronaldo in the 2022 final | 6.3 / 6.6 / 6.8 = 6.6 | | |
+| Real Madrid relegated | 4.7 / 5.8 / 6.0 = 5.5 | | |
+| Headers never allowed | 5.2 / 4.1 / 6.3 = 5.2 (good Short) | | |
+| Messi says yes to Saudi Arabia | 4.0 / 4.9 / 5.8 = 4.9 | | |
+
+Still open on goal 1,000, not rated yet
+- Twist: in the freeze the sound is cut; everybody thinks Ronaldo screams PASS. At the end we hear it: SHOOT. That explains why he rolls it back.
+- Last touch: off the defender only, no replay can show whether it brushed Ronaldo. League says 1,000, others say own goal. Real parallel: Opta and the Saudi league disagree about his October goal v Al-Faisal (Yle, ESPN).
+- If the disputed autumn goal is one of the 992, keep the two lists consistent.
+- Titles to test: "What If Ronaldo Needed Messi for Goal 1,000?" (44) / "What If Messi Had to Assist Ronaldo's 1,000th Goal?" (51).
+- Shelf life: about 5-8 weeks; the real goal 1,000 could come before 19 February. Say "on New Year's Day", check the count before the voice-over.
+- Facts to confirm before the script: Miami rumour, Suarez and De Paul still in the squad, national-team status.

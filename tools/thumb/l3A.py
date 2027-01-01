@@ -24,7 +24,7 @@ def goal(d,x1=1030,yb=86,yg=930):
 def man(d,s,out=12,dim=0):
     if dim: s=s.copy(); s[...,:3]=s[...,:3]*(1-dim)+np.array([20,40,110])*dim
     over(d,stroke(s,22,(0,0,0),18),.45); over(d,stroke(s,out,(255,255,255))); over(d,s)
-def ball(d,cx,cy,r):
+def ball(d,cx,cy,r,fly=True):
     L=np.zeros((H,W,4),np.float32); im=Image.new('RGBA',(W,H),(0,0,0,0)); q=ImageDraw.Draw(im); q.ellipse([960-r,540-r,960+r,540+r],fill=(252,252,255,255))
     def pent(px,py,rr,a0):
         q.polygon([(px+rr*np.cos(a0+k*2*np.pi/5),py+rr*np.sin(a0+k*2*np.pi/5)) for k in range(5)],fill=(24,22,30,255))
@@ -35,7 +35,8 @@ def ball(d,cx,cy,r):
     sh=np.clip((np.hypot(x-(960-r*.35),y-(540-r*.4))/r-.9)/1.1,0,1)[...,None]; L[...,:3]*=1-.45*sh
     t=Image.new('RGBA',(W,H),(0,0,0,0)); q=ImageDraw.Draw(t)
     for k,(o,ln,wd) in enumerate(((-.62,430,16),(0,560,22),(.62,430,16))): q.line([(960+r*1.05,540+o*r),(960+r*1.05+ln*.55,540+o*r-ln*.10)],fill=(255,255,255,150),width=wd)
-    over(d,shift(np.array(t).astype(np.float32),cx-960,cy-540)); L=shift(L,cx-960,cy-540); over(d,stroke(L,16,(255,255,255))); over(d,stroke(L,9,(20,14,16))); over(d,L)
+    if fly: over(d,shift(np.array(t).astype(np.float32),cx-960,cy-540))
+    L=shift(L,cx-960,cy-540); over(d,stroke(L,16,(255,255,255))); over(d,stroke(L,9,(20,14,16))); over(d,L)
 def A(txt=True):
     d=sky(); grass(d); goal(d)
     for cx,cy,sc,k in ((1235,-95,.50,'rb'),(1730,-150,.5,'rb')): man(d,shift(load(k),cx-960,cy,sc),6,.28)

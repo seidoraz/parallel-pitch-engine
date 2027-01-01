@@ -1,0 +1,18 @@
+# Long video candidate, round 9 (16:9, 6-7 min, animated 2.5D cartoon, English narrator, football)
+
+Channel: about 300 subscribers, football "what if". 77 % of long-video traffic comes from YouTube's recommended list, 20 % from the home feed. Viewers: football fans 13-30, worldwide, mostly on phones. Cover: card 1 in docs/long3/img/cards-r9.png. Cards 2 and 4 are published long videos of the channel with real click-through rates of 4.7 % and 2.2 %.
+Best Shorts of the channel: Messi and Ronaldo swapped countries 31.7k views; Ronaldo chose Barcelona 31.5k; Ronaldo's 1,000th goal is against Messi 31.4k in its first 18 hours; Messi joined Real Madrid 29.3k.
+
+T1. "What If Ronaldo's 1,000th Goal Needed Messi?" (44 characters), out around 6 January 2027
+Real facts: on New Year's Day 2027 Ronaldo has 992 official goals; since that day he may talk to any foreign club, Inter Miami is one of the rumours. MLS 2027 is a one-off "Sprint Season": 14 matches from 19 February, play-offs in May, the final on 29-31 May. At Inter Miami: Messi captain and penalty taker, De Paul number 7, Casemiro (four Champions Leagues with Ronaldo), Suarez (Messi's best friend). One of Ronaldo's goals this autumn is disputed in real life: the Saudi league gives it to him, Opta counts it as an own goal.
+0:00 Last minute of the final, 1-1. Messi alone in front of an empty goal. Beside him Ronaldo, on 999, screams. Freeze. "He can win the cup himself. Or he can give his greatest rival the one thing nobody officially has. He has one second. And he has already refused him once."
+0:15 New Year's Day 2027, 992. In this timeline Al-Nassr let him go early; Beckham calls. One season, then he retires, no more national team. Fourteen matches, eight goals. Two pink shirts, a handshake that lasts one frame too long. Beckham hides the salary rules under a rug.
+0:45 One fight only: the penalties. Messi is captain. Ronaldo picks up the ball. Messi lets him. 993. (Armband, free kicks, De Paul hugging his number 7: one ten-second gag.)
+1:15 Twenty seconds of flight: 995, 997. Then 998 is a theft: Messi's own shot is rolling over the line and Ronaldo touches it in. The stadium sings for Ronaldo. Hold on Messi's face.
+1:50 999. And nothing. Ronaldo puts the penalty against the post; Messi takes the ball back. Everybody passes only to Ronaldo, the team stops winning. Casemiro sits with Ronaldo, Suarez with Messi; the dressing room has an aisle down the middle. Messi is always free and never gets the ball.
+2:50 Last match of the regular season. Messi has the ball, sees Ronaldo free, hugs it a moment too long and does not pass. They lose. Ronaldo knows. They scrape into the play-offs as eighth and go through on other men's goals.
+3:50 The night before the final, each alone watches the same tape. Ronaldo sees how often Messi was free. Messi sees the pass he did not play. We do not hear what either decides.
+4:30 The final. Back to the freeze. One second. In the corner of the picture a defender is sprinting back.
+5:00 Messi passes. Ronaldo has the goal, the ball, the thousand, and the defender already sliding at him. And he rolls it back to Messi. The ball hits the sliding defender, clips Ronaldo's heel, and goes in.
+5:30 2-1, champions. And the whole world has one question: whose goal was that? The league writes: Ronaldo, 1,000. The statisticians write: own goal, 999. (It has already happened to him once, in real life, this autumn.) Journalists run at him. Ronaldo looks at Messi and shrugs.
+6:10 "One list says a thousand. One list says 999. Two men know that in the last second of the last match, each of them tried to give it to the other. So: does it count?"
