@@ -72,3 +72,34 @@ If the hair film is made
 - Do not say that Collina brought Ronaldo up unasked; the reports do not show that.
 - Check before the script: Italian original of the July sentence, exact Dubai wording, whether the lightest touch makes it the header's goal, all 2022 camera angles.
 - Cover draft: img/cover-hair-draft.jpg (last version not rated).
+
+## Fourth search, 2 Jan 2027 night (rounds 17-21): one growing number, one true ending
+
+User raised the bar to more than 8. Click / story / reach (click in brackets = with the best title):
+
+| Topic | Scores |
+|---|---|
+| R17 How many normal people can stop Messi? (100 people, Iceland 2018) | 6.3 (7.1) / 7.6 / 6.8 |
+| R18 same, jobs hidden, reveal on the save | 6.1 (7.2) / 7.6 / 6.3 |
+| R19 Can Messi score against 100 goalkeepers? | 6.7 (7.3) / 7.7 / 6.7 |
+| R20 How many goalkeepers does it take to stop Messi? | 6.3 and 6.0 (7.4) / 7.8 / 6.8 |
+| R21 same, with a simulation, ball in flight | 6.1 and 6.2 (7.3) / 7.7 / 6.4 |
+
+Nothing passed 8. Two raters said so themselves: a drawing cannot earn a promise above 8, only live impressions can prove it. Predicted CTR 5.2-5.6 % against 4.7 % for VAR.
+
+Best candidate now: "How Many Goalkeepers Does It Take to Stop Messi?" It beat the hair story on story and on reach.
+
+Known competitors with the same question about Ronaldo: nOG-CaENIEY, G65CNPdfdi0, FiuwKXr-EHY; relatives YcENyqU5744, zPA2KI6TByA. Views unknown (vidIQ costs 5 credits a call, needs the user's yes).
+
+If it is made
+- Cheapest real test first: a Short with the same idea (rounds 1, 12, 24, 100), compare with our Shorts of 29-31 thousand views.
+- "Enough" = zero goals in 1,000 simulated first shots. The simulation must supply the goals; stop at the first number where nothing gets in and hold it back until about 3:00. Then "Simulation: N. Iceland: one."
+- Rounds 1-3 in 20 seconds. No "one of these is real" in the opening.
+- Trick goals (rebound, fall over the line, walking away) only as jokes that the film calls jokes. Law 14: keepers stay on the line until the kick; a row in front of the line means a retake.
+- Use one Messi figure: Opta 114 of 148, 77.0 per cent, July 2026, dated on screen. Four World Cup misses, shoot-outs excluded.
+- Halldorsson: film was his main job until 29 (CNN); "had been his job", not "was".
+- tools/sim/penalties-rough.py is only a first rough model. Its flat part between 3 and 10 keepers comes from my assumptions. Do not show these numbers.
+- Cover draft: img/cover-100keepers-draft.jpg (last version, ball in front of the wall, not rated).
+- YouTube's own thumbnail test in Studio can compare up to three covers on the published film.
+
+Other ideas checked: 149-0 own goals, Barbados-Grenada 1994 (both crowded with uploads from the last weeks), fake Togo team 2010, De Gea's fax 2015 (facts confirmed, not rated).
