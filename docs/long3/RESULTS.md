@@ -103,3 +103,9 @@ If it is made
 - YouTube's own thumbnail test in Studio can compare up to three covers on the published film.
 
 Other ideas checked: 149-0 own goals, Barbados-Grenada 1994 (both crowded with uploads from the last weeks), fake Togo team 2010, De Gea's fax 2015 (facts confirmed, not rated).
+
+## Channel data, 2 Jan 2027, 11:10 Istanbul
+
+- Film "Never Existed" (22T4wDg5Wdo): 329 views, 38.2 % average watched (1:54 of 4:08). Small sample: 89 engaged views, 30-31 Dec. Curve: 72 % at 0:15, 64 % at 0:25, 47 % at 1:14, 35 % at 1:29, about 30 % in the middle, 19 % at the end. The second drop sits on the list part (Falcao, Iniesta, Neymar).
+- Short "What if penalties NEVER existed?" (TiKnKzrAn20): 23,223 views in 18 hours. Penalties work on this channel.
+- Short "1,000th goal AGAINST Messi" (z2BGqum8fJA): 32,468, now the most viewed Short of the channel.
